@@ -19,7 +19,7 @@ import type { ProgressRepository } from '../storage/repository';
 import { date } from './labels';
 import { chooseTopic, notToday, skipExplanation } from './learningActions';
 import { OPEN } from './catalogue';
-import Mentor from './Mentor';
+import FeedbackNotes from './FeedbackNotes';
 import PreferencesForm from './PreferencesForm';
 import { useNow, useProgress } from './providers';
 import { Icon, type IconName } from './icons';
@@ -162,7 +162,7 @@ function Recommended({ next, at, started }: { next: Activity; at: Situation; sta
         <details>
           <summary className="font-medium">Why this?</summary>
           <div className="mt-2">
-            <Mentor observed={next.observed} meaning={next.meaning} />
+            <FeedbackNotes observed={next.observed} meaning={next.meaning} />
           </div>
         </details>
       )}

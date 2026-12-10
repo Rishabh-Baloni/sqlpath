@@ -9,9 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:content": "vitest run tests/integration/content.test.ts tests/integration/curriculum.test.ts",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "prebuild": "node scripts/licences.mjs",
     "content:generate": "GENERATE=1 vitest run tests/integration/generated.test.ts"
   },

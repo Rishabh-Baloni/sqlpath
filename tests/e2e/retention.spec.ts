@@ -283,8 +283,8 @@ test('16-18: a bad file is refused, cancelling changes nothing, and confirming r
   await context.close();
 });
 
-test('19: records shaped like Phase 3 storage work with the new features', async ({ page }) => {
-  // Hand-written to the Phase 3 record format: no result summaries, no sessions.
+test('19: records in the earlier storage format work with the new features', async ({ page }) => {
+  // Hand-written to the earlier record format: no result summaries, no sessions.
   const at = T0 - 3 * DAY;
   const attempt = (id: string, verdict: string, sql: string, n: number) => ({
     id: `attempt:${id}:1:${verdict}:${n}`, type: 'attempt', at: at + n, exerciseId: id, version: 1, sql, verdict,

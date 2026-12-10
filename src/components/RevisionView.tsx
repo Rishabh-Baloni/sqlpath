@@ -12,7 +12,7 @@ import type { ProgressRepository } from '../storage/repository';
 import { date } from './labels';
 import { Chip, PageHeader } from './kit';
 import { useNow, useProgress } from './providers';
-import { OUTCOME_LABELS } from './revisionLabels';
+import { OUTCOME_LABELS } from './labels';
 import { card, chip, heading, link, muted, plain, primary, page } from './ui';
 
 function start(repository: ProgressRepository, mode: SessionMode, minutes: number) {

@@ -15,10 +15,8 @@ add('SQLite WebAssembly: notice from the bundled code (SQLite is public domain)'
 add('Emscripten glue code inside SQLite WASM (Emscripten 5.0.5)', read('licences/emscripten-5.0.5-LICENSE.txt'));
 add('@sqlite.org/sqlite-wasm packaging: Apache License 2.0', read('licences/Apache-2.0.txt'));
 
-// Fonts shipped in public/fonts (SIL Open Font License 1.1; the package licence includes each copyright line).
-for (const [name, file] of [['Space Grotesk', 'space-grotesk'], ['Geist', 'geist'], ['Geist Mono', 'geist-mono']]) {
-  add(`${name} font (SIL Open Font License 1.1)`, read(`licences/OFL-${file}.txt`));
-}
+// Fonts shipped in public/fonts. The file lists each copyright line, then the shared licence.
+add('Space Grotesk, Geist and Geist Mono fonts (SIL Open Font License 1.1)', read('licences/OFL-fonts.txt'));
 
 const wanted = Object.entries(lock.packages)
   .filter(([path, meta]) => path && !meta.dev && !meta.devOptional && !meta.optional)

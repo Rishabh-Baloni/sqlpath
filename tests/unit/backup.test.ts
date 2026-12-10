@@ -9,7 +9,7 @@ import { recommend, situation } from '../../src/learning/recommend';
 import { buildSession, sessionEvent } from '../../src/learning/sessions';
 import { APP_VERSION, checksum, createBackup, MAX_BYTES, parseBackup, type BackupData } from '../../src/storage/backup';
 import { ProgressRepository } from '../../src/storage/repository';
-import fixture from '../fixtures/phase2-storage.json';
+import fixture from '../fixtures/legacy-storage.json';
 import { Student } from '../learningHelpers';
 
 /** Preferences, diagnostic, lessons, drafts, independent, assisted and revealed work, mistakes and reviews. */
@@ -101,7 +101,7 @@ describe('backup and restore', () => {
     expect(dataOf(target).events).toHaveLength(data.events.length);
   });
 
-  it('accepts history saved by Phase 2', () => {
+  it('accepts history saved by an earlier version', () => {
     const data = { events: fixture.events as LearningEvent[], drafts: fixture.drafts ?? [], positions: fixture.positions ?? [] } as BackupData;
     const now = Math.max(...data.events.map((e) => e.at)) + 1000;
     const parsed = parse(createBackup(data, CONTENT, now), now);

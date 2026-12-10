@@ -20,7 +20,7 @@ import { classify } from '../learning/taxonomy';
 import DataTables from './DataTables';
 import EngineStatus from './EngineStatus';
 import EvaluationPanel from './EvaluationPanel';
-import Mentor from './Mentor';
+import FeedbackNotes from './FeedbackNotes';
 import { useNow, useProgress } from './providers';
 import RunResult from './RunResult';
 import SqlEditor from './SqlEditor';
@@ -536,7 +536,7 @@ function NextSteps({ report, record, repeated, now }: { report: EvaluationReport
   return (
     <div className="space-y-2 px-4 pb-4 text-sm" data-testid="next-steps">
       {repeated && <p className={muted}>You have submitted this exact query before, so it is not counted again.</p>}
-      <Mentor
+      <FeedbackNotes
         observed={
           ran
             ? `Your query ran, but ${missed.length} of ${exercise.datasets.length} data checks gave a different result: ${missed.join('; ')}.`

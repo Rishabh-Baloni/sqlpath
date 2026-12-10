@@ -92,9 +92,9 @@ export type LearningEvent = Base &
         passed: number;
         total: number;
         failedTags: string[];
-        /** Ids of the datasets that failed. Absent in history recorded by Phase 2. */
+        /** Ids of the datasets that failed. Absent in history recorded by older versions. */
         failed?: string[];
-        /** Result differences for wrong answers. Absent before Phase 4. */
+        /** Result differences for wrong answers. Absent in older history. */
         diff?: ResultDiff[];
       }
     | { type: 'hint'; exerciseId: string; level: 1 | 2 | 3 }

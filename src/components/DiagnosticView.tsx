@@ -13,7 +13,7 @@ import DataTables, { asCells } from './DataTables';
 import EngineStatus from './EngineStatus';
 import EvaluationPanel from './EvaluationPanel';
 import { answerDiagnostic, endDiagnostic } from './learningActions';
-import Mentor from './Mentor';
+import FeedbackNotes from './FeedbackNotes';
 import { useNow, useProgress } from './providers';
 import ResultsTable from './ResultsTable';
 import RunResult from './RunResult';
@@ -255,7 +255,7 @@ function Summary({ canContinue, onContinue }: { canContinue: boolean; onContinue
       </dl>
       <div className={`border-l-4 border-brand pl-4`}>
         <p className="font-semibold">Recommended start: {next.title}</p>
-        <Mentor observed={next.observed} meaning={next.meaning} why={next.reason} />
+        <FeedbackNotes observed={next.observed} meaning={next.meaning} why={next.reason} />
         {next.href && (
           <Link className={`mt-2 ${primary}`} href={next.href}>
             Start

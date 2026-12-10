@@ -1,7 +1,7 @@
 import { muted } from './ui';
 
-/** Mentor feedback in four parts. Each line comes from recorded evidence or fixed rules. */
-export default function Mentor({ observed, meaning, next, why }: { observed?: string; meaning?: string; next?: string; why?: string }) {
+/** Feedback in four parts. Each line comes from recorded evidence or fixed rules. */
+export default function FeedbackNotes({ observed, meaning, next, why }: { observed?: string; meaning?: string; next?: string; why?: string }) {
   const parts = [
     ['Observed', observed],
     ['May indicate', meaning],

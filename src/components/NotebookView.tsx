@@ -12,7 +12,7 @@ import { mistakeStep, relatedProblems } from '../learning/revision';
 import type { ProgressRepository } from '../storage/repository';
 import { date } from './labels';
 import { useNow, useProgress } from './providers';
-import { CERTAINTY_LABELS, MISTAKE_STATUS_LABELS } from './revisionLabels';
+import { CERTAINTY_LABELS, MISTAKE_STATUS_LABELS } from './labels';
 import { PageHeader } from './kit';
 import { card, code, field, heading, link, muted, plain, primary, page, tag } from './ui';
 

@@ -1,6 +1,6 @@
 /**
- * Opens storage captured from the real Phase 2 build (before any Phase 3 change)
- * and checks that Phase 3 reads it without loss and derives the same standing.
+ * Opens storage captured from an earlier build
+ * and checks that the current code reads it without loss and derives the same standing.
  */
 import { diagnosticState, extraChecks } from '../../src/learning/diagnostic';
 import { situation } from '../../src/learning/recommend';
@@ -14,10 +14,10 @@ import { preferencesFrom } from '../../src/learning/preferences';
 import { recommend } from '../../src/learning/recommend';
 import { finished, openDatabase } from '../../src/storage/db';
 import { ProgressRepository } from '../../src/storage/repository';
-import fixture from '../fixtures/phase2-storage.json';
+import fixture from '../fixtures/legacy-storage.json';
 
 /** Writes the captured records exactly as they were, bypassing today's code. */
-async function phase2Database() {
+async function legacyDatabase() {
   const factory = new IDBFactory();
   const db = await openDatabase(factory);
   for (const name of ['events', 'drafts', 'positions'] as const) {
@@ -37,17 +37,17 @@ async function open(factory: IDBFactory) {
 
 const now = Math.max(...fixture.events.map((e) => e.at));
 
-describe('Phase 2 progress', () => {
+describe('progress from an earlier version', () => {
   it('is read completely', async () => {
-    const snapshot = (await open(await phase2Database())).getSnapshot();
+    const snapshot = (await open(await legacyDatabase())).getSnapshot();
     expect(snapshot.warning).toBeNull();
     expect(snapshot.events).toHaveLength(fixture.events.length);
     expect(Object.keys(snapshot.drafts)).toHaveLength(fixture.drafts.length);
     expect(Object.keys(snapshot.positions)).toHaveLength(fixture.positions.length);
   });
 
-  it('derives the standing Phase 2 showed', async () => {
-    const { events } = (await open(await phase2Database())).getSnapshot();
+  it('derives the standing the earlier version showed', async () => {
+    const { events } = (await open(await legacyDatabase())).getSnapshot();
     const [filtering, aggregation, joins] = skills(CONTENT, events, now);
     expect(filtering).toMatchObject({
       state: 'provisional',
@@ -65,8 +65,8 @@ describe('Phase 2 progress', () => {
     expect(joins.reinforcement[0]).toMatchObject({ exerciseId: 'leftjoin-department-headcount', stage: 'lesson', uncertain: true });
   });
 
-  it('gets no invented preferences, and can add Phase 3 records without changing old ones', async () => {
-    const factory = await phase2Database();
+  it('gets no invented preferences, and can add new records without changing old ones', async () => {
+    const factory = await legacyDatabase();
     const repository = await open(factory);
     const { events } = repository.getSnapshot();
     expect(preferencesFrom(events)).toMatchObject({ set: false, experience: null, minutes: 30 });

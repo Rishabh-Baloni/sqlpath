@@ -4,8 +4,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import stored from '../../src/content/expansion/expected.json';
-import { EXPANSION_EXERCISES, EXPANSION_UNITS } from '../../src/content/expansion';
+import stored from '../../src/content/topics/expected.json';
+import { TOPIC_EXERCISES, TOPIC_UNITS } from '../../src/content/topics';
 import { setupSql } from '../../src/content/setupSql';
 import type { Executor } from '../../src/engine/types';
 import { directExecutor } from '../helpers';
@@ -24,7 +24,7 @@ async function generate() {
   const exercises: Record<string, Cell[][][]> = {};
   const queries: Record<string, Awaited<ReturnType<typeof run>>> = {};
   const failures: string[] = [];
-  for (const e of EXPANSION_EXERCISES) {
+  for (const e of TOPIC_EXERCISES) {
     exercises[e.id] = [];
     for (const d of e.datasets) {
       const result = await run(execute, setupSql(e.tables, d.data), e.reference);
@@ -32,7 +32,7 @@ async function generate() {
       exercises[e.id].push(result?.rows ?? []);
     }
   }
-  for (const u of EXPANSION_UNITS) {
+  for (const u of TOPIC_UNITS) {
     const setup = setupSql(u.tables, u.data);
     const record = async (key: string, sql: string, mayFail = false) => {
       queries[key] = await run(execute, setup, sql);
@@ -53,7 +53,7 @@ describe('generated expected results', () => {
     const { data, failures } = await generate();
     expect(failures).toEqual([]);
     if (process.env.GENERATE) {
-      writeFileSync('src/content/expansion/expected.json', JSON.stringify(data) + '\n');
+      writeFileSync('src/content/topics/expected.json', JSON.stringify(data) + '\n');
       return;
     }
     expect(stored).toEqual(data);

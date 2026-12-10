@@ -6,7 +6,7 @@ import { classify } from './taxonomy';
 
 export interface WrongAnswer {
   at: number;
-  /** Failing dataset ids; unknown for Phase 2 history. */
+  /** Failing dataset ids; unknown for older history. */
   failed?: string[];
   sql: string;
   diff?: ResultDiff[];

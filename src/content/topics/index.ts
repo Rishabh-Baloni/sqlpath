@@ -10,7 +10,7 @@ import { SUBQUERY_EXERCISES, SUBQUERY_UNITS } from './subqueries';
 import { WINDOW_EXERCISES, WINDOW_UNITS } from './windows';
 
 const AUTHORED = [...EXPRESSION_EXERCISES, ...RELATION_EXERCISES, ...SUBQUERY_EXERCISES, ...CTE_EXERCISES, ...WINDOW_EXERCISES, ...PATTERN_EXERCISES, ...MORE_EXERCISES, ...INTERVIEW_EXERCISES];
-export const EXPANSION_EXERCISES: Exercise[] = AUTHORED.map((e) =>
+export const TOPIC_EXERCISES: Exercise[] = AUTHORED.map((e) =>
   FAILURES[e.id] ? { ...e, datasets: e.datasets.map((d, i) => ({ ...d, hint: FAILURES[e.id][i] })) as Exercise['datasets'] } : e,
 );
-export const EXPANSION_UNITS = [...EXPRESSION_UNITS, ...RELATION_UNITS, ...SUBQUERY_UNITS, ...CTE_UNITS, ...WINDOW_UNITS, ...PATTERN_UNITS];
+export const TOPIC_UNITS = [...EXPRESSION_UNITS, ...RELATION_UNITS, ...SUBQUERY_UNITS, ...CTE_UNITS, ...WINDOW_UNITS, ...PATTERN_UNITS];

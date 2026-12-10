@@ -1,7 +1,7 @@
 /** Learning-mentor journeys, against the real exported application. */
 import { expect, test, type Page } from '@playwright/test';
 import { DIAGNOSTIC } from '../../src/content/diagnostic';
-import fixture from '../fixtures/phase2-storage.json';
+import fixture from '../fixtures/legacy-storage.json';
 import { button, exercise, fail, noSidewaysScroll, recommendation, solve, submit, write, openPlan } from './helpers';
 
 const DAY = 86_400_000;
@@ -226,7 +226,7 @@ test('13: running out of fresh challenges keeps progress and needs no reset', as
   await expect(page.getByRole('region', { name: 'Fundamentals and filtering' })).toContainText('Your evidence is kept');
 });
 
-test('14: progress saved by Phase 2 is carried over', async ({ page }) => {
+test('14: progress saved by an earlier version is carried over', async ({ page }) => {
   await page.clock.setFixedTime(Math.max(...fixture.events.map((e) => e.at)));
   // A page of the same origin that does not start the application.
   await page.goto('/third-party-licences.txt');
@@ -259,7 +259,7 @@ test('14: progress saved by Phase 2 is carried over', async ({ page }) => {
   await expect(skill(page, 'joins')).toContainText('Needs reinforcement');
   await expect(page.getByRole('alert').filter({ hasText: /saved|progress|record|engine/i })).toHaveCount(0);
   await page.goto('/exercise/join-spend-per-customer/');
-  // Phase 2 recorded that the solution was viewed; it is no longer opened for the student.
+  // The earlier version recorded that the solution was viewed; it is no longer opened for the student.
   await expect(page.getByTestId('exercise-status')).toContainText('Solution viewed before');
   await expect(page.getByTestId('solution')).toHaveCount(0);
   const draft = fixture.drafts.find((d) => d.exerciseId === 'join-spend-per-customer')!;
