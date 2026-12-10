@@ -1,0 +1,188 @@
+{
+ "capturedWith": "Phase 2 build",
+ "version": 1,
+ "events": [
+  {
+   "id": "attempt:filter-eng-sales-salary:1:accepted:1p51olu-99",
+   "type": "attempt",
+   "at": 1796719290504,
+   "exerciseId": "filter-eng-sales-salary",
+   "version": 1,
+   "sql": "SELECT name, salary FROM employees WHERE department IN ('Engineering', 'Sales') AND salary >= 70000",
+   "verdict": "accepted",
+   "passed": 3,
+   "total": 3,
+   "failedTags": []
+  },
+  {
+   "id": "attempt:g-agg-totals:1:accepted:1bmdn03-62",
+   "type": "attempt",
+   "at": 1796719292146,
+   "exerciseId": "g-agg-totals",
+   "version": 1,
+   "sql": "SELECT COUNT(*), COUNT(fee), COALESCE(SUM(fee), 0) FROM visits",
+   "verdict": "accepted",
+   "passed": 3,
+   "total": 3,
+   "failedTags": []
+  },
+  {
+   "id": "attempt:ind-priciest-in-stock:1:accepted:na1ves-110",
+   "type": "attempt",
+   "at": 1796719291356,
+   "exerciseId": "ind-priciest-in-stock",
+   "version": 1,
+   "sql": "SELECT name, price FROM products WHERE stock > 0 AND price BETWEEN 20 AND 80 ORDER BY price DESC, name LIMIT 2",
+   "verdict": "accepted",
+   "passed": 3,
+   "total": 3,
+   "failedTags": []
+  },
+  {
+   "id": "attempt:leftjoin-department-headcount:1:wrong_answer:1ncp8wx-116",
+   "type": "attempt",
+   "at": 1796719292807,
+   "exerciseId": "leftjoin-department-headcount",
+   "version": 1,
+   "sql": "SELECT d.name, COUNT(e.id) FROM employees e LEFT JOIN departments d ON e.department_id = d.id GROUP BY d.id -- try 3",
+   "verdict": "wrong_answer",
+   "passed": 0,
+   "total": 3,
+   "failedTags": [
+    "basic",
+    "unmatched_rows",
+    "nulls",
+    "empty"
+   ]
+  },
+  {
+   "id": "attempt:leftjoin-department-headcount:1:wrong_answer:1o90asg-113",
+   "type": "attempt",
+   "at": 1796719292680,
+   "exerciseId": "leftjoin-department-headcount",
+   "version": 1,
+   "sql": "SELECT d.name, COUNT(*) FROM departments d LEFT JOIN employees e ON e.department_id = d.id GROUP BY d.id -- try 2",
+   "verdict": "wrong_answer",
+   "passed": 1,
+   "total": 3,
+   "failedTags": [
+    "basic",
+    "unmatched_rows",
+    "empty"
+   ]
+  },
+  {
+   "id": "attempt:leftjoin-department-headcount:1:wrong_answer:ft23s8-111",
+   "type": "attempt",
+   "at": 1796719292521,
+   "exerciseId": "leftjoin-department-headcount",
+   "version": 1,
+   "sql": "SELECT d.name, COUNT(e.id) FROM departments d JOIN employees e ON e.department_id = d.id GROUP BY d.id -- try 1",
+   "verdict": "wrong_answer",
+   "passed": 1,
+   "total": 3,
+   "failedTags": [
+    "basic",
+    "unmatched_rows",
+    "empty"
+   ]
+  },
+  {
+   "id": "attempt:m-filter-library:1:accepted:gx14ve-142",
+   "type": "attempt",
+   "at": 1796719291777,
+   "exerciseId": "m-filter-library",
+   "version": 1,
+   "sql": "SELECT id, borrower FROM loans WHERE (returned_day IS NULL AND due_day < 100) OR (returned_day IS NOT NULL AND fine > 0) ORDER BY borrower, id",
+   "verdict": "accepted",
+   "passed": 3,
+   "total": 3,
+   "failedTags": []
+  },
+  {
+   "id": "attempt:null-email-only:1:accepted:1yunhjz-72",
+   "type": "attempt",
+   "at": 1796719290945,
+   "exerciseId": "null-email-only",
+   "version": 1,
+   "sql": "SELECT id, name FROM customers WHERE phone IS NULL AND email IS NOT NULL",
+   "verdict": "accepted",
+   "passed": 3,
+   "total": 3,
+   "failedTags": []
+  },
+  {
+   "id": "hint:g-agg-totals:1",
+   "type": "hint",
+   "at": 1796719292021,
+   "exerciseId": "g-agg-totals",
+   "level": 1
+  },
+  {
+   "id": "lesson:select-basics:idea",
+   "type": "lesson",
+   "at": 1796719289989,
+   "unitId": "select-basics",
+   "stage": "idea"
+  },
+  {
+   "id": "reveal:join-spend-per-customer",
+   "type": "reveal",
+   "at": 1796719293150,
+   "exerciseId": "join-spend-per-customer"
+  },
+  {
+   "id": "start:m-filter-library",
+   "type": "start",
+   "at": 1796719291601,
+   "exerciseId": "m-filter-library",
+   "purpose": "mastery"
+  }
+ ],
+ "drafts": [
+  {
+   "exerciseId": "filter-eng-sales-salary",
+   "sql": "SELECT name, salary FROM employees WHERE department IN ('Engineering', 'Sales') AND salary >= 70000",
+   "updatedAt": 1796719290365
+  },
+  {
+   "exerciseId": "g-agg-totals",
+   "sql": "SELECT COUNT(*), COUNT(fee), COALESCE(SUM(fee), 0) FROM visits",
+   "updatedAt": 1796719292057
+  },
+  {
+   "exerciseId": "ind-priciest-in-stock",
+   "sql": "SELECT name, price FROM products WHERE stock > 0 AND price BETWEEN 20 AND 80 ORDER BY price DESC, name LIMIT 2",
+   "updatedAt": 1796719291243
+  },
+  {
+   "exerciseId": "join-spend-per-customer",
+   "sql": "SELECT c.name -- draft",
+   "updatedAt": 1796719293181
+  },
+  {
+   "exerciseId": "leftjoin-department-headcount",
+   "sql": "SELECT d.name, COUNT(e.id) FROM employees e LEFT JOIN departments d ON e.department_id = d.id GROUP BY d.id -- try 3",
+   "updatedAt": 1796719292730
+  },
+  {
+   "exerciseId": "m-filter-library",
+   "sql": "SELECT id, borrower FROM loans WHERE (returned_day IS NULL AND due_day < 100) OR (returned_day IS NOT NULL AND fine > 0) ORDER BY borrower, id",
+   "updatedAt": 1796719291658
+  },
+  {
+   "exerciseId": "null-email-only",
+   "sql": "SELECT id, name FROM customers WHERE phone IS NULL AND email IS NOT NULL",
+   "updatedAt": 1796719290813
+  }
+ ],
+ "positions": [
+  {
+   "unitId": "select-basics",
+   "stage": "demo",
+   "step": 1,
+   "updatedAt": 1796719290067
+  }
+ ],
+ "dashboard": "RECOMMENDED NEXT\n\nReview: Keeping unmatched rows with LEFT JOIN\n\n\"Headcount for every department\" took 3 or more incorrect answers. It practises keeping unmatched rows. Revisit the worked examples and common mistakes first.\n\nContinue\n\nLast lesson opened: Tables and SELECT\n\nNeeds reinforcement: keeping unmatched rows.\n\nYour skills\nFundamentals and filtering\n\nProvisionally mastered\n\nUnits with practice completed: 3 of 4 · Solved without help: 3 (the mastery challenge needs 3) · Retention check opens Dec 9, 2026, 8:41 AM\n\nAggregation\n\nPractising\n\nUnits with practice completed: 0 of 4 · Solved without help: 0 (the mastery challenge needs 3) · Solved with help: 1\n\nJoins\n\nNeeds reinforcement\n\nUnits with practice completed: 0 of 4 · Solved without help: 0 (the mastery challenge needs 3)\n\nSee the evidence behind these"
+}

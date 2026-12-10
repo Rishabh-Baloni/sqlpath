@@ -1,0 +1,43 @@
+/**
+ * What failing each dataset suggests, for the independent problems of the later topics.
+ * One line per dataset, in dataset order. Each describes what that data contains and
+ * what to check; it does not claim which mistake was made.
+ */
+export const FAILURES: Record<string, [string, string, string]> = {
+  'ind-expr-contact': ['check the label for a missing address and for one ending in .org.', 'one address here ends in neither .com nor .org, and only .org means work.', 'several addresses are missing; they need their own label.'],
+  'ind-expr-first-name': ['the answer is the text before the first space, without the space.', 'one name here has no space and must be kept whole.', 'a one-word name must be kept whole.'],
+  'ind-expr-march': ['March joiners come from more than one year.', 'dates at the edges of March, and a 3rd of another month, are here: test the month itself.', 'March of every year counts, and no other month.'],
+  'ind-expr-year-mail': ['each join year is one row, with everyone and those who gave an email.', 'members without an email count in the first number only.', 'several members have no email; they still belong to their year.'],
+  'ind-self-earns-more': ['compare each person with their own manager; equal pay is not more.', 'salaries are equal in places, and some people have no manager.', 'the chain has three levels; compare with the direct manager only.'],
+  'ind-self-report-count': ['count direct reports for each manager; people with none are left out.', 'two people have no manager of their own.', 'indirect reports are not direct reports.'],
+  'ind-range-band-count': ['each parcel belongs to the band whose limits contain its weight.', 'weights fall exactly on band limits; check both ends.', 'one band holds nothing and must show 0, and one parcel fits no band.'],
+  'ind-cross-unplayed': ['home and away are different fixtures; check the direction of each pair.', 'no match has been played, so every pairing of two different teams is missing.', 'every fixture has been played, so nothing should be listed.'],
+  'ind-many-shared': ['each pair appears once, smaller id first.', 'some people share two skills: that is one row with a count of 2.', 'only pairs with at least one shared skill belong.'],
+  'ind-sub-top-priced': ['only items at the highest price belong.', 'more than one item has the highest price.', 'the highest price differs with the data; calculate it.'],
+  'ind-sub-below-average': ['compare with the average of all items; the distance is the average minus the price.', 'the average differs with the data; calculate it.', 'several items share prices; check which are below the average.'],
+  'ind-sub-category-unsold': ['one unsold item is not enough: every item in the category must be unsold.', 'an order line has no item recorded; check how a missing id affects your test.', 'a category qualifies only when none of its items was ordered.'],
+  'ind-sub-category-max': ['each category has its own maximum.', 'two categories share the same top price; compare within each category.', 'ties occur inside a category, and one category’s top price is an ordinary price in another.'],
+  'ind-sub-sold-total': ['add quantities for each item, and show 0 for items never ordered.', 'one order line has no item, and one item has several lines.', 'an item has several lines: add their quantities.'],
+  'ind-cte-above-average-total': ['total each player first, then compare with the average of those totals.', 'one total equals the average, and "above" excludes it.', 'one very large total raises the average.'],
+  'ind-cte-best-game': ['compare each player’s total within a game, not single scores.', 'totals tie within a game; every top player belongs.', 'add each player’s scores before comparing.'],
+  'ind-cte-games-share': ['divide each player’s total by all points.', 'the percentages are not whole numbers; check the division and rounding.', 'a very large total leaves small shares; check the decimals.'],
+  'ind-set-gym-only': ['list gym members who are absent from the pool list.', 'names repeat within a list but must appear once.', 'nobody is in both lists, so every gym member qualifies.'],
+  'ind-set-total-visits': ['a member can have the same number in both lists, and both count.', 'identical rows occur, and each is a real record.', 'nobody is in both lists; members from either one belong.'],
+  'ind-rec-descendants': ['include every level under each top part.', 'the chain is longer than two levels, and a top part’s own cost counts.', 'there are two separate trees, each totalled by itself.'],
+  'ind-win-best-per-region': ['two sales can share a region’s largest amount.', 'amounts tie; every sale at the maximum belongs.', 'each region has its own maximum.'],
+  'ind-win-above-own-average': ['compare each sale with that rep’s own average.', 'several reps share a region; the average is per rep.', 'a rep with one sale cannot be above their own average.'],
+  'ind-win-change': ['compare with the same rep’s previous month; a first month is not a rise.', 'rows are stored out of month order, and an equal amount is not higher.', 'reps with a single month have nothing to compare with.'],
+  'ind-win-first-month': ['measure from the rep’s first month, not the one before.', 'rows are stored out of order; "first" means the earliest month.', 'amounts fall and rise again; the starting point does not change.'],
+  'ind-win-region-running': ['each region accumulates on its own, month by month.', 'several reps sell in one month: make one row for it before accumulating.', 'regions have different months.'],
+  'ind-win-moving': ['average only the current and previous recorded month.', 'rows are stored out of month order.', 'a first month is just itself.'],
+  'ind-pat-top-two-league': ['players can tie, so count distinct scores rather than rows.', 'many players tie; everyone on the top two scores belongs.', 'one league has only one distinct score.'],
+  'ind-pat-keep-first': ['keep the earliest created account for each address.', 'the earliest copy does not always have the smallest id, and two tie on creation.', 'one address repeats many times; return one row per address.'],
+  'ind-pat-longest-run': ['a missing day ends a run.', 'several logins fall on one day and count once.', 'a user has more than one run; report the longest.'],
+  'ind-pat-gaps': ['a gap runs from the day after one login to the day before the next.', 'repeated logins on one day are not gaps.', 'breaks can last several days, and each user is separate.'],
+  'ind-pat-retention': ['the percentage is of month 1 customers, each counted once.', 'customers order more than once in a month: count people, not orders.', 'one month has no orders; later months still count.'],
+  'ind-pat-new-customers': ['a customer counts only in the month of their first order.', 'customers order more than once in their first month.', 'later orders must not count a customer again.'],
+  'ind-pat-conditional-share': ['an order of exactly 100 counts, and the percentage is within each month.', 'check orders of exactly 100 and the rounding.', 'each month is measured against its own number of orders.'],
+  'ind-pat-chain-above': ['follow the line all the way to the top.', 'there are two organisations; each person has their own top boss.', 'the chain is long; one step up is not enough.'],
+  'ind-pat-missing': ['list only the required courses a student lacks.', 'extra or repeated courses do not stand in for a required one.', 'check every requirement separately.'],
+  'ind-pat-stages': ['total each month first, then average those totals.', 'a customer orders twice in one month: that is one monthly total.', 'a month without orders is not a month of zero.'],
+};

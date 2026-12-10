@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets: no Worker script, no server code, no bindings.
+// Nothing is deployed until someone runs `npx wrangler deploy` while signed in.
+{
+  "name": "sqlmentor",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
