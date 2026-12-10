@@ -44,22 +44,23 @@ export default function PatternsView() {
   return (
     <div className={page}>
       <PageHeader title="Pattern Library" eyebrow={`${PATTERNS.length} patterns`} />
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <nav aria-label="Patterns" className="lg:sticky lg:top-4">
-          <ul className="grid auto-rows-fr grid-cols-2 gap-2">
+      {/* On desktop both sides share one height, so they line up and stay put when the pattern changes. */}
+      <div className="grid grid-cols-1 gap-4 lg:h-[clamp(44rem,calc(100dvh-7rem),50rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <nav aria-label="Patterns" className="lg:min-h-0">
+          <ul className="grid auto-rows-fr grid-cols-2 gap-2 lg:h-full lg:grid-rows-7">
             {PATTERNS.map((p, i) => {
               const on = i === index;
               return (
-                <li key={p.id}>
+                <li key={p.id} className="min-h-0">
                   <a
                     href={`#${p.id}`}
                     onClick={(event) => choose(event, p.id)}
                     aria-current={on ? 'true' : undefined}
-                    className={`flex h-full flex-col gap-0.5 rounded-lg border px-3 py-2 shadow-card transition duration-150 hover:-translate-y-0.5 hover:border-brand hover:shadow-lift ${on ? 'border-brand bg-low ring-1 ring-brand' : 'border-line bg-paper'}`}
+                    className={`flex h-full flex-col gap-0.5 overflow-hidden rounded-lg border px-3 py-2 shadow-card transition duration-150 hover:-translate-y-0.5 hover:border-brand hover:shadow-lift ${on ? 'border-brand bg-low ring-1 ring-brand' : 'border-line bg-paper'}`}
                   >
                     <span className="font-mono text-[11px] font-bold text-brand">{number(i)}</span>
-                    <span className="text-[13px] font-semibold leading-[18px]">{p.name}</span>
-                    <span className={`mt-auto font-mono text-[11px] ${muted}`}>{p.label}</span>
+                    <span className="text-[13px] font-semibold leading-[18px] lg:line-clamp-2" title={p.name}>{p.name}</span>
+                    <span className={`mt-auto font-mono text-[11px] lg:truncate ${muted}`}>{p.label}</span>
                   </a>
                 </li>
               );
@@ -91,7 +92,7 @@ function Detail({ pattern: p, position }: { pattern: Pattern; position: number }
   };
 
   return (
-    <section id="pattern-detail" aria-label={p.name} className={`${card} scroll-mt-16 space-y-3 p-4`}>
+    <section id="pattern-detail" aria-label={p.name} className={`${card} flex scroll-mt-16 flex-col gap-3 p-4 lg:min-h-0 lg:gap-2 lg:overflow-y-auto lg:py-3`}>
       <header>
         <p className="font-mono text-[11px] uppercase tracking-wide text-brand">Pattern {number(position)}</p>
         <h2 className="font-heading text-xl font-bold leading-7">{p.name}</h2>
@@ -129,7 +130,8 @@ function Detail({ pattern: p, position }: { pattern: Pattern; position: number }
         )}
       </dl>
 
-      <div>
+      {/* The query takes the spare height, and scrolls when it is longer than that. */}
+      <div className="lg:flex lg:min-h-32 lg:flex-1 lg:flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-md border border-line bg-mid px-3 py-1">
           <h3 className={`mr-auto ${sub}`}>Example query</h3>
           <span role="status" className={`text-xs ${muted}`}>
@@ -143,11 +145,11 @@ function Detail({ pattern: p, position }: { pattern: Pattern; position: number }
             <Icon name="arrow" size={14} />
           </Link>
         </div>
-        <SqlCode sql={p.sql} className="rounded-b-md border border-t-0 border-line bg-low p-3" />
+        <SqlCode sql={p.sql} className="rounded-b-md border border-t-0 border-line bg-low p-3 lg:min-h-0 lg:flex-1 lg:py-2" />
         <p className={`mt-1 text-xs ${muted}`}>
           {p.sample
-            ? `Reads a sample table, ${p.sample}. The lesson practises the same idea on different data.`
-            : 'To run this query, copy it into the editor in the lesson.'}
+            ? `Reads a sample table, ${p.sample}. The lesson “${unit.title}” uses different data.`
+            : `To run it, copy it into the editor in the lesson “${unit.title}”.`}
         </p>
       </div>
 
@@ -158,12 +160,9 @@ function Detail({ pattern: p, position }: { pattern: Pattern; position: number }
             {label}
           </Link>
         ))}
-        <span className={`text-xs ${muted}`}>
-          Lesson: {unit.title}
-        </span>
       </div>
 
-      <div>
+      <div className="lg:mt-auto">
         <h3 className={heading}>Related practice</h3>
         <ul className="mt-1 divide-y divide-line border-y border-line">
           {p.practice.map((id) => {
@@ -171,7 +170,7 @@ function Detail({ pattern: p, position }: { pattern: Pattern; position: number }
             const status = STATUS[statusOf(map.get(id)!)];
             return (
               <li key={id}>
-                <Link className="group flex min-h-11 items-center gap-3 px-1 text-sm hover:bg-low md:min-h-9" href={`/exercise/${id}/`}>
+                <Link className="group flex min-h-11 items-center gap-3 px-1 text-sm hover:bg-low md:min-h-9 lg:min-h-8" href={`/exercise/${id}/`}>
                   <span className={`inline-flex ${status.colour}`} title={status.help}>
                     <Icon name={status.icon} size={16} />
                     <span className="sr-only">{status.label}: </span>
