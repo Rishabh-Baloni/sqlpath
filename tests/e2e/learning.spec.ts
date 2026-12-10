@@ -283,6 +283,7 @@ test('15: plan and preferences survive a refresh', async ({ page }) => {
 test('16: choosing a topic keeps progress and can be undone', async ({ page }) => {
   await solve(page, 'filter-eng-sales-salary');
   await page.goto('/learn/');
+  await page.getByRole('button', { name: /^03\s*Joins/ }).click();
   const joins = page.getByRole('region', { name: 'Joins', exact: true });
   await expect(joins.getByRole('note')).toContainText('You can still start here');
   await joins.getByRole('button', { name: 'Focus on this topic' }).click();
