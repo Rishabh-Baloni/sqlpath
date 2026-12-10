@@ -230,7 +230,7 @@ test('I: an engine failure is reported, costs nothing, and can be recovered from
   await submit(page, exercise(id).reference, 'Internal application error');
   await expect(next(page)).toContainText('Nothing was recorded');
   await page.goto('/progress/');
-  await expect(page.getByText('None yet.', { exact: true })).toBeVisible();
+  await expect(page.getByText('No submissions yet.')).toBeVisible();
 
   await context.unroute('**/*.wasm');
   await page.goto(`/exercise/${id}/`);
@@ -275,7 +275,7 @@ test('progress is shared between tabs, and reset needs confirmation', async ({ p
   await page.goto('/progress/');
   const other = await context.newPage();
   await solve(other, 'filter-eng-sales-salary');
-  await expect(page.getByRole('region', { name: 'Fundamentals and filtering' })).toContainText(exercise('filter-eng-sales-salary').title);
+  await expect(page.getByTestId('skill-filtering')).toContainText(exercise('filter-eng-sales-salary').title);
 
   await page.goto('/settings/');
   await button(page, 'Reset progress…').click();

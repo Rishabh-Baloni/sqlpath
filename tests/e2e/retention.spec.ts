@@ -260,7 +260,7 @@ test('16-18: a bad file is refused, cancelling changes nothing, and confirming r
   await solve(target, 'null-email-only');
   const attempts = async () => {
     await target.goto('/progress/');
-    return target.getByRole('region', { name: 'Recent submissions' });
+    return target.getByRole('region', { name: 'Recent activity' });
   };
 
   for (const bad of ['not json at all', '{"format":"other"}', file.replace('SELECT', 'SELEKT')]) {

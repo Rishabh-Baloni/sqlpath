@@ -59,10 +59,11 @@ async function finishDiagnostic(page: Page, correct: (area: string) => boolean) 
 test('1: onboarding shapes the starting point', async ({ page }) => {
   await onboard(page, { experience: 'basic', goal: 'analyst', deadline: '30', minutes: '60' });
   await expect(recommendation(page)).toContainText('Short diagnostic');
-  await page.goto('/progress/');
+  await page.goto('/settings/');
   await expect(page.getByTestId('goal')).toContainText('Data analyst · 60 minutes a day · 30 days until');
+  await page.goto('/progress/');
   await expect(page.getByTestId('skill-filtering')).toContainText('Not assessed');
-  await page.reload();
+  await page.goto('/settings/');
   await expect(page.getByTestId('goal')).toContainText('Data analyst');
 });
 
@@ -73,7 +74,7 @@ test('2: onboarding can be skipped', async ({ page }) => {
   await expect(recommendation(page)).toContainText('Lesson: Tables and SELECT');
   await page.reload();
   await expect(recommendation(page)).toBeVisible();
-  await page.goto('/progress/');
+  await page.goto('/settings/');
   await expect(page.getByTestId('goal')).toContainText('No goal set · 30 minutes a day · no deadline');
   await page.goto('/');
   await expect(recommendation(page)).toBeVisible();
@@ -156,10 +157,10 @@ test('8: changing the deadline changes the outlook', async ({ page }) => {
   await onboard(page, { experience: 'new', minutes: '15' });
   await expect(page.getByTestId('outlook')).toHaveCount(0);
   await changePreference(page, 'Deadline', '7');
-  await page.goto('/progress/');
+  await page.goto('/settings/');
   await expect(page.getByTestId('goal')).toContainText('7 days until');
   await expect(page.getByTestId('outlook')).toContainText('will probably not be reached');
-  await expect(page.getByTestId('goal')).toContainText('cannot tell you that you are ready');
+  await expect(page.getByRole('region', { name: 'About' })).toContainText('cannot tell you that you are ready');
 });
 
 test('9: changing daily time resizes the plan', async ({ page }) => {
@@ -223,7 +224,7 @@ test('13: running out of fresh challenges keeps progress and needs no reset', as
   await page.goto('/progress/');
   await expect(skill(page, 'filtering')).toContainText('Every mastery challenge here has been used');
   await expect(skill(page, 'filtering')).toContainText('Solved without help: 3');
-  await expect(page.getByRole('region', { name: 'Fundamentals and filtering' })).toContainText('Your evidence is kept');
+  await expect(skill(page, 'filtering')).toContainText('Your evidence is kept');
 });
 
 test('14: progress saved by an earlier version is carried over', async ({ page }) => {
@@ -275,7 +276,7 @@ test('15: plan and preferences survive a refresh', async ({ page }) => {
   await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   expect(await planItems(page).allInnerTexts()).toEqual(before);
-  await page.goto('/progress/');
+  await page.goto('/settings/');
   await expect(page.getByTestId('goal')).toContainText('Software engineering');
 });
 

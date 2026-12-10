@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { NOT_YET_COVERED } from '../content/curriculum';
 import { MAX_BYTES, summarize, TOO_LARGE, type Parsed, type Summary } from '../storage/backup';
 import { currentData, downloadBackup, readBackup, type Exported } from './backupActions';
+import GoalOutlook from './GoalOutlook';
 import { date } from './labels';
 import PreferencesForm from './PreferencesForm';
 import { useProgress } from './providers';
@@ -36,7 +38,9 @@ export default function SettingsView() {
           </p>
         )}
         {saved === 'memory' && <p role="alert">Applied for now, but it may not have been written to disk. See the warning above.</p>}
+        <GoalOutlook />
       </section>
+      <About />
       </div>
       <DataAndProgress />
       </div>
@@ -65,6 +69,22 @@ function Appearance() {
           </button>
         ))}
       </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section aria-labelledby="about" className="space-y-2">
+      <h2 id="about" className={heading}>
+        About
+      </h2>
+      <ul className={`list-disc space-y-1 pl-5 text-[13px] ${muted}`}>
+        <li>Mastery counts only unaided solves. Solves with hints or a viewed solution are recorded as assisted.</li>
+        <li>SQL runs on SQLite. MySQL and PostgreSQL differ in places.</li>
+        <li>Not covered: {NOT_YET_COVERED.join(', ')}.</li>
+        <li>This application cannot tell you that you are ready for an interview.</li>
+      </ul>
     </section>
   );
 }
