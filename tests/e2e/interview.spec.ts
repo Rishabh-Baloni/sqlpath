@@ -217,7 +217,8 @@ test('a theory question that was shown is not called unseen later', async ({ pag
   await clock(page);
   await page.goto('/theory/');
   await expect(page.getByRole('heading', { name: /^Question 1 of/ })).toBeVisible();
-  await page.goto('/settings/');
+  // Leave by the menu: a full reload could cut off the record while it is still being saved.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click();
   const waiting = page.waitForEvent('download');
   await button(page, 'Download backup').click();
   const events = JSON.parse(readFileSync(await (await waiting).path(), 'utf8')).data.events as LearningEvent[];

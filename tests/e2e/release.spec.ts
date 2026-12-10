@@ -15,7 +15,7 @@ test('runs under the security headers without violations or outside requests', a
   });
   await page.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`)));
 
-  const response = (await page.goto('/'))!;
+  const response = (await page.goto('/', { waitUntil: 'networkidle' }))!;
   expect(response.headers()['content-security-policy']).toContain("connect-src 'self'");
   expect(response.headers()['x-content-type-options']).toBe('nosniff');
   const wasm = page.waitForResponse((r) => r.url().endsWith('.wasm'));
