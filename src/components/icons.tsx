@@ -85,6 +85,7 @@ const PATHS = {
       <circle cx="12" cy="12" r="4" />
     </>
   ),
+  circle: <circle cx="12" cy="12" r="7" />,
   circleDashed: <circle cx="12" cy="12" r="7" strokeDasharray="3 3" />,
 } as const;
 
