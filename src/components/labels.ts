@@ -45,9 +45,9 @@ export const OUTCOME_LABELS: Record<Outcome, string> = {
 export const MISTAKE_STATUS_LABELS: Record<MistakeStatus, string> = {
   new: 'New',
   recurring: 'Recurring',
-  reinforcing: 'Being reinforced',
-  improved: 'Improvement shown',
-  resolved: 'Resolved by independent work',
+  reinforcing: 'Practising',
+  improved: 'Improving',
+  resolved: 'Resolved',
   recurred: 'Came back',
 };
 

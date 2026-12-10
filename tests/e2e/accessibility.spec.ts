@@ -26,7 +26,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await scan(page, path);
     }
     await page.goto('/notebook/');
-    await page.getByRole('button', { name: /^Show submissions/ }).click();
+    await page.getByRole('button', { name: /^Review / }).click();
     await scan(page, 'notebook');
     await page.goto('/revision/');
     // With almost no history, only interview preparation has anything to offer.

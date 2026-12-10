@@ -11,6 +11,11 @@ const clock = (page: Page, days: number, minutes = 0) => page.clock.setFixedTime
 
 const due = (page: Page) => page.getByTestId('due-F2');
 const mistake = (page: Page, key = 'equals-null') => page.locator(`[data-testid="mistake"][data-key="${key}"]`);
+/** Opens the detail panel of a mistake and returns it. */
+const details = async (page: Page, key?: string) => {
+  await mistake(page, key).getByRole('button', { name: /^Review / }).click();
+  return page.getByRole('dialog');
+};
 const EQUALS_NULL = {
   'null-email-only': 'SELECT id, name FROM customers WHERE phone = NULL AND email IS NOT NULL',
   'g-nulls-undelivered': 'SELECT id, recipient FROM parcels WHERE delivered_on = NULL',
@@ -139,23 +144,24 @@ test('8-11: mistakes are grouped, old SQL opens, and independent work shows impr
   await twoNullMistakes(page);
   await page.goto('/notebook/');
   await expect(mistake(page)).toHaveCount(1);
-  await expect(mistake(page).getByTestId('mistake-status')).toHaveText('Recurring');
-  await expect(mistake(page)).toContainText('Seen in your SQL');
+  await expect(mistake(page)).toContainText('Recurring');
   await expect(mistake(page)).toContainText('on 2 problems');
 
-  await mistake(page).getByRole('button', { name: 'Show submissions (2)' }).click();
-  await expect(mistake(page).getByTestId('submission')).toHaveCount(2);
-  await expect(mistake(page)).toContainText(EQUALS_NULL['null-email-only']);
-  await expect(mistake(page)).toContainText('expected');
+  const panel = await details(page);
+  await expect(panel.getByTestId('mistake-status')).toHaveText('Recurring');
+  await expect(panel).toContainText('Seen in your SQL');
+  await expect(panel.getByTestId('submission')).toHaveCount(2);
+  await expect(panel).toContainText(EQUALS_NULL['null-email-only']);
+  await expect(panel).toContainText('expected');
 
   await clock(page, 0, 10);
-  const practice = mistake(page).getByRole('link', { name: 'Independent practice' });
+  const practice = panel.getByRole('link', { name: 'Independent practice' });
   const id = (await practice.getAttribute('href'))!.split('/')[2];
   expect(Object.keys(EQUALS_NULL)).not.toContain(id);
   await practice.click();
   await submit(page, exercise(id).reference, 'Accepted');
   await page.goto('/notebook/');
-  await expect(mistake(page).getByTestId('mistake-status')).toHaveText('Improvement shown');
+  await expect(mistake(page)).toContainText('Improving');
 });
 
 test('the notebook filters and archives, and ignores Run and syntax errors', async ({ page }) => {
@@ -163,7 +169,7 @@ test('the notebook filters and archives, and ignores Run and syntax errors', asy
   await page.goto('/exercise/null-email-only/');
   await submit(page, 'SELEC 1', 'Syntax error');
   await page.goto('/notebook/');
-  await expect(page.getByTestId('notebook-empty')).toHaveText('No wrong answers have been recorded.');
+  await expect(page.getByTestId('notebook-empty')).toHaveText('No mistakes recorded yet.');
   await page.goto('/exercise/g-agg-totals/');
   await page.getByRole('textbox', { name: 'SQL query' }).fill('SELECT 1');
   await button(page, 'Run').click();
@@ -176,11 +182,11 @@ test('the notebook filters and archives, and ignores Run and syntax errors', asy
   await page.getByLabel('Status').selectOption('resolved');
   await expect(page.getByTestId('notebook-empty')).toHaveText('Nothing matches these filters.');
   await page.getByLabel('Status').selectOption('');
-  await mistake(page).getByRole('button', { name: 'Archive' }).click();
+  await (await details(page)).getByRole('button', { name: 'Archive' }).click();
   await expect(mistake(page)).toHaveCount(0);
   await page.getByLabel('Show archived').check();
   await expect(mistake(page)).toHaveCount(1);
-  await mistake(page).getByRole('button', { name: 'Restore to notebook' }).click();
+  await (await details(page)).getByRole('button', { name: 'Restore to notebook' }).click();
   await page.getByLabel('Show archived').uncheck();
   await expect(mistake(page)).toHaveCount(1);
 });
@@ -317,8 +323,7 @@ test('19: records in the earlier storage format work with the new features', asy
 
   await page.goto('/notebook/');
   await expect(page.getByRole('alert').filter({ hasText: /record|saved|progress/i })).toHaveCount(0);
-  await mistake(page).getByRole('button', { name: 'Show submissions (2)' }).click();
-  await expect(mistake(page)).toContainText('The rows were not recorded for this submission');
+  await expect(await details(page)).toContainText('The rows were not recorded for this submission');
   await page.goto('/revision/');
   await expect(due(page)).toBeVisible();
 });
@@ -328,7 +333,7 @@ test('20: revision, notebook and settings fit a narrow screen @mobile', async ({
   await twoNullMistakes(page);
   await clock(page, 3);
   await page.goto('/notebook/');
-  await mistake(page).getByRole('button', { name: 'Show submissions (2)' }).click();
+  await details(page);
   await noSidewaysScroll(page);
   await page.goto('/revision/');
   await button(page, 'Start revision session').click();
