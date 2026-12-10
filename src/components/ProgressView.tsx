@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { CONTENT } from '../content';
 import { AREAS, areaOfConcept as CONCEPT_AREA, conceptsOf, CONCEPTS, SKILL_NAMES } from '../content/curriculum';
 import { conceptEvidence } from '../learning/concepts';
@@ -10,9 +10,9 @@ import { records, skills, unitStatus, type Skill } from '../learning/evidence';
 import { sessions } from '../learning/interview';
 import { mistakes, needsAttention } from '../learning/mistakes';
 import { situation } from '../learning/recommend';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { Bar, PageHeader, SkillChip } from './kit';
-import { CONCEPT_LABELS, date } from './labels';
+import { CONCEPT_LABELS, date, SKILL_LABELS } from './labels';
 import { useNow, useProgress } from './providers';
 import { card, heading, link, muted, page } from './ui';
 
@@ -44,7 +44,9 @@ function explain(s: Skill): string {
   }
 }
 
-const th = 'px-2 py-2 sm:px-3 text-left font-mono text-[11px] font-medium uppercase tracking-wide text-soft';
+const th = 'px-2 py-2 sm:px-4 text-left font-mono text-[11px] font-medium uppercase tracking-wide text-soft';
+const row = 'flex min-h-11 items-center gap-3 border-t border-line text-sm hover:text-brand md:min-h-10';
+const action = 'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline md:min-h-8';
 
 export default function ProgressView() {
   const { events } = useProgress();
@@ -65,37 +67,45 @@ export default function ProgressView() {
   const due = situation(CONTENT, events, now).revisions.filter((r) => r.activity).length;
   const attention = mistakes(CONTENT, events).filter((g) => needsAttention(g) && !g.archived).slice(0, 5);
   const interviews = sessions(events).filter((s) => s.end).length;
-  const figures: [label: string, value: string, colour: string][] = [
-    ['Lessons completed', `${lessonsDone}/${CONTENT.units.length}`, ''],
-    ['Independent solves', String(solved.filter((r) => r.solvedUnaided).length), 'text-ok'],
-    ['Assisted solves', String(solved.filter((r) => !r.solvedUnaided).length), 'text-warn'],
-    ['Reviews due', String(due), 'text-brand'],
+  const figures: [label: string, value: string, icon: IconName, colour: string][] = [
+    ['Lessons completed', `${lessonsDone}/${CONTENT.units.length}`, 'book', 'text-brand'],
+    ['Independent solves', String(solved.filter((r) => r.solvedUnaided).length), 'check', 'text-ok'],
+    ['Assisted solves', String(solved.filter((r) => !r.solvedUnaided).length), 'bulb', 'text-warn'],
+    ['Reviews due', String(due), 'history', 'text-brand'],
   ];
 
   return (
     <div className={page}>
       <PageHeader title="Progress" />
 
-      <dl className="grid grid-cols-4 gap-2 md:gap-3">
-        {figures.map(([label, value, colour]) => (
-          <div key={label} className={`${card} flex flex-col-reverse justify-end px-2 py-2 md:flex-row-reverse md:items-center md:gap-3 md:px-4`}>
-            <dt className={`text-[11px] leading-4 md:text-[13px] ${muted}`}>{label}</dt>
-            <dd className={`font-heading text-xl font-semibold tabular md:text-[26px] ${colour}`}>{value}</dd>
+      <dl className="grid grid-cols-4 gap-2 md:gap-4">
+        {figures.map(([label, value, icon, colour]) => (
+          <div key={label} className={`${card} flex flex-col items-start gap-2 p-2.5 md:flex-row md:items-center md:gap-3.5 md:px-4 md:py-3`}>
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-md bg-low md:h-11 md:w-11 ${colour}`}>
+              <Icon name={icon} size={20} />
+            </span>
+            {/* The label is the term in the markup and sits below its number on screen. */}
+            <div className="flex min-w-0 flex-col-reverse">
+              <dt className={`text-[11px] leading-4 md:text-[13px] ${muted}`}>{label}</dt>
+              <dd className="font-heading text-2xl font-bold leading-8 tabular md:text-[34px] md:leading-10">{value}</dd>
+            </div>
           </div>
         ))}
       </dl>
 
+      <section aria-labelledby="topics" className="space-y-2">
+      <h2 id="topics" className={heading}>
+        Topic progress
+      </h2>
       <div className={`${card} overflow-hidden`}>
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">Mastery by topic. Select a topic to see its evidence.</caption>
           <thead className="border-b border-line bg-low">
             <tr>
-              <th scope="col" className={th}>Topic</th>
-              <th scope="col" className={`${th} hidden sm:table-cell`}>Lessons</th>
-              <th scope="col" className={`${th} hidden w-1/4 sm:table-cell`}>
-                <span className="sr-only">Lesson completion</span>
-              </th>
-              <th scope="col" className={th}>Mastery</th>
+              <th scope="col" className={`${th} sm:w-[36%]`}>Topic</th>
+              <th scope="col" className={`${th} hidden sm:table-cell sm:w-[12%]`}>Lessons</th>
+              <th scope="col" className={`${th} hidden sm:table-cell sm:w-[28%]`}>Progress</th>
+              <th scope="col" className={`${th} sm:w-[24%]`}>Mastery</th>
             </tr>
           </thead>
           {topics.map(({ id, title: name, s, lessons, done }) => {
@@ -103,8 +113,8 @@ export default function ProgressView() {
             const assisted = [...map.values()].filter((r) => r.exercise.area === id && r.solvedAt !== null && !r.solvedUnaided);
             return (
               <tbody key={id} className="border-b border-line last:border-b-0" data-testid={`skill-${id}`}>
-                <tr className="cursor-pointer hover:bg-low" onClick={() => setOpen(expanded ? null : id)}>
-                  <th scope="row" className="px-2 py-1.5 text-left font-semibold sm:px-3">
+                <tr className="group cursor-pointer transition-colors hover:bg-low hover:shadow-[inset_3px_0_0_var(--color-brand)]" onClick={() => setOpen(expanded ? null : id)}>
+                  <th scope="row" className="px-2 py-0.5 text-left font-semibold group-hover:text-brand sm:px-4">
                     <button type="button" aria-expanded={expanded} aria-controls={`evidence-${id}`} className="flex min-h-11 items-center gap-1.5 text-left md:min-h-7">
                       <Icon name="chevronRight" size={14} className={`shrink-0 text-soft transition-transform ${expanded ? 'rotate-90' : ''}`} />
                       <span>
@@ -113,13 +123,21 @@ export default function ProgressView() {
                       </span>
                     </button>
                   </th>
-                  <td className="hidden px-3 font-mono text-xs tabular sm:table-cell">{done}/{lessons}</td>
-                  <td className="hidden px-3 sm:table-cell">
-                    <Bar value={done} max={lessons} />
+                  <td className="hidden px-4 font-mono text-[13px] tabular sm:table-cell">{done}/{lessons}</td>
+                  <td className="hidden px-4 sm:table-cell">
+                    <div className="max-w-52">
+                      <Bar value={done} max={lessons} />
+                    </div>
                   </td>
-                  <td className="px-2 py-1 max-sm:[&_span]:whitespace-normal sm:px-3">
+                  <td className="px-2 py-0.5 max-sm:[&_span]:whitespace-normal sm:px-4">
                     <span data-testid={`state-${id}`}>
-                      <SkillChip state={s.state} testId="skill-state" />
+                      {s.state === 'not_assessed' ? (
+                        <span data-testid="skill-state" className={`!whitespace-nowrap text-[13px] sm:pl-2.5 ${muted}`}>
+                          {SKILL_LABELS.not_assessed}
+                        </span>
+                      ) : (
+                        <SkillChip state={s.state} testId="skill-state" />
+                      )}
                     </span>
                     {s.state === 'provisional' && s.reviewDueAt !== null && (
                       <span className={`block text-xs ${muted}`}>Retention check opens {date(s.reviewDueAt)}</span>
@@ -177,60 +195,85 @@ export default function ProgressView() {
           })}
         </table>
       </div>
+      </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <section aria-labelledby="focus" className={`${card} p-4`}>
-          <h2 id="focus" className={heading}>
-            Focus areas
-          </h2>
-          {attention.length ? (
-            <ul className="divide-y divide-line">
-              {attention.map((g) => (
-                <li key={g.key}>
-                  <Link className="flex min-h-11 items-center justify-between gap-3 hover:text-brand md:min-h-9" href="/notebook/">
-                    <span>{g.title}</span>
-                    <span className={`shrink-0 font-mono text-xs ${muted}`}>{g.distinct} wrong</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={`mt-2 ${muted}`}>Nothing to focus on yet. Mistakes that keep coming back will appear here.</p>
-          )}
-        </section>
-
-        <section aria-labelledby="recent" className={`${card} p-4`}>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="recent" className={heading}>
-              Recent activity
-            </h2>
-            <Link className={`text-[13px] ${link}`} href="/interview/">
-              {interviews ? `Interview history (${interviews})` : 'Try a mock interview'}
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <Panel
+          id="focus"
+          title="Focus areas"
+          icon="target"
+          aside={attention.length > 0 && <Link className={`text-[13px] ${link}`} href="/notebook/">Mistake notebook</Link>}
+        >
+          {due > 0 && (
+            <Link className={row} href="/revision/">
+              <Icon name="history" size={16} />
+              <span className="mr-auto">
+                {due} {due === 1 ? 'review' : 'reviews'} due
+              </span>
+              <Icon name="arrow" size={16} />
             </Link>
-          </div>
-          {attempts.length ? (
-            <ul className="divide-y divide-line">
-              {attempts.map((e) => (
-                <li key={e.id} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 md:min-h-9">
-                  <Link className="hover:text-brand" href={`/exercise/${e.exerciseId}/`}>
-                    {map.get(e.exerciseId)?.exercise.title ?? e.exerciseId}
-                  </Link>
-                  <span className={`font-mono text-xs ${muted}`}>
-                    {e.verdict.replaceAll('_', ' ')} · {date(e.at)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={`mt-2 ${muted}`}>
-              No submissions yet.{' '}
-              <Link className={link} href="/practice/">
-                Start practising
-              </Link>
-            </p>
           )}
-        </section>
+          {attention.map((g) => (
+            <Link key={g.key} className={row} href="/notebook/">
+              <Icon name="wrench" size={16} />
+              <span className="mr-auto">{g.title}</span>
+              <span className={`shrink-0 font-mono text-xs ${muted}`}>{g.distinct} wrong</span>
+              <Icon name="arrow" size={16} />
+            </Link>
+          ))}
+          {!due && !attention.length && <Empty text="No recurring mistakes." href="/practice/" label="Practise exercises" />}
+        </Panel>
+
+        <Panel
+          id="recent"
+          title="Recent activity"
+          icon="clock"
+          aside={<Link className={`text-[13px] ${link}`} href="/interview/">{interviews ? `Interview history (${interviews})` : 'Try a mock interview'}</Link>}
+        >
+          {attempts.map((e) => (
+            <Link key={e.id} className={row} href={`/exercise/${e.exerciseId}/`}>
+              <span className={e.verdict === 'accepted' ? 'text-ok' : 'text-warn'}>
+                <Icon name={e.verdict === 'accepted' ? 'check' : 'alert'} size={16} />
+              </span>
+              <span className="mr-auto">{map.get(e.exerciseId)?.exercise.title ?? e.exerciseId}</span>
+              <span className={`text-right font-mono text-xs ${muted}`}>
+                {e.verdict.replaceAll('_', ' ')} · {date(e.at)}
+              </span>
+            </Link>
+          ))}
+          {!attempts.length && <Empty text="No submissions yet." href="/practice/" label="Start practising" />}
+        </Panel>
       </div>
+    </div>
+  );
+}
+
+function Panel({ id, title: text, icon, aside, children }: { id: string; title: string; icon: IconName; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={`${card} px-4 py-2`}>
+      <div className="flex min-h-10 flex-wrap items-center gap-x-2">
+        <span className="text-brand">
+          <Icon name={icon} />
+        </span>
+        <h2 id={id} className={`mr-auto ${heading}`}>
+          {text}
+        </h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** One line saying there is nothing, and the way to change that. */
+function Empty({ text, href, label }: { text: string; href: string; label: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-line pt-1">
+      <p className={`text-sm ${muted}`}>{text}</p>
+      <Link className={action} href={href}>
+        {label}
+        <Icon name="arrow" size={16} />
+      </Link>
     </div>
   );
 }
