@@ -178,7 +178,7 @@ export function parseBackup(text: string, content: Content, now: number): Parsed
   } catch {
     return refuse('The file is not valid JSON. It may be incomplete or damaged.');
   }
-  if (!isObject(file) || file.format !== FORMAT) return refuse('This is not a SQLMentor backup file.');
+  if (!isObject(file) || file.format !== FORMAT) return refuse('This is not a SQLPath backup file.');
   if (file.schema !== SCHEMA) return refuse('This backup was made by a different version of the format, which this version cannot read.');
   const { exportedAt, data } = file;
   if (typeof exportedAt !== 'number' || !Number.isFinite(exportedAt) || exportedAt < 0) return refuse('The export time is missing or invalid.');

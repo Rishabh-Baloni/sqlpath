@@ -13,7 +13,7 @@ import type { ProgressRepository } from '../storage/repository';
 import { date } from './labels';
 import { useNow, useProgress } from './providers';
 import { CERTAINTY_LABELS, MISTAKE_STATUS_LABELS } from './revisionLabels';
-import { card, code, link, muted, plain, primary, rule } from './ui';
+import { card, code, link, muted, plain, primary, rule, page, title } from './ui';
 
 const SHOWN = 10;
 const field = `rounded border bg-transparent px-2 py-1 ${rule}`;
@@ -78,9 +78,9 @@ export default function NotebookView() {
     );
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
+    <div className={page}>
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Mistakes</h2>
+        <h2 className={title}>Mistakes</h2>
         <p className={muted}>
           Built from submitted answers that gave wrong results. Running a query is never recorded. A pattern is named only when your SQL and the
           results both point to it, and even then it may be mistaken.

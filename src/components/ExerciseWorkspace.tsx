@@ -27,7 +27,7 @@ import RunResult from './RunResult';
 import SqlEditor from './SqlEditor';
 import { Icon } from './icons';
 import { Breadcrumb, Chip } from './kit';
-import { button, card, code, link, muted, plain, primary, rule } from './ui';
+import { card, code, link, muted, plain, quiet, primary, rule } from './ui';
 import { useRunner } from './useRunner';
 
 // Built once, so the editor is only reconfigured when the exercise changes.
@@ -128,15 +128,14 @@ export default function ExerciseWorkspace({ exercise }: { exercise: Exercise }) 
         role="tabpanel"
         aria-labelledby="pane-tab-problem"
         aria-label="Problem"
-        className={`min-w-0 space-y-4 border-b p-4 text-sm lg:row-span-2 lg:border-b-0 lg:border-r lg:p-5 ${rule} ${shownIn('problem')}`}
+        className={`min-w-0 space-y-4 border-b p-4 text-sm lg:row-span-2 lg:border-b-0 lg:border-r lg:p-8 ${rule} ${shownIn('problem')}`}
       >
         <div className="space-y-2">
           <Breadcrumb items={[{ label: 'Practice', href: '/practice/' }, ...(topic ? [{ label: topic }] : []), { label: exercise.title }]} />
-          <h2 className="font-heading text-xl font-bold leading-snug">{exercise.title}</h2>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Chip tone="neutral">{KIND[exercise.role]}</Chip>
-            <Chip tone="info">{LEVELS[exercise.difficulty]}</Chip>
-          </div>
+          <h2 className="font-heading text-2xl font-bold leading-snug">{exercise.title}</h2>
+          <p className={`text-xs font-medium ${muted}`}>
+            <span>{KIND[exercise.role]}</span> · <span>{LEVELS[exercise.difficulty]}</span>
+          </p>
           <Status record={record} />
         </div>
         {revising && (
@@ -162,26 +161,28 @@ export default function ExerciseWorkspace({ exercise }: { exercise: Exercise }) 
           </ul>
         </div>
         <p className={muted}>Run tries your query on the sample data. Submit also checks it on other data. Running is never graded.</p>
-        <details className={`${card} p-3`}>
+        <details>
           <summary className="cursor-pointer font-medium">Schema</summary>
           <pre className={`mt-2 ${code}`}>{schemaSql(exercise.tables)}</pre>
         </details>
         <DataTables tables={exercise.tables} data={exercise.datasets[0].data} heading="Sample data" />
       </section>
 
-      <div className="order-last sticky bottom-0 z-20 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-gray-900 lg:static lg:order-none lg:col-start-2 lg:row-start-1 lg:border-b lg:border-t-0 lg:px-4 lg:py-2.5">
-        <button className={primary} onClick={submit} disabled={!runner.ready}>
-          <Icon name="check" size={16} />
-          Submit
+      <div className="sticky bottom-[var(--tabbar)] z-20 order-last flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-gray-900 lg:static lg:order-none lg:col-start-2 lg:row-start-1 lg:border-b lg:border-t-0 lg:px-4">
+        <span className="mr-auto hidden sm:block">
+          <EngineStatus />
+        </span>
+        <button className={quiet} onClick={runner.stop} disabled={!runner.busy}>
+          Cancel
         </button>
-        <button className={plain} onClick={run} disabled={!runner.ready}>
+        <button className={`${plain} flex-1 sm:flex-none`} onClick={run} disabled={!runner.ready}>
           <Icon name="play" size={14} />
           Run
         </button>
-        <button className={`${button} border-red-600 text-red-700 dark:border-red-400 dark:text-red-400`} onClick={runner.stop} disabled={!runner.busy}>
-          Cancel
+        <button className={`${primary} flex-1 sm:flex-none`} onClick={submit} disabled={!runner.ready}>
+          <Icon name="check" size={16} />
+          Submit
         </button>
-        <EngineStatus />
       </div>
 
       <section aria-label="Editor and results" className="flex min-w-0 flex-col lg:col-start-2 lg:row-start-2">

@@ -5,16 +5,16 @@ import { CONTENT } from '../content';
 import { CONCEPTS } from '../content/curriculum';
 import { PATTERNS } from '../content/patterns';
 import { unitNeeds } from '../learning/prerequisites';
-import { card, link, muted } from './ui';
+import { card, link, muted, page, title } from './ui';
 
 export default function PatternsView() {
   const unit = (id: string) => CONTENT.units.find((u) => u.id === id)!;
   const exercise = (id: string) => CONTENT.exercises.find((e) => e.id === id)!;
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
+    <div className={page}>
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Pattern Library</h2>
+        <h2 className={title}>Pattern Library</h2>
         <p className={muted}>
           Problem shapes that come up often, and how to spot them. Worked examples and common mistakes are in the linked lessons. Mastery challenges and
           retention checks are not listed here.

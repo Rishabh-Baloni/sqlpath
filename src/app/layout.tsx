@@ -4,8 +4,9 @@ import Shell from '../components/Shell';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'SQLMentor', template: '%s · SQLMentor' },
-  description: 'Practise SQL for interviews in your browser',
+  title: { default: 'SQLPath', template: '%s · SQLPath' },
+  applicationName: 'SQLPath',
+  description: 'SQLPath: a self-paced SQL learning platform that runs in your browser',
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

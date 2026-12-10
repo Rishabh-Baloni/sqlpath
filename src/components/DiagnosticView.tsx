@@ -18,7 +18,7 @@ import { useNow, useProgress } from './providers';
 import ResultsTable from './ResultsTable';
 import RunResult from './RunResult';
 import SqlEditor from './SqlEditor';
-import { code, link, muted, plain, primary, rule } from './ui';
+import { code, link, muted, plain, primary, rule, title } from './ui';
 import { useRunner } from './useRunner';
 
 export default function DiagnosticView() {
@@ -42,7 +42,7 @@ export default function DiagnosticView() {
   return (
     <div className="text-sm">
       <div className={`space-y-1 border-b p-4 ${rule}`}>
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Diagnostic</h2>
+        <h2 className={title}>Diagnostic</h2>
         <p className={`max-w-2xl ${muted}`}>
           A short, adaptive check to choose a starting point. It is not a score, it cannot grant mastery, and anything it does not ask about stays
           “not assessed”. You can stop at any point and come back.

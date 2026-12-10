@@ -10,7 +10,7 @@ import { grade, when } from './interviewActions';
 import { useEngine, useNow, useProgress } from './providers';
 
 import { Bar, Chip } from './kit';
-import { card, code, link, muted, plain, primary } from './ui';
+import { card, code, link, muted, plain, primary, page } from './ui';
 
 const OUTCOME = {
   correct: 'Correct',
@@ -52,7 +52,7 @@ export default function InterviewReport({ session, onBack }: { session: Session;
   );
   if (!result) {
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-3 p-4 text-sm md:p-6">
+      <div className={page}>
         {header}
         <p role="status">Your answers are saved. Grading them…</p>
         {engine.status === 'failed' && <p role="alert">The SQL engine is not available, so grading will happen when it is.</p>}
@@ -64,7 +64,7 @@ export default function InterviewReport({ session, onBack }: { session: Session;
   const repeated = session.start.questions.filter((q) => !q.fresh).length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 text-sm md:p-6">
+    <div className={page}>
       {header}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section aria-label="Overall" className={`${card} space-y-2 border-l-4 border-l-blue-700 p-5 dark:border-l-blue-400`}>
@@ -101,8 +101,8 @@ export default function InterviewReport({ session, onBack }: { session: Session;
       </section>
       </div>
 
-      <section aria-label="Mentor feedback" className={`${card} space-y-2 p-5`}>
-        <h3 className="font-heading text-base font-semibold">Mentor feedback</h3>
+      <section aria-label="Feedback" className={`${card} space-y-2 p-5`}>
+        <h3 className="font-heading text-base font-semibold">Feedback</h3>
         <p><strong>Went well:</strong> {notes.strengths.join(', ') || 'Nothing was answered correctly in a whole topic this time.'}</p>
         <p><strong>To practise:</strong> {notes.practise.join(', ') || 'No incorrect answers.'}</p>
         {notes.recurring.length > 0 && <p><strong>Seen more than once:</strong> {notes.recurring.join('; ')}</p>}

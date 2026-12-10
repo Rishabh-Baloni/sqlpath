@@ -20,7 +20,7 @@ import { skipExplanation } from './learningActions';
 import { area as areaOf } from '../content/curriculum';
 import { Icon } from './icons';
 import { Breadcrumb } from './kit';
-import { card, code, muted, plain, primary, rule, link } from './ui';
+import { card, code, muted, plain, primary, quiet, rule, link, title } from './ui';
 import { useRunner } from './useRunner';
 
 const NAMES: Record<LessonStage, string> = {
@@ -69,16 +69,22 @@ export default function Lesson({ unit }: { unit: Unit }) {
 
   return (
     <article>
-      <div className="space-y-3 border-b border-gray-200 bg-white px-4 pb-4 pt-4 dark:border-gray-800 dark:bg-gray-900 md:px-6">
+      <div className={`mx-auto w-full max-w-5xl space-y-3 border-b px-4 pt-6 md:px-6 ${rule}`}>
         <Breadcrumb items={[{ label: 'Learn', href: '/learn/' }, { label: areaOf(unit.area).title, href: `/learn/#${unit.area}` }, { label: unit.title }]} />
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">{unit.title}</h2>
-        <p className={`max-w-3xl text-sm ${muted}`}>Objective: {unit.objective}</p>
+        <h2 className={title}>{unit.title}</h2>
+        <p className={`max-w-2xl ${muted}`}>{unit.objective}</p>
         <nav aria-label="Lesson sections">
-          <ol className="flex flex-wrap gap-2">
+          <ol className="-mb-px flex gap-1 overflow-x-auto">
             {STAGES.map((s, i) => (
               <li key={s}>
-                <button className={`${s === stage ? primary : plain} ${s !== stage && visited.has(s) ? 'border-green-700 dark:border-green-400' : ''}`} aria-current={s === stage ? 'step' : undefined} onClick={() => go(s)}>
-                  {s !== stage && visited.has(s) && <Icon name="check" size={14} />}
+                <button
+                  className={`flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium ${
+                    s === stage ? 'border-blue-700 text-blue-700 dark:border-blue-400 dark:text-blue-300' : `border-transparent ${muted} hover:text-gray-900 dark:hover:text-gray-100`
+                  }`}
+                  aria-current={s === stage ? 'step' : undefined}
+                  onClick={() => go(s)}
+                >
+                  {s !== stage && visited.has(s) && <Icon name="check" size={14} className="text-green-700 dark:text-green-400" />}
                   {i + 1}. {NAMES[s]}
                 </button>
               </li>
@@ -88,12 +94,12 @@ export default function Lesson({ unit }: { unit: Unit }) {
       </div>
 
       {stage === 'idea' && (
-        <section className="mx-auto max-w-3xl space-y-4 p-4 text-[15px] leading-7 md:p-6">
-          <div className={`${card} space-y-1 border-l-4 border-l-blue-700 p-4 dark:border-l-blue-400`}>
-            <h3 className="font-heading text-sm font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">The problem</h3>
+        <section className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-base leading-8 md:py-12">
+          <div className="space-y-1 rounded-2xl bg-blue-50 p-5 dark:bg-blue-950/50">
+            <h3 className="font-heading text-sm font-semibold text-blue-800 dark:text-blue-200">The problem</h3>
             <p>{unit.problem}</p>
           </div>
-          <h3 className="font-heading text-base font-semibold">The idea</h3>
+          <h3 className="font-heading text-xl font-bold">The idea</h3>
           {unit.idea.map((p) => (
             <p key={p}>{p}</p>
           ))}
@@ -105,14 +111,14 @@ export default function Lesson({ unit }: { unit: Unit }) {
       {stage === 'practice' && <UnitPractice unit={unit} />}
 
       {stage !== 'practice' && (
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white/95 p-3 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95 md:px-6">
+        <div className={`sticky bottom-[var(--tabbar)] z-10 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 dark:bg-gray-900 ${rule}`}>
           <button className={primary} onClick={finish} disabled={stage === 'demo' && step < unit.steps.length - 1}>
             Continue: {NAMES[STAGES[STAGES.indexOf(stage) + 1]]}
             <Icon name="arrow" size={16} />
           </button>
           {(stage === 'idea' || stage === 'demo') && (
             <button
-              className={plain}
+              className={quiet}
               onClick={() => {
                 void skipExplanation(repository, unit.id);
                 go('practice');
@@ -148,7 +154,7 @@ function Demo({ unit, step, onStep }: { unit: Unit; step: number; onStep: (n: nu
   );
 
   return (
-    <section aria-label="Demonstration" className="p-4 text-sm md:p-6">
+    <section aria-label="Demonstration" className="mx-auto w-full max-w-5xl px-4 py-8 text-sm md:px-6">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -187,7 +193,7 @@ function TryIt({ unit }: { unit: Unit }) {
   const { output } = runner;
 
   return (
-    <section className="grid grid-cols-1 gap-5 p-4 text-sm md:p-6 lg:grid-cols-2">
+    <section className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 px-4 py-8 text-sm md:px-6 lg:grid-cols-2">
       <div className="min-w-0 space-y-3">
         <h3 className="font-heading font-semibold">Syntax</h3>
         <pre className={code}>{unit.syntax.sql}</pre>
@@ -260,7 +266,7 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
   const target = unit.mistakes.find((m) => m.id === focus);
   const ordered = target ? [target, ...unit.mistakes.filter((m) => m !== target)] : unit.mistakes;
   return (
-    <section className="space-y-6 p-4 text-sm md:p-6">
+    <section className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 text-sm md:px-6">
       <details className={`${card} p-3`}>
         <summary className="cursor-pointer font-medium">Show the data used</summary>
         <div className="mt-2 space-y-3">

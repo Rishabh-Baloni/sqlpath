@@ -19,8 +19,8 @@ import Mentor from './Mentor';
 import PreferencesForm from './PreferencesForm';
 import { useNow, useProgress } from './providers';
 import { Icon } from './icons';
-import { Chip, PageHeader } from './kit';
-import { card, link, muted, plain, primary } from './ui';
+import { PageHeader } from './kit';
+import { card, link, muted, page, plain, primary, quiet, rule } from './ui';
 
 const heading = 'font-heading text-base font-semibold';
 
@@ -59,15 +59,18 @@ export default function Dashboard() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-[760px] space-y-4 p-4 md:p-6">
-      <PageHeader title="Home" />
+    <div className={page}>
+      <PageHeader
+        title={onboarding ? 'Welcome to SQLPath' : started ? 'Welcome back' : 'Start your SQL path'}
+        intro="Learn SQL one clear step at a time, at your own pace."
+      />
 
       {onboarding && (
-        <section aria-labelledby="welcome" className={`${card} space-y-3 p-5`}>
+        <section aria-labelledby="welcome" className={`${card} space-y-4 p-6`}>
           <h2 id="welcome" className={heading}>
-            Welcome: tell the mentor where you are
+            Welcome: where are you starting?
           </h2>
-          <p>Learn SQL by doing it: a short lesson, practice with help, then problems on your own. All of this can be skipped or changed later.</p>
+          <p className={muted}>A short lesson, practice with help, then problems on your own. All of this can be skipped or changed later.</p>
           <PreferencesForm onboarding />
         </section>
       )}
@@ -100,17 +103,15 @@ function Recommended({ next, at, started }: { next: Activity; at: Situation; sta
   const prerequisite = missing ? CONTENT.units.find((u) => u.concepts.includes(missing)) : undefined;
 
   return (
-    <section aria-labelledby="next" className={`${card} flex h-full flex-col gap-3 border-l-4 border-l-blue-700 p-5 dark:border-l-blue-400`} data-testid="recommendation">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="next">
-          <Chip tone="accent" icon="flag">
-            Recommended next
-          </Chip>
-        </h2>
-        {next.kind !== 'wait' && <span className={`font-mono text-xs ${muted}`}>About {next.minutes} minutes (an estimate).</span>}
-      </div>
-      <p className="font-heading text-lg font-semibold leading-snug">{next.title}</p>
-      <p className={`text-sm ${muted}`}>{next.reason}</p>
+    <section aria-labelledby="next" className={`${card} space-y-4 p-6 shadow-sm md:p-8`} data-testid="recommendation">
+      <p className="flex flex-wrap items-center gap-x-2 text-sm">
+        <span id="next" className="font-semibold text-blue-700 dark:text-blue-300">
+          Recommended next
+        </span>
+        {next.kind !== 'wait' && <span className={muted}>· About {next.minutes} minutes (an estimate).</span>}
+      </p>
+      <h3 className="font-heading text-xl font-bold leading-snug md:text-2xl">{next.title}</h3>
+      <p className={`text-[15px] ${muted}`}>{next.reason}</p>
       {(next.observed || next.meaning) && (
         <details className="text-sm">
           <summary className="cursor-pointer font-medium">Why this?</summary>
@@ -127,19 +128,19 @@ function Recommended({ next, at, started }: { next: Activity; at: Situation; sta
           </button>
         </p>
       )}
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+      <div className="flex flex-wrap items-center gap-2 pt-2">
         {next.href && (
-          <Link className={primary} href={next.href}>
+          <Link className={`${primary} w-full px-8 sm:w-auto`} href={next.href}>
             {started ? 'Continue' : 'Start'}
           </Link>
         )}
         {(next.kind === 'lesson' || next.kind === 'continue_lesson') && (
-          <Link className={plain} href={`/learn/${next.unitId}/#practice`} onClick={() => void skipExplanation(repository, next.unitId!)}>
+          <Link className={quiet} href={`/learn/${next.unitId}/#practice`} onClick={() => void skipExplanation(repository, next.unitId!)}>
             Skip the explanation
           </Link>
         )}
         {next.kind !== 'wait' && (
-          <button className={plain} onClick={() => void notToday(repository, next.key)}>
+          <button className={quiet} onClick={() => void notToday(repository, next.key)}>
             Not today
           </button>
         )}
@@ -175,7 +176,7 @@ function TodaysPlan({ plan, minutes }: { plan: Plan; minutes: number }) {
   const current = plan.items.findIndex((i) => !i.done);
 
   return (
-    <details className={`${card} p-4`} data-testid="plan">
+    <details className={`border-t pt-6 ${rule}`} data-testid="plan">
       <summary className="cursor-pointer">
         <h2 id="plan" className={`${heading} inline`}>
           Today’s plan
@@ -195,27 +196,22 @@ function TodaysPlan({ plan, minutes }: { plan: Plan; minutes: number }) {
         </p>
       )}
       {plan.items.length === 0 && <p>Nothing is planned: there is no useful activity left for today.</p>}
-      <ol className="space-y-2">
+      <ol className={`divide-y divide-gray-200 border-y dark:divide-gray-800 ${rule}`}>
         {plan.items.map((item, i) => (
           <li key={item.key} data-testid="plan-item" data-done={item.done}>
-            <Link
-              href={item.href || '/'}
-              className={`flex items-center gap-3 rounded-md border p-3 hover:bg-gray-50 dark:hover:bg-gray-800 ${
-                i === current ? 'border-blue-700 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/40' : 'border-gray-200 dark:border-gray-800'
-              }`}
-            >
+            <Link href={item.href || '/'} className="flex items-center gap-4 px-1 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/50">
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${
-                  item.done ? 'bg-green-700 text-white dark:bg-green-400 dark:text-green-950' : i === current ? 'bg-blue-700 text-white dark:bg-blue-400 dark:text-blue-950' : 'bg-gray-200 dark:bg-gray-800'
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                  item.done ? 'bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200' : i === current ? 'bg-blue-700 text-white dark:bg-blue-400 dark:text-blue-950' : 'bg-gray-100 dark:bg-gray-800'
                 }`}
               >
                 {item.done ? <Icon name="check" size={14} /> : i + 1}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{item.title}</span>
+                <span className="block font-medium">{item.title}</span>
                 <span className={`block text-xs ${muted}`}>{item.reason}</span>
               </span>
-              <span className={`shrink-0 font-mono text-xs ${muted}`}>{item.done ? '✓ Done' : `about ${item.minutes} min`}</span>
+              <span className={`shrink-0 text-xs ${muted}`}>{item.done ? '✓ Done' : `about ${item.minutes} min`}</span>
             </Link>
           </li>
         ))}
@@ -241,12 +237,11 @@ function Revision({ at, now }: { at: Situation; now: number }) {
   const suggestion = suggestSession(at.preferences.minutes, at.close);
   const recurring = at.mistakes.filter((g) => needsAttention(g) && !g.archived);
   return (
-    <section aria-labelledby="revision" className={`${card} space-y-2 p-4`} data-testid="revision">
+    <section aria-labelledby="revision" className={`space-y-2 border-t pt-6 ${rule}`} data-testid="revision">
       <div className="flex items-center justify-between gap-2">
         <h2 id="revision" className={heading}>
           Revision
         </h2>
-        {due.length > 0 && <Chip tone="warning" icon="clock">{due.length} due</Chip>}
       </div>
       <p data-testid="due-count">
         {due.length
@@ -276,10 +271,10 @@ function Revision({ at, now }: { at: Situation; now: number }) {
         </p>
       )}
       <div className="flex flex-wrap gap-2 pt-1">
-        <Link className={primary} href="/revision/">
+        <Link className={plain} href="/revision/">
           {openSession(events) ? 'Resume your revision session' : 'Start a revision session'}
         </Link>
-        <Link className={plain} href="/notebook/">
+        <Link className={quiet} href="/notebook/">
           See your mistakes
         </Link>
       </div>

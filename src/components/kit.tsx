@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { SkillState, UnitStatus } from '../learning/evidence';
 import { Icon, type IconName } from './icons';
 import { SKILL_LABELS, UNIT_LABELS } from './labels';
-import { muted } from './ui';
+import { muted, title } from './ui';
 
 export type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'error' | 'info';
 
@@ -54,12 +54,15 @@ const UNIT_LOOK: Record<UnitStatus, { tone: Tone; icon: IconName }> = {
   reinforce: { tone: 'error', icon: 'wrench' },
 };
 
+/** Quiet text, not a badge: a list of lessons should read as a list. */
 export function UnitChip({ status }: { status: UnitStatus }) {
   const look = UNIT_LOOK[status];
+  const colour = { neutral: muted, accent: 'text-blue-700 dark:text-blue-300', success: 'text-green-800 dark:text-green-300', warning: 'text-amber-800 dark:text-amber-300', error: 'text-red-700 dark:text-red-300', info: 'text-blue-700 dark:text-blue-300' }[look.tone];
   return (
-    <Chip tone={look.tone} icon={look.icon}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium ${colour}`}>
+      <Icon name={look.icon} size={14} />
       {UNIT_LABELS[status]}
-    </Chip>
+    </span>
   );
 }
 
@@ -87,14 +90,14 @@ export function Breadcrumb({ items }: { items: { label: string; href?: string }[
 }
 
 /** Page title block: optional eyebrow and breadcrumb above, actions at the right. */
-export function PageHeader({ title, intro, actions, id }: { title: ReactNode; intro?: ReactNode; actions?: ReactNode; id?: string }) {
+export function PageHeader({ title: text, intro, actions, id }: { title: ReactNode; intro?: ReactNode; actions?: ReactNode; id?: string }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-gray-200 pb-4 dark:border-gray-800">
-      <div className="min-w-0 max-w-3xl space-y-1">
-        <h2 id={id} className="font-heading text-xl font-bold tracking-tight sm:text-2xl">
-          {title}
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 space-y-2">
+        <h2 id={id} className={title}>
+          {text}
         </h2>
-        {intro && <p className={`text-sm ${muted}`}>{intro}</p>}
+        {intro && <p className={`text-[15px] ${muted}`}>{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

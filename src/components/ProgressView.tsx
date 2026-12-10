@@ -12,7 +12,7 @@ import { preferencesFrom } from '../learning/preferences';
 import { Bar, SkillChip } from './kit';
 import { CONCEPT_LABELS, date } from './labels';
 import { useNow, useProgress } from './providers';
-import { card, link, muted, rule } from './ui';
+import { card, link, muted, rule, page, title as heading } from './ui';
 
 const title = (id: string) => CONTENT.exercises.find((e) => e.id === id)!.title;
 const hours = RULES.reviewDelayMs / 3_600_000;
@@ -51,19 +51,20 @@ export default function ProgressView() {
   const attempts = events.flatMap((e) => (e.type === 'attempt' ? [e] : [])).sort((a, b) => b.at - a.at).slice(0, 10);
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
+    <div className={page}>
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Progress</h2>
+        <h2 className={heading}>Progress</h2>
         <p className={muted}>Only problems you solve without help count. This is a study guide, not a measure of ability.</p>
       </div>
 
+      <div className={`${card} divide-y divide-gray-200 px-5 dark:divide-gray-800`}>
       {AREAS.map((a) => {
         const s = all.find((x) => x.area === a.id)!;
         const assisted = [...map.values()].filter((r) => r.exercise.area === a.id && r.solvedAt !== null && !r.solvedUnaided);
         const units = CONTENT.units.filter((u) => u.area === a.id);
         const done = units.filter((u) => unitStatus(CONTENT, events, u, s, map) === 'done').length;
         return (
-          <section key={a.id} aria-label={a.title} className={`${card} space-y-2 p-4`} data-testid={`skill-${a.id}`}>
+          <section key={a.id} aria-label={a.title} className="space-y-2 py-5" data-testid={`skill-${a.id}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-heading font-semibold">{a.title}</h3>
               <span data-testid={`state-${a.id}`}>
@@ -115,6 +116,8 @@ export default function ProgressView() {
         );
       })}
 
+      </div>
+
       <Goal />
 
       <section aria-labelledby="recent" className={`border-t pt-3 ${rule}`}>
@@ -153,7 +156,7 @@ function Goal() {
   const fits = { yes: 'fits', partly: 'only partly fits', no: 'will probably not be reached' };
 
   return (
-    <details className={`${card} p-4`} data-testid="goal">
+    <details className={`${card} p-5`} data-testid="goal">
       <summary className="cursor-pointer font-medium">Goal and deadline</summary>
       <div className="mt-2 space-y-2">
         <p>

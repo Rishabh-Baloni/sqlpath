@@ -53,7 +53,8 @@ export default function SqlEditor({ value, onChange, onRun, onSubmit, schema }: 
               top: v.dom.getBoundingClientRect().top,
               left: 0,
               right: document.documentElement.clientWidth,
-              bottom: window.innerHeight,
+              // On narrow screens the run controls and tab bar occupy the bottom edge.
+              bottom: window.innerHeight - (window.matchMedia('(min-width: 1024px)').matches ? 0 : 128),
             }),
           }),
           EditorView.contentAttributes.of({ 'aria-label': 'SQL query' }),

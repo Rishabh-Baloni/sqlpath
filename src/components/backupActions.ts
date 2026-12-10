@@ -18,7 +18,7 @@ export interface Exported {
 
 export function downloadBackup(repository: ProgressRepository): Exported {
   const now = Date.now();
-  const name = `sqlmentor-backup-${localDate(now)}.json`;
+  const name = `sqlpath-backup-${localDate(now)}.json`;
   const text = createBackup(currentData(repository), CONTENT, now);
   const check = parseBackup(text, CONTENT, now);
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));

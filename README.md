@@ -1,9 +1,9 @@
-# SQLMentor (working name)
+# SQLPath
 
 A browser-based SQL course and interview practice tool. It teaches SQL from filtering to window functions and common interview patterns, runs and grades queries entirely in your browser, and keeps your progress there. There is no account and no server.
 
 ## The problem
-Reading about SQL, or copying a solution, feels like progress but does not show that you can solve an unfamiliar question yourself. SQLMentor separates guided practice from independent work, checks later whether it stayed with you, and says when the evidence is not enough to know.
+Reading about SQL, or copying a solution, feels like progress but does not show that you can solve an unfamiliar question yourself. SQLPath separates guided practice from independent work, checks later whether it stayed with you, and says when the evidence is not enough to know.
 
 ## Features
 - 32 lessons with step-by-step demonstrations, runnable examples and common mistakes
@@ -69,7 +69,7 @@ Queries and progress are not sent anywhere; the production security policy allow
 ## Deployment
 The site is static files on [Vercel](https://vercel.com) (Hobby plan): no server code, database or environment variables. `vercel.json` sets the build, the `out/` directory, trailing slashes, security headers and caching.
 
-Import the repository in Vercel (or run `npx vercel`), keep the settings from `vercel.json`, and choose the project name. After a deploy, check that a nested page reloads, a query runs and the browser console shows no policy errors. Progress is stored per address, so changing the domain starts empty; move it with a backup from Settings.
+Import the repository in Vercel (or run `npx vercel`), keep the settings from `vercel.json`, and name the project `sqlpath` (or the closest free name). After a deploy, check that a nested page reloads, a query runs and the browser console shows no policy errors. Progress is stored per address, so changing the domain starts empty; move it with a backup from Settings.
 
 ## Licensing
 No licence has been chosen, so no reuse rights are granted. Third-party licence texts are built into the site at `/third-party-licences.txt`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -28,12 +28,12 @@ export default function Practice() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-200 bg-white px-4 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900 md:px-6">
-        <label className="flex items-center gap-2">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 items-end gap-3 px-4 py-4 text-sm md:flex md:flex-wrap md:px-6">
+        <label className="col-span-2 flex flex-col gap-1 text-xs font-medium">
           Search
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} className={`${control} w-40`} />
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} className={`${control} w-full md:w-48`} />
         </label>
-        <label className="flex min-w-0 items-center gap-2">
+        <label className="flex min-w-0 flex-col gap-1 text-xs font-medium">
           Topic
           <select value={topic} onChange={(event) => setTopic(event.target.value as AreaId | '')} className={control}>
             <option value="">All topics</option>
@@ -44,7 +44,7 @@ export default function Practice() {
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2">
+        <label className="flex min-w-0 flex-col gap-1 text-xs font-medium">
           Level
           <select value={level} onChange={(event) => setLevel(event.target.value)} className={control}>
             <option value="">All levels</option>
@@ -55,9 +55,9 @@ export default function Practice() {
             ))}
           </select>
         </label>
-        <label className="flex min-w-0 items-center gap-2">
+        <label className="col-span-2 flex min-w-0 flex-col gap-1 text-xs font-medium md:flex-1">
           Exercise
-          <select value={selected} onChange={(event) => setSelected(event.target.value)} className={`${control} max-w-72`}>
+          <select value={selected} onChange={(event) => setSelected(event.target.value)} className={`${control} w-full`}>
             {listed.map((e) => (
               <option key={e.id} value={e.id}>
                 {OPEN.indexOf(e) + 1}. {e.title}
@@ -66,9 +66,11 @@ export default function Practice() {
             <option value={PLAYGROUND_ID}>Playground</option>
           </select>
         </label>
-        <span role="status" className="rounded-full bg-gray-100 px-2.5 py-0.5 font-mono text-xs dark:bg-gray-800">{matches.length} matching</span>
+        <span role="status" className="col-span-2 pb-2 text-xs text-gray-600 dark:text-gray-400">{matches.length} matching</span>
       </div>
-      {exercise ? <ExerciseWorkspace key={exercise.id} exercise={exercise} /> : <PlaygroundWorkspace />}
+      <div className="border-t border-gray-200 dark:border-gray-800">
+        {exercise ? <ExerciseWorkspace key={exercise.id} exercise={exercise} /> : <PlaygroundWorkspace />}
+      </div>
     </>
   );
 }

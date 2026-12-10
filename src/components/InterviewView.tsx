@@ -11,7 +11,7 @@ import InterviewReport from './InterviewReport';
 import InterviewSession from './InterviewSession';
 import { useProgress } from './providers';
 import { PageHeader } from './kit';
-import { card, link, muted, plain, primary, field } from './ui';
+import { card, link, muted, plain, primary, field, page } from './ui';
 
 
 export default function InterviewView() {
@@ -37,15 +37,15 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
   const trends = comparable(CONTENT, all);
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-5 p-4 text-sm md:p-6">
+    <div className={page}>
       <PageHeader
-        title="Mock Interviews"
-        intro="A timed set of SQL problems and short reasoning questions, with no hints or solutions until you finish. You can run queries on the sample data; your answers are checked against further data only at the end. It is practice, not a model of any company’s process, and it is not supervised."
+        title="Mock interview"
+        intro="Timed SQL problems and short reasoning questions. Hints and solutions appear only after you finish."
       />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <section aria-label="New interview" className={`${card} space-y-4 p-5`}>
-        <h3 className="font-heading text-base font-semibold">Start an interview</h3>
-        <div className="flex flex-wrap gap-4">
+      <div className="space-y-10">
+      <section aria-label="New interview" className={`${card} space-y-5 p-6`}>
+        <h3 className="font-heading text-lg font-bold">Start an interview</h3>
+        <div className="grid gap-4 sm:grid-cols-3">
           <label className="flex flex-col gap-1">
             Length
             <select className={field} value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
@@ -81,20 +81,20 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
             {preview.questions.length} you have seen before.
           </p>
         )}
-        <button className={primary} onClick={() => void startInterview(repository, { mode, difficulty, goal })}>
+        <button className={`${primary} w-full sm:w-auto sm:px-8`} onClick={() => void startInterview(repository, { mode, difficulty, goal })}>
           Start interview
         </button>
         <p className={muted}>The timer starts at once and keeps running if you leave the page.</p>
       </section>
 
-      <section aria-label="Interview history" className={`${card} space-y-3 p-5`}>
+      <section aria-label="Interview history" className="space-y-3">
         <h3 className="font-heading text-base font-semibold">Previous interviews</h3>
         {!all.length && <p className={muted}>None yet.</p>}
-        <ul className="space-y-2">
+        <ul className="divide-y divide-gray-200 dark:divide-gray-800">
           {all.map((s) => {
             const result = score(CONTENT, s);
             return (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md border border-gray-200 p-3 dark:border-gray-800" data-testid="history-row">
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3" data-testid="history-row">
                 <span>
                   {when(s.start.at)} · {MODES[s.start.mode].title} · {DIFFICULTY[s.start.difficulty]} · {s.start.questions.length} questions ·{' '}
                   {s.end?.reason === 'expired' ? 'time ran out' : 'finished'} ·{' '}

@@ -7,7 +7,7 @@ import { theoryToRevise } from '../learning/interview';
 import { answerQuiz, markSeenQuestions, markTheoryRead } from './learningActions';
 import { useProgress } from './providers';
 import RunResult from './RunResult';
-import { card, code, muted, plain, primary } from './ui';
+import { card, code, muted, plain, primary, page, title } from './ui';
 import { useRunner } from './useRunner';
 
 const onHash = (changed: () => void) => {
@@ -35,9 +35,9 @@ export default function TheoryView() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
+    <div className={page}>
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Theory and query reasoning</h2>
+        <h2 className={title}>Theory and query reasoning</h2>
         <p className={muted}>
           Short notes and multiple-choice questions. Your first answer is recorded. Choosing an answer is not the same as writing SQL, so these never count
           towards mastery.

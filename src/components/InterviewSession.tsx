@@ -78,8 +78,8 @@ export default function InterviewSession({ session, onFinished }: { session: Ses
   }
 
   return (
-    <div className="text-sm">
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-white px-4 py-2.5 dark:bg-gray-900 md:px-6 ${rule}`}>
+    <div className="mx-auto w-full max-w-6xl text-sm">
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-3 md:px-6 ${rule}`}>
         <h2 className="font-heading text-base font-semibold">{MODES[mode].title} mock interview</h2>
         <span className="flex items-center gap-2">
           <span
@@ -99,7 +99,7 @@ export default function InterviewSession({ session, onFinished }: { session: Ses
           {questions.map((q, i) => (
             <button
               key={q.ref}
-              className={i === index ? primary : plain}
+              className={`${i === index ? primary : plain} min-w-11 px-3`}
               aria-current={i === index ? 'step' : undefined}
               aria-label={`Question ${i + 1}, ${answered(q) ? 'answered' : 'not answered'}`}
               onClick={() => setIndex(i)}

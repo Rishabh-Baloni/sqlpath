@@ -22,7 +22,7 @@ test('runs under the security headers without violations or outside requests', a
   // A nested address loads and reloads directly, with its own title.
   await page.goto('/learn/where/');
   await page.reload();
-  await expect(page).toHaveTitle('Filtering rows with WHERE · SQLMentor');
+  await expect(page).toHaveTitle('Filtering rows with WHERE · SQLPath');
   await expect(page.getByRole('heading', { name: 'Filtering rows with WHERE' })).toBeVisible();
   await page.goto('/playground/');
   await expect(page.getByRole('textbox', { name: 'SQL query' })).toBeVisible();

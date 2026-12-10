@@ -12,7 +12,7 @@ import type { ProgressRepository } from '../storage/repository';
 import { date } from './labels';
 import { useNow, useProgress } from './providers';
 import { OUTCOME_LABELS } from './revisionLabels';
-import { card, field, link, muted, plain, primary, rule } from './ui';
+import { card, field, link, muted, plain, primary, rule, page, title } from './ui';
 
 const heading = 'font-heading text-base font-semibold';
 
@@ -44,9 +44,9 @@ export default function RevisionView() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
+    <div className={page}>
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Revision</h2>
+        <h2 className={title}>Revision</h2>
         <p className={muted}>
           Something you solve without help comes back after {INTERVAL_DAYS.join(', ')} days, later each time you recall it. These gaps are starting
           rules, not proven optimal ones.

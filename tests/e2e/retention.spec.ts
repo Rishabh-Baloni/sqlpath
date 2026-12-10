@@ -40,7 +40,7 @@ async function exportBackup(page: Page) {
   const waiting = page.waitForEvent('download');
   await button(page, 'Download backup').click();
   const file = await waiting;
-  expect(file.suggestedFilename()).toMatch(/^sqlmentor-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(file.suggestedFilename()).toMatch(/^sqlpath-backup-\d{4}-\d{2}-\d{2}\.json$/);
   return readFileSync(await file.path(), 'utf8');
 }
 
@@ -335,8 +335,6 @@ test('20: revision, notebook and settings fit a narrow screen @mobile', async ({
   await noSidewaysScroll(page);
   for (const path of ['/settings/', '/']) {
     await page.goto(path);
-    // On a narrow screen the navigation lives in a menu that opens on demand.
-    await page.getByRole('button', { name: 'Open menu' }).click();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await noSidewaysScroll(page);
   }

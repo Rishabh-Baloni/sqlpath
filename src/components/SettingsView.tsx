@@ -8,15 +8,15 @@ import { date } from './labels';
 import PreferencesForm from './PreferencesForm';
 import { useProgress } from './providers';
 import { useTheme, type ThemeChoice } from './theme';
-import { button, card, field, link, muted, plain, primary } from './ui';
+import { button, card, field, link, muted, plain, primary, page, title } from './ui';
 
 export default function SettingsView() {
   const { repository } = useProgress();
   const [saved, setSaved] = useState<'no' | 'yes' | 'memory'>('no');
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
-      <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Settings</h2>
+    <div className={page}>
+      <h2 className={title}>Settings</h2>
       <section aria-labelledby="preferences" className={`${card} space-y-3 p-4`}>
         <h3 id="preferences" className="text-base font-semibold">
           Preferences
