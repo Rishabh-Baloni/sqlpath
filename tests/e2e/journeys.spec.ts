@@ -111,7 +111,7 @@ test('C: a hint-assisted solve is learning, not independent evidence', async ({ 
   await expect(recommendation(page)).not.toContainText(exercise(id).title);
   await page.goto('/progress/');
   await expect(page.getByTestId('skill-filtering')).toContainText('Solved without help: 0');
-  await expect(page.getByTestId('skill-filtering')).toContainText('Solved with help: 1');
+  await expect(page.getByTestId('skill-filtering')).toContainText('With help: 1');
 });
 
 test('D: viewing the solution stays recorded and cannot be undone by resubmitting', async ({ page }) => {

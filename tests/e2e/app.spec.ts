@@ -113,7 +113,7 @@ test('switching exercises discards the running query and keeps separate drafts',
   await write(page, EXPENSIVE);
   await button(page, 'Run').click();
   await choose(page, EXERCISES[1].title);
-  await expect(output(page)).toHaveText('Results appear here.');
+  await expect(output(page)).toHaveText('Run or submit to see results.');
   await write(page, 'SELECT count(*) FROM customers');
   await button(page, 'Run').click();
   await expect(page.getByRole('region', { name: 'Query result' }).getByRole('cell')).toHaveText(['4']);

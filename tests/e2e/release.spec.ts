@@ -20,11 +20,12 @@ test('runs under the security headers without violations or outside requests', a
   expect((await wasm).headers()['content-type']).toBe('application/wasm');
 
   // A nested address loads and reloads directly, with its own title.
-  await page.goto('/learn/where/');
-  await page.reload();
+  // Let each page finish loading before leaving it: WebKit logs an error for a download cut off by navigation.
+  await page.goto('/learn/where/', { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
   await expect(page).toHaveTitle('Filtering rows with WHERE · SQLPath');
   await expect(page.getByRole('heading', { name: 'Filtering rows with WHERE' })).toBeVisible();
-  await page.goto('/playground/');
+  await page.goto('/playground/', { waitUntil: 'networkidle' });
   await expect(page.getByRole('textbox', { name: 'SQL query' })).toBeVisible();
   for (const path of ['/icon.svg', '/third-party-licences.txt']) expect((await page.request.get(path)).status(), path).toBe(200);
   // Static routing as configured for hosting: missing slashes redirect, unknown addresses get the 404 page.

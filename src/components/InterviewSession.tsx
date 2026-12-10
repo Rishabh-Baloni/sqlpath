@@ -16,7 +16,7 @@ import SqlEditor from './SqlEditor';
 import { Icon } from './icons';
 import { Chip } from './kit';
 import { useTheme } from './theme';
-import { card, code, heading, muted, plain, primary, rule } from './ui';
+import { card, code, muted, plain, primary, rule } from './ui';
 import { useRunner } from './useRunner';
 
 const time = (ms: number) => {
@@ -211,7 +211,6 @@ function Coding({ session, exerciseId }: { session: Session; exerciseId: string 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <section aria-label="Problem" className={`min-w-0 space-y-3 border-b p-4 lg:border-b-0 lg:border-r lg:p-6 ${rule}`}>
-        <h3 className={heading}>{exercise.title}</h3>
         <p className="text-[15px]">{exercise.prompt}</p>
         <ul className={`list-disc pl-5 ${muted}`} aria-label="Requirements">
           {exercise.rules.map((rule) => (

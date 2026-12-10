@@ -1,9 +1,10 @@
 /** Automated checks only (axe). They find some problems, not all, and are no substitute for screen-reader testing. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { button, submit } from './helpers';
+import { button, stillColours, submit } from './helpers';
 
 async function scan(page: Page, where: string) {
+  await stillColours(page);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target}`)).toEqual([]);
 }

@@ -6,7 +6,7 @@ import { CONTENT } from '../../src/content';
 import { ids, type LearningEvent } from '../../src/learning/events';
 import { quizById, select, type Config } from '../../src/learning/interview';
 import { createBackup } from '../../src/storage/backup';
-import { button, exercise, noSidewaysScroll, write } from './helpers';
+import { button, exercise, noSidewaysScroll, write, stillColours } from './helpers';
 
 const T0 = new Date(2026, 0, 5, 10, 0).getTime();
 const clock = (page: Page, minutes = 0) => page.clock.setFixedTime(T0 + minutes * 60_000);
@@ -227,6 +227,7 @@ test('a theory question that was shown is not called unseen later', async ({ pag
 for (const scheme of ['light', 'dark'] as const) {
   test(`a running interview and its report have no detectable WCAG A/AA violations (${scheme})`, async ({ page }) => {
     const scan = async (where: string) => {
+      await stillColours(page);
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(violations.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target}`)).toEqual([]);
     };

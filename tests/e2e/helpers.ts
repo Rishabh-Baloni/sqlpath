@@ -58,3 +58,8 @@ export async function noSidewaysScroll(page: Page) {
   const { scroll, view } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, view: window.innerWidth }));
   expect(scroll).toBeLessThanOrEqual(view);
 }
+
+/** Colour checks need finished colours, not a button part-way through fading from disabled to enabled. */
+export async function stillColours(page: Page) {
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+}
