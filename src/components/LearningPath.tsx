@@ -85,12 +85,13 @@ export default function LearningPath() {
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="modules" className="space-y-2">
+      {/* Both columns stretch, so the grid and the lesson panel end level. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section aria-labelledby="modules" className="flex flex-col gap-2">
           <h2 id="modules" className={heading}>
             Course modules
           </h2>
-          <ul className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+          <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
             {modules.map((m, i) => {
               const on = m.id === selected;
               const complete = m.done === m.units.length;
@@ -127,7 +128,7 @@ export default function LearningPath() {
           </ul>
         </section>
 
-        <section id="lessons" aria-labelledby="module-title" className={`${card} scroll-mt-4 space-y-3 p-4 lg:sticky lg:top-4 lg:mt-9`}>
+        <section id="lessons" aria-labelledby="module-title" className={`${card} flex scroll-mt-4 flex-col gap-3 p-4 lg:mt-9`}>
           <div className="space-y-1">
             <p className="font-mono text-[11px] uppercase tracking-wide text-brand">Module {number(index)}</p>
             <h2 id="module-title" className="font-heading text-xl font-bold leading-7">
@@ -176,7 +177,7 @@ export default function LearningPath() {
             </Link>
           )}
           {at.focus !== selected && (
-            <button type="button" className={`w-full ${plain}`} onClick={() => void chooseTopic(repository, selected)}>
+            <button type="button" className={`mt-auto w-full ${plain}`} onClick={() => void chooseTopic(repository, selected)}>
               Focus on this topic
             </button>
           )}
