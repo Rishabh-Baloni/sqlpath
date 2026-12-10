@@ -1,78 +1,52 @@
 # SQLPath
 
-A browser-based SQL course and interview practice tool. It teaches SQL from filtering to window functions and common interview patterns, runs and grades queries entirely in your browser, and keeps your progress there. There is no account and no server.
+A SQL course and interview practice app that runs entirely in your browser. It takes you from basic filtering to window functions and common interview patterns, grades your queries, and keeps your progress on your own device. No account, no server.
 
-## The problem
-Reading about SQL, or copying a solution, feels like progress but does not show that you can solve an unfamiliar question yourself. SQLPath separates guided practice from independent work, checks later whether it stayed with you, and says when the evidence is not enough to know.
+**Live: https://sqlpath-app.vercel.app**
 
 ## Features
-- 32 lessons with step-by-step demonstrations, runnable examples and common mistakes
-- 174 coding exercises: 38 guided, 48 independent, 35 mastery challenges, 33 retention checks, 18 interview-only and 2 open practice
-- 44 theory and reasoning questions (36 on the Theory page, 8 kept for interviews), 20 diagnostic questions, 14 interview patterns
-- Six sections: Home, Learn, Practice, Interview, Progress and Settings
-- Optional onboarding, adaptive diagnostic, a recommended next activity and a daily plan, each saying why
-- Progressive hints and solutions on request, recorded as assisted
-- Mistake notebook, spaced practice reviews and pre-interview revision
-- Mock interviews (15, 30 or 60 minutes) with a report and history
-- SQL playground, progress backup and restore, light and dark themes
-
-## Learning method
-Lesson, guided problem, independent problem, mastery challenge, then a retention check on a later day. Evidence is tracked for 18 skills and 48 concepts in 9 areas. These rules are a study aid. **They have not been tested with students**, and nothing here can tell you that you are ready for an interview.
-
-## Technology
-Next.js (static export) · React · TypeScript · Tailwind CSS · CodeMirror 6 · SQLite 3.54.1 compiled to WebAssembly · IndexedDB · Vitest · Playwright
+- 32 interactive lessons with step-by-step demonstrations, runnable examples and common mistakes
+- 174 coding exercises: 88 open for practice, the rest held back as mastery challenges, retention checks and interview questions
+- Pattern library (14 interview patterns), theory questions and an adaptive diagnostic
+- Hints and solutions on request, a mistake notebook and spaced revision
+- Timed mock interviews with a report and history
+- SQL playground, daily plan, progress backup and restore, light and dark themes
 
 ## How it works
-- **SQL execution.** SQLite runs as WebAssembly in a Web Worker. Each exercise builds its own in-memory database. The page can interrupt or replace the worker, and queries are limited in time and result size.
-- **Grading.** A submission runs against at least three datasets and its results are compared with verified expected results (column count, values, order where it matters, numeric tolerance). Any query with the right results passes; the method used is not graded.
-- **Evidence and mastery.** Only unaided accepted answers count, once per kind of problem. A concept that names a construct (for example ranking functions) is credited only if the accepted query uses it. Mastery needs a fresh problem and a later one.
-- **Recommendations.** A fixed, ordered set of rules over your history; no model or AI service.
-- **Revision.** Reviews are spaced at 1, 3, 7, 14, 30 and 60 days and move closer after difficulty.
-- **Persistence.** An append-only list of events in IndexedDB; all standing is recalculated from it. Recording is idempotent, and tabs tell each other about changes.
+- **Execution:** SQLite 3.54.1 compiled to WebAssembly, in a Web Worker with time and result-size limits.
+- **Grading:** each submission runs against at least three datasets and is compared with verified results. Any query that returns the right result passes.
+- **Progress:** an append-only event log in IndexedDB. Only unaided solves count towards mastery.
+- **Recommendations:** fixed rules over your own history. No AI service.
 
-More detail: [ARCHITECTURE.md](ARCHITECTURE.md).
+Built with Next.js (static export), React, TypeScript, Tailwind CSS and CodeMirror 6. More in [Architecture](ARCHITECTURE.md), [Curriculum](CURRICULUM.md) and the [Content guide](CONTENT_GUIDE.md).
 
-## Run it
+## Run locally
 Needs Node.js 22.
 
 ```bash
 npm ci
-npm run build    # static site in ./out
-npm start        # serve ./out at http://127.0.0.1:3000 with the headers from vercel.json
-npm run dev      # development server, http://localhost:3000
+npm run build   # static site in ./out
+npm start       # http://127.0.0.1:3000, with the headers from vercel.json
+npm run dev     # development server, http://localhost:3000
 ```
 
-## Test it
+## Test
 ```bash
 npm run lint
 npm run typecheck
-npm test                 # unit and integration, real SQLite WASM
-npm run test:content     # validate exercises and lessons
-npm run content:generate # refresh expected results after editing src/content/expansion
-npx playwright install   # once
-npm run test:e2e         # builds, then runs browser tests
-PERF=1 npx playwright test performance --project=chromium
+npm test              # unit and integration tests, real SQLite
+npx playwright install
+npm run test:e2e      # browser tests
 ```
 
-## Privacy and storage
-Queries and progress are not sent anywhere; the production security policy allows connections only to the site's own address. Progress lives in one browser: clearing site data erases it. Export a backup from Settings. A backup contains your SQL and history and is not encrypted.
+## Privacy
+Your queries and progress are never sent anywhere. Clearing the browser's site data erases them, so export a backup from Settings. A backup contains your SQL and history and is not encrypted.
 
 ## Limitations
-- SQLite dialect only. MySQL and PostgreSQL differ.
-- Content has been checked by machine and by its author only; no independent teacher or student has reviewed it.
-- Many wrong answers are reported as "cause not identified" rather than guessed.
-- Mock interviews are unsupervised, timed by your device's clock, and not a model of any company's process.
-- Mastery and retention pools are small (3–6 and 3–5 per area); a used assessment cannot be taken again.
-- Datasets and solutions are visible to anyone who inspects the site. This is self-study, not an exam system.
-- Tested in Chromium and Firefox. Safari/WebKit, physical phones and screen readers are not tested.
-
-## Deployment
-The site is static files on [Vercel](https://vercel.com) (Hobby plan): no server code, database or environment variables. `vercel.json` sets the build, the `out/` directory, trailing slashes, security headers and caching.
-
-Import the repository in Vercel (or run `npx vercel`), keep the settings from `vercel.json`, and name the project `sqlpath` (or the closest free name). After a deploy, check that a nested page reloads, a query runs and the browser console shows no policy errors. Progress is stored per address, so changing the domain starts empty; move it with a backup from Settings.
+- SQLite dialect only; MySQL and PostgreSQL differ.
+- Content has been checked by tests and its author, not independently reviewed. The mastery rules have not been tested with students.
+- Datasets and solutions can be seen by anyone who inspects the site. This is self-study, not an exam system.
+- The current interface has been checked in Chromium only. Safari, physical phones and screen readers are untested.
 
 ## Licensing
-No licence has been chosen, so no reuse rights are granted. Third-party licence texts are built into the site at `/third-party-licences.txt`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Documents
-[Architecture](ARCHITECTURE.md) · [Curriculum](CURRICULUM.md) · [Content guide](CONTENT_GUIDE.md)
+No licence has been chosen, so no reuse rights are granted. Third-party licence texts ship with the site at `/third-party-licences.txt`; see [Third-party notices](THIRD_PARTY_NOTICES.md).

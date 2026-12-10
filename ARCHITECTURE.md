@@ -24,7 +24,7 @@ app/ routes ─ components/ (React) ─ ExecutionClient ─ Web Worker ─ Sessi
 | `src/learning/` | Events, rules (`config.ts`), evidence, recommendation |
 | `src/storage/` | Database versions, record validation, repository |
 | `src/components/` | Pages' views; `providers.tsx` shares one engine and one repository |
-| `src/app/` | Static routes: `/`, `/learn/`, `/learn/[unit]/`, `/exercise/[id]/`, `/practice/`, `/progress/`, `/playground/` |
+| `src/app/` | Static routes: `/`, `/learn/`, `/learn/[unit]/`, `/exercise/[id]/`, `/practice/`, `/patterns/`, `/theory/`, `/playground/`, `/interview/`, `/progress/`, `/revision/`, `/notebook/`, `/settings/`, `/preferences/`, `/diagnostic/` |
 
 Exercise values include `bigint`, so route files pass only ids to client components.
 
