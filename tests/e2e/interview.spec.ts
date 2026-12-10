@@ -18,7 +18,7 @@ const question = (page: Page, n: number) => page.getByRole('button', { name: new
 async function start(page: Page, length = 'standard') {
   await clock(page);
   await page.goto('/interview/');
-  await page.getByLabel('Length').selectOption(length);
+  await page.getByRole('radio', { name: new RegExp(`^${length}`, 'i') }).check();
   await button(page, 'Start interview').click();
   await expect(page.getByTestId('timer')).toBeVisible();
 }

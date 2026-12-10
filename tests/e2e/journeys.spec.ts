@@ -155,7 +155,8 @@ test('E: an experienced student reaches a mastery check without reading lessons'
   await expect(state(page)).toHaveText('Mastery challenge available');
   // Reserved challenges are never offered in open practice.
   await page.goto('/practice/');
-  await expect(page.getByLabel('Exercise')).not.toContainText(exercise('m-filter-library').title);
+  await expect(page.getByRole('main')).toContainText('matching');
+  await expect(page.getByRole('main')).not.toContainText(exercise('m-filter-library').title);
 });
 
 test('a challenge opened too early warns, and does not count', async ({ page }) => {
@@ -297,20 +298,17 @@ test('navigation reaches every section and the licence texts are served', async 
   page.on('console', (m) => { if (m.type() === 'error') failures.push(m.text()); });
   await dashboard(page);
   const nav = page.getByRole('navigation', { name: 'Main' });
-  // Six destinations; the related pages are tabs inside Progress and Practice.
-  const tabs = page.getByRole('navigation', { name: 'Section' });
+  // One navigation rail holds every section.
   const sections = [
-    ['Learn', 'Learn'], ['Progress', 'Progress'], ['Revision', 'Revision'], ['Mistakes', 'Mistakes'], ['Settings', 'Settings'],
-    ['Practice', ''], ['Playground', 'Playground'], ['Patterns', 'Pattern Library'], ['Theory', 'Theory and query reasoning'],
+    ['Learn', 'Learning Path'], ['Overview', 'Progress'], ['Revision', 'Revision'], ['Mistakes', 'Mistake Notebook'], ['Settings', 'Settings'],
+    ['Exercises', 'Exercise Library'], ['Playground', 'SQL Playground'], ['Patterns', 'Pattern Library'], ['Theory', 'Theory and query reasoning'],
+    ['Interview', 'Mock Interview'],
   ];
   for (const [name, title] of sections) {
-    const inTabs = ['Revision', 'Mistakes', 'Playground', 'Patterns', 'Theory'].includes(name);
-    await (inTabs ? tabs : nav).getByRole('link', { name, exact: true }).click();
-    if (title) await expect(heading(page, title)).toBeVisible();
+    await nav.getByRole('link', { name, exact: true }).click();
+    await expect(heading(page, title)).toBeVisible();
   }
-  await expect(nav.getByRole('link')).toHaveText(['Home', 'Learn', 'Practice', 'Interview', 'Progress', 'Settings']);
-  await nav.getByRole('link', { name: 'Practice', exact: true }).click();
-  await expect(page.getByLabel('Exercise')).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveText(['Home', 'Learn', 'Exercises', 'Patterns', 'Theory', 'Playground', 'Interview', 'Overview', 'Revision', 'Mistakes', 'Settings']);
   const licences = await request.get('/third-party-licences.txt');
   expect(licences.ok()).toBe(true);
   expect(await licences.text()).toContain('Apache License');

@@ -9,7 +9,6 @@ import type { Exercise } from '../content/types';
 import type { EvaluationReport } from '../grading/evaluate';
 import { suspects } from '../learning/attribution';
 import { RULES } from '../learning/config';
-import { LEVELS } from './labels';
 import { records, startPurpose, type ExerciseRecord } from '../learning/evidence';
 import { ids } from '../learning/events';
 import type { ProgressRepository } from '../storage/repository';
@@ -26,8 +25,9 @@ import { useNow, useProgress } from './providers';
 import RunResult from './RunResult';
 import SqlEditor from './SqlEditor';
 import { Icon } from './icons';
-import { Breadcrumb, Chip } from './kit';
-import { card, code, link, muted, plain, quiet, primary, rule } from './ui';
+import { Chip, Difficulty } from './kit';
+import { OPEN } from './catalogue';
+import { card, code, heading, link, muted, plain, quiet, primary, rule, tag } from './ui';
 import { useRunner } from './useRunner';
 
 // Built once, so the editor is only reconfigured when the exercise changes.
@@ -54,8 +54,11 @@ const onHash = (changed: () => void) => {
   return () => window.removeEventListener('hashchange', changed);
 };
 
-/** One exercise: problem, editor, grading, assistance and what to do next. */
-export default function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
+/**
+ * One exercise: problem, editor, grading, assistance and what to do next.
+ * Alone it fills the window as a split workspace; embedded (in a lesson) it sits in the page.
+ */
+export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Exercise; embedded?: boolean }) {
   const { repository, events, drafts } = useProgress();
   const now = useNow();
   const runner = useRunner();
@@ -97,11 +100,41 @@ export default function ExerciseWorkspace({ exercise }: { exercise: Exercise }) 
   const checks = output.type === 'graded' ? output.report.datasets : [];
   const passed = checks.filter((d) => d.verdict === 'accepted').length;
   const shownIn = (name: 'problem' | 'editor' | 'results') => (pane === name ? '' : 'hidden lg:block');
+  const position = OPEN.findIndex((e) => e.id === exercise.id);
+  const step = (offset: -1 | 1) => (position < 0 ? undefined : OPEN[position + offset]);
   const topic = exercise.area ? areaOf(exercise.area).title : undefined;
+  const Title = embedded ? 'h2' : 'h1';
+  const heading_ = <Title className="font-heading text-lg font-semibold leading-snug">{exercise.title}</Title>;
+  const square = `${plain} min-w-11 px-2 md:min-w-9`;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[9fr_11fr]">
-      <div role="tablist" aria-label="Workspace panes" className="grid grid-cols-3 gap-1 border-b border-gray-200 bg-gray-100 p-1.5 dark:border-gray-800 dark:bg-gray-900 lg:hidden">
+    <div className={embedded ? 'border-t border-line' : 'lg:flex lg:h-screen lg:flex-col'}>
+      {!embedded && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-low px-4 py-2 lg:px-6">
+          <Link href="/practice/" className="flex min-h-9 items-center gap-1 text-sm font-medium text-soft hover:text-ink">
+            <Icon name="chevronLeft" size={16} />
+            <span className="sr-only sm:not-sr-only">Exercises</span>
+          </Link>
+          {position >= 0 && <span className={`hidden font-mono text-sm sm:inline ${muted}`}>#{position + 1}</span>}
+          {heading_}
+          <Difficulty level={exercise.difficulty} />
+          {position >= 0 && (
+            <span className="ml-auto flex gap-1">
+              {step(-1) && (
+                <Link className={square} href={`/exercise/${step(-1)!.id}/`} aria-label={`Previous exercise: ${step(-1)!.title}`}>
+                  <Icon name="chevronLeft" size={16} />
+                </Link>
+              )}
+              {step(1) && (
+                <Link className={square} href={`/exercise/${step(1)!.id}/`} aria-label={`Next exercise: ${step(1)!.title}`}>
+                  <Icon name="chevronRight" size={16} />
+                </Link>
+              )}
+            </span>
+          )}
+        </div>
+      )}
+      <div role="tablist" aria-label="Workspace panes" className="grid grid-cols-3 border-b border-line bg-paper lg:hidden">
         {(
           [
             ['problem', 'Problem'],
@@ -115,7 +148,7 @@ export default function ExerciseWorkspace({ exercise }: { exercise: Exercise }) 
             id={`pane-tab-${id}`}
             aria-selected={pane === id}
             aria-controls={`pane-${id}`}
-            className={`rounded-md px-2 py-2 text-sm font-medium ${pane === id ? 'bg-white text-blue-800 shadow-sm dark:bg-gray-800 dark:text-blue-300' : 'text-gray-700 dark:text-gray-300'}`}
+            className={`min-h-11 border-b-2 px-2 text-sm font-medium ${pane === id ? 'border-brand text-ink' : 'border-transparent text-soft'}`}
             onClick={() => setPane(id)}
           >
             {label}
@@ -123,101 +156,121 @@ export default function ExerciseWorkspace({ exercise }: { exercise: Exercise }) 
         ))}
       </div>
 
-      <section
-        id="pane-problem"
-        role="tabpanel"
-        aria-labelledby="pane-tab-problem"
-        aria-label="Problem"
-        className={`min-w-0 space-y-4 border-b p-4 text-sm lg:row-span-2 lg:border-b-0 lg:border-r lg:p-8 ${rule} ${shownIn('problem')}`}
-      >
-        <div className="space-y-2">
-          <Breadcrumb items={[{ label: 'Practice', href: '/practice/' }, ...(topic ? [{ label: topic }] : []), { label: exercise.title }]} />
-          <h2 className="font-heading text-2xl font-bold leading-snug">{exercise.title}</h2>
-          <p className={`text-xs font-medium ${muted}`}>
-            <span>{KIND[exercise.role]}</span> · <span>{LEVELS[exercise.difficulty]}</span>
-          </p>
-          <Status record={record} />
-        </div>
-        {revising && (
-          <p role="note" className="rounded-md bg-amber-100 p-2 font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-            Revision: solve it again from memory. This is practice and adds no new evidence.
-          </p>
-        )}
-        {inSession && (
-          <p role="note">
-            Part of your revision session.{' '}
-            <Link className={link} href="/revision/">
-              Back to the session
-            </Link>
-          </p>
-        )}
-        <p className="text-[15px] leading-relaxed">{exercise.prompt}</p>
-        <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">Requirements</p>
-          <ul className="list-disc space-y-0.5 pl-5">
-            {exercise.rules.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
-        </div>
-        <p className={muted}>Run tries your query on the sample data. Submit also checks it on other data. Running is never graded.</p>
-        <details>
-          <summary className="cursor-pointer font-medium">Schema</summary>
-          <pre className={`mt-2 ${code}`}>{schemaSql(exercise.tables)}</pre>
-        </details>
-        <DataTables tables={exercise.tables} data={exercise.datasets[0].data} heading="Sample data" />
-      </section>
-
-      <div className="sticky bottom-[var(--tabbar)] z-20 order-last flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-gray-900 lg:static lg:order-none lg:col-start-2 lg:row-start-1 lg:border-b lg:border-t-0 lg:px-4">
-        <span className="mr-auto hidden sm:block">
-          <EngineStatus />
-        </span>
-        <button className={quiet} onClick={runner.stop} disabled={!runner.busy}>
-          Cancel
-        </button>
-        <button className={`${plain} flex-1 sm:flex-none`} onClick={run} disabled={!runner.ready}>
-          <Icon name="play" size={14} />
-          Run
-        </button>
-        <button className={`${primary} flex-1 sm:flex-none`} onClick={submit} disabled={!runner.ready}>
-          <Icon name="check" size={16} />
-          Submit
-        </button>
-      </div>
-
-      <section aria-label="Editor and results" className="flex min-w-0 flex-col lg:col-start-2 lg:row-start-2">
-        <div id="pane-editor" role="tabpanel" aria-labelledby="pane-tab-editor" className={shownIn('editor')}>
-          <SqlEditor
-            value={query}
-            schema={COMPLETIONS[exercise.id]}
-            onChange={(value) => void repository.saveDraft(draftKey, value, Date.now())}
-            onRun={run}
-            onSubmit={submit}
-          />
-          <p className="px-4 py-1.5 text-xs text-gray-600 dark:text-gray-400">Ctrl/⌘ + Enter runs; add Shift to submit. SQLite dialect.</p>
-        </div>
-
-        <div id="pane-results" role="tabpanel" aria-labelledby="pane-tab-results" className={shownIn('results')}>
-          <div aria-live="polite" data-testid="output">
-            {output.type === 'idle' && <p className="p-4 text-sm text-gray-600 dark:text-gray-400">Results appear here.</p>}
-            {output.type === 'busy' && <p className="p-4 text-sm">{output.label}</p>}
-            {output.type === 'run' && <RunResult reply={output.reply} />}
-            {output.type === 'graded' && (
-              <>
-                <EvaluationPanel report={output.report} exercise={exercise} />
-                <NextSteps report={output.report} record={record} repeated={repeated} now={now} />
-              </>
-            )}
-          </div>
-        </div>
+      <div className={`grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_minmax(0,1fr)] ${embedded ? '' : 'lg:min-h-0 lg:flex-1'}`}>
         {/* On a narrow screen, help is available while reading the problem as well as beside the results. */}
-        <div className={pane === 'editor' ? 'hidden lg:block' : ''}>
+        <div className={`min-w-0 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:overflow-y-auto lg:border-r lg:border-line ${pane === 'editor' ? 'hidden' : ''} ${pane === 'results' ? 'order-1' : ''}`}>
+          <section id="pane-problem" role="tabpanel" aria-labelledby="pane-tab-problem" aria-label="Problem" className={`space-y-5 p-4 lg:px-6 lg:py-5 ${shownIn('problem')}`}>
+            <div className="space-y-2">
+              {embedded && heading_}
+              <p className="flex flex-wrap items-center gap-1.5">
+                <span className={tag}>{KIND[exercise.role]}</span>
+                {embedded && <Difficulty level={exercise.difficulty} />}
+                {topic && <span className={tag}>{topic}</span>}
+                {exercise.concepts.map((c) => (
+                  <span key={c} className={tag}>
+                    {CONCEPTS[c]}
+                  </span>
+                ))}
+              </p>
+              <Status record={record} />
+            </div>
+            {revising && (
+              <p role="note" className="rounded-md bg-warn-bg p-2 font-medium text-warn-ink">
+                Revision: solve it again from memory. This is practice and adds no new evidence.
+              </p>
+            )}
+            {inSession && (
+              <p role="note">
+                Part of your revision session.{' '}
+                <Link className={link} href="/revision/">
+                  Back to the session
+                </Link>
+              </p>
+            )}
+            <div className="space-y-2">
+              <h3 className={heading}>Task</h3>
+              <p className="text-[15px] leading-relaxed">{exercise.prompt}</p>
+              <ul className={`list-disc space-y-0.5 pl-5 ${muted}`} aria-label="Requirements">
+                {exercise.rules.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+              <p className={`text-xs ${muted}`}>Run tries your query on the sample data. Submit also checks it on other data. Running is never graded.</p>
+            </div>
+            <div className="space-y-2 border-t border-line pt-4">
+              <h3 className={heading}>Tables</h3>
+              {exercise.tables.map((t) => (
+                <div key={t.name} className={`${card} p-2.5 font-mono text-xs`}>
+                  <p className="font-semibold">{t.name}</p>
+                  <p className={`mt-1 ${muted}`}>{t.columns.map((c) => `${c.name} ${c.type}${c.primaryKey ? ' PK' : ''}`).join(' · ')}</p>
+                </div>
+              ))}
+              <details>
+                <summary className="py-1 font-medium">Schema</summary>
+                <pre className={`mt-1 ${code}`}>{schemaSql(exercise.tables)}</pre>
+              </details>
+            </div>
+            <details open className="space-y-3 border-t border-line pt-3">
+              <summary className="py-1 font-medium">Sample data</summary>
+              <DataTables tables={exercise.tables} data={exercise.datasets[0].data} heading="Sample data" />
+            </details>
+          </section>
           <Help key={draftKey} exercise={exercise} record={record} again={again} />
         </div>
-        <div className={shownIn('results')}>
-          {!isReserved(exercise) && exercise.area && <OtherLevel exercise={exercise} />}
+
+        <div className="sticky bottom-0 z-20 order-last flex flex-wrap items-center justify-end gap-2 border-t border-line bg-low px-3 py-2 lg:static lg:order-none lg:col-start-2 lg:row-start-1 lg:border-b lg:border-t-0 lg:px-4">
+          <span className="mr-auto hidden items-center gap-2 sm:flex">
+            <span className={`font-mono text-xs ${muted}`}>query.sql</span>
+            <EngineStatus />
+          </span>
+          <button className={quiet} onClick={runner.stop} disabled={!runner.busy}>
+            Cancel
+          </button>
+          <button className={`${plain} flex-1 sm:flex-none`} onClick={run} disabled={!runner.ready}>
+            <Icon name="play" size={14} />
+            Run
+          </button>
+          <button className={`${primary} flex-1 sm:flex-none`} onClick={submit} disabled={!runner.ready}>
+            <Icon name="check" size={16} />
+            Submit
+          </button>
         </div>
-      </section>
+
+        <section aria-label="Editor and results" className="flex min-h-0 min-w-0 flex-col bg-paper lg:col-start-2 lg:row-start-2">
+          <div id="pane-editor" role="tabpanel" aria-labelledby="pane-tab-editor" className={`${shownIn('editor')} ${embedded ? '' : 'editor-fill lg:flex lg:h-1/2 lg:shrink-0 lg:flex-col'}`}>
+            <div className="lg:min-h-0 lg:flex-1">
+              <SqlEditor
+                value={query}
+                schema={COMPLETIONS[exercise.id]}
+                onChange={(value) => void repository.saveDraft(draftKey, value, Date.now())}
+                onRun={run}
+                onSubmit={submit}
+              />
+            </div>
+            <p className={`border-b border-line px-4 py-1.5 text-xs ${muted}`}>Ctrl/⌘ + Enter runs; add Shift to submit. SQLite dialect.</p>
+          </div>
+
+          <div id="pane-results" role="tabpanel" aria-labelledby="pane-tab-results" className={`${shownIn('results')} min-h-0 lg:flex-1 ${embedded ? '' : 'lg:overflow-y-auto'}`}>
+            <div aria-live="polite" data-testid="output">
+              {output.type === 'idle' && (
+                <div className={`flex flex-col items-center gap-2 px-4 py-10 text-center ${muted}`}>
+                  <Icon name="terminal" size={22} />
+                  <p>Run your query to inspect the rows, or submit it to check it on every dataset.</p>
+                </div>
+              )}
+              {output.type === 'busy' && <p className="p-4">{output.label}</p>}
+              {output.type === 'run' && <RunResult reply={output.reply} />}
+              {output.type === 'graded' && (
+                <>
+                  <EvaluationPanel report={output.report} exercise={exercise} />
+                  <NextSteps report={output.report} record={record} repeated={repeated} now={now} />
+                </>
+              )}
+            </div>
+            {!isReserved(exercise) && exercise.area && <OtherLevel exercise={exercise} />}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
@@ -245,7 +298,7 @@ function StartChallenge({ exercise }: { exercise: Exercise }) {
 
   return (
     <section className={`${card} mx-auto my-6 max-w-2xl space-y-3 p-5 text-sm`}>
-      <h2 className="font-heading text-lg font-semibold">{KIND[exercise.role]}</h2>
+      <h2 className={heading}>{KIND[exercise.role]}</h2>
       <p>
         An unfamiliar problem to solve on your own. It counts only if you open no hint or solution and make fewer than{' '}
         {RULES.assessmentTries} incorrect submissions. Each challenge can be used once.
@@ -256,7 +309,7 @@ function StartChallenge({ exercise }: { exercise: Exercise }) {
         </p>
       )}
       {!counts && !record && (
-        <p role="note" className="font-medium text-amber-700 dark:text-amber-400">
+        <p role="note" className="font-medium text-warn">
           {exercise.role === 'mastery'
             ? 'You have not met the requirements for this yet, so opening it now will not count towards mastery and will use it up.'
             : 'No retention check is due, so opening it now will not count and will use it up.'}
@@ -300,8 +353,16 @@ function Help({ exercise, record, again }: { exercise: Exercise; record: Exercis
   const unsolved = record.solvedAt === null;
 
   return (
-    <section aria-label="Help" className={`space-y-3 border-t p-4 text-sm lg:px-5 ${rule}`}>
-      <h3 className="font-heading font-semibold">Help</h3>
+    <section aria-label="Help" className={`space-y-3 border-t px-4 py-4 lg:px-6 ${rule}`}>
+      <h3 className={`flex items-center gap-2 ${heading}`}>
+        <Icon name="bulb" size={17} />
+        Help
+        {exercise.hints.length > 0 && (
+          <span className={`ml-auto font-mono text-xs font-normal ${muted}`}>
+            {opened.size} / {exercise.hints.length} hints
+          </span>
+        )}
+      </h3>
       {unsolved && !opened.size && !revealed && (
         <p className={muted}>
           {isReserved(exercise)
@@ -353,7 +414,7 @@ function Help({ exercise, record, again }: { exercise: Exercise; record: Exercis
         )}
       </div>
       {confirming && (
-        <div role="alertdialog" aria-label="Confirm viewing the solution" className="space-y-2 border-l-2 border-amber-500 pl-3">
+        <div role="alertdialog" aria-label="Confirm viewing the solution" className="space-y-2 border-l-2 border-warn pl-3">
           <p>
             {revealed
               ? 'You have seen this solution before. Try from memory first: opening it makes this attempt assisted.'
@@ -507,7 +568,7 @@ function NextSteps({ report, record, repeated, now }: { report: EvaluationReport
             : isReserved(exercise)
               ? 'Read the differences carefully before your next try.'
               : wrong < RULES.struggleAfter
-                ? 'A hint may help (below).'
+                ? 'A hint may help (see Help).'
                 : 'It may be worth reviewing the lesson or practising a simpler problem first.'}
         </p>
       )}

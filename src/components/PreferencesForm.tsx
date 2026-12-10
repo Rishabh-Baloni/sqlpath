@@ -5,7 +5,7 @@ import type { Experience, Goal, Preferences } from '../learning/events';
 import { addDays, preferencesFrom } from '../learning/preferences';
 import { savePreferences } from './learningActions';
 import { useNow, useProgress } from './providers';
-import { muted, plain, primary, rule } from './ui';
+import { field, muted, plain, primary } from './ui';
 
 const EXPERIENCE: [Experience, string][] = [
   ['new', 'I have never used SQL'],
@@ -21,8 +21,6 @@ const GOALS: [Goal, string][] = [
 ];
 const DEADLINES = [7, 15, 30, 60];
 const MINUTES = [15, 30, 60, 90, 120];
-
-const field = `rounded border bg-transparent px-2 py-1 ${rule}`;
 
 /** Used both for onboarding and for later changes. Changing these never touches evidence. */
 export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: boolean; onSaved?: () => void }) {
@@ -56,12 +54,16 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
     });
   };
 
+  // First-time choices sit in a grid; in Settings each one is a row.
+  const label = onboarding ? 'flex flex-col gap-1 text-xs font-medium' : 'flex flex-col gap-1 py-3 font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4';
+  const control = onboarding ? field : `${field} sm:w-72`;
+
   return (
     <form onSubmit={submit} className="space-y-3" aria-label="Preferences" noValidate>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
+      <div className={onboarding ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'divide-y divide-line border-y border-line'}>
+        <label className={label}>
           SQL experience
-          <select className={field} value={experience} onChange={(e) => setExperience(e.target.value as Experience | '')}>
+          <select className={control} value={experience} onChange={(e) => setExperience(e.target.value as Experience | '')}>
             <option value="">Prefer not to say</option>
             {EXPERIENCE.map(([value, label]) => (
               <option key={value} value={value}>
@@ -70,9 +72,9 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className={label}>
           Preparing for
-          <select className={field} value={goal} onChange={(e) => setGoal(e.target.value as Goal | '')}>
+          <select className={control} value={goal} onChange={(e) => setGoal(e.target.value as Goal | '')}>
             <option value="">Prefer not to say</option>
             {GOALS.map(([value, label]) => (
               <option key={value} value={value}>
@@ -81,9 +83,9 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className={label}>
           Deadline
-          <select className={field} value={deadline} onChange={(e) => setDeadline(e.target.value)}>
+          <select className={control} value={deadline} onChange={(e) => setDeadline(e.target.value)}>
             <option value="none">No deadline</option>
             {DEADLINES.map((d) => (
               <option key={d} value={String(d)}>
@@ -94,14 +96,14 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
           </select>
         </label>
         {deadline === 'date' && (
-          <label className="flex flex-col gap-1">
+          <label className={label}>
             Date
-            <input type="date" className={field} value={date} min={addDays(now, 0)} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className={control} value={date} min={addDays(now, 0)} onChange={(e) => setDate(e.target.value)} />
           </label>
         )}
-        <label className="flex flex-col gap-1">
+        <label className={label}>
           Time per day
-          <select className={field} value={minutes} onChange={(e) => setMinutes(e.target.value)}>
+          <select className={control} value={minutes} onChange={(e) => setMinutes(e.target.value)}>
             {MINUTES.map((m) => (
               <option key={m} value={String(m)}>
                 {m} minutes
@@ -111,17 +113,17 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
           </select>
         </label>
         {minutes === 'custom' && (
-          <label className="flex flex-col gap-1">
+          <label className={label}>
             Minutes
-            <input type="number" min={5} max={480} className={field} value={custom} onChange={(e) => setCustom(e.target.value)} />
+            <input type="number" min={5} max={480} className={control} value={custom} onChange={(e) => setCustom(e.target.value)} />
           </label>
         )}
       </div>
-      <p className={muted}>
+      <p className={`text-[13px] ${muted}`}>
         These shape where you start and what a day contains; your goal changes priorities only when a deadline is close. They are never treated as proof of what you know, and no name or account is asked for.
       </p>
       {problem && (
-        <p role="alert" className="font-medium text-red-700 dark:text-red-400">
+        <p role="alert" className="font-medium text-bad">
           {problem}
         </p>
       )}

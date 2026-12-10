@@ -53,14 +53,14 @@ test('theory answers are recorded once, and query plans can be shown', async ({ 
   await expect(question).toContainText('First answer: not right');
   await expect(page.getByTestId('theory-tally')).toContainText('0 of 1 right first time');
 
-  await page.getByLabel('Topic').selectOption({ label: 'Indexes' });
+  await button(page, 'Indexes').click();
   await button(page, 'Show the result').first().click();
   await expect(page.getByRole('region', { name: 'Indexes' })).toContainText('USING INDEX', { timeout: 15_000 });
   await noSidewaysScroll(page);
 });
 
 test('patterns link to practice, and practice can be searched and filtered @mobile', async ({ page }) => {
-  await page.goto('/patterns/');
+  await page.goto('/patterns/#gaps-and-islands');
   const pattern = page.getByRole('region', { name: 'Gaps and islands' });
   await pattern.getByRole('link', { name: exercise('ind-pat-longest-run').title }).click();
   await expect(page.getByRole('heading', { name: exercise('ind-pat-longest-run').title })).toBeVisible();

@@ -335,7 +335,9 @@ test('20: revision, notebook and settings fit a narrow screen @mobile', async ({
   await noSidewaysScroll(page);
   for (const path of ['/settings/', '/']) {
     await page.goto(path);
+    await page.getByRole('button', { name: 'Open menu' }).click();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await noSidewaysScroll(page);
   }
 });

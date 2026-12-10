@@ -9,7 +9,7 @@ export default function Mentor({ observed, meaning, next, why }: { observed?: st
     ['Why', why],
   ].filter((p): p is [string, string] => !!p[1]);
   return (
-    <dl className="space-y-1 rounded-md bg-gray-100 p-3 text-sm dark:bg-gray-800/60">
+    <dl className="space-y-1 rounded-md border border-line bg-low p-3 text-sm">
       {parts.map(([label, text]) => (
         <div key={label}>
           <dt className={`inline font-medium ${muted}`}>{label}: </dt>

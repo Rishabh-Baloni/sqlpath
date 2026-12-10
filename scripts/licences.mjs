@@ -16,7 +16,7 @@ add('Emscripten glue code inside SQLite WASM (Emscripten 5.0.5)', read('licences
 add('@sqlite.org/sqlite-wasm packaging: Apache License 2.0', read('licences/Apache-2.0.txt'));
 
 // Fonts shipped in public/fonts (SIL Open Font License 1.1; the package licence includes each copyright line).
-for (const [name, file] of [['Plus Jakarta Sans', 'plus-jakarta-sans'], ['DM Sans', 'dm-sans'], ['JetBrains Mono', 'jetbrains-mono']]) {
+for (const [name, file] of [['Space Grotesk', 'space-grotesk'], ['Geist', 'geist'], ['Geist Mono', 'geist-mono']]) {
   add(`${name} font (SIL Open Font License 1.1)`, read(`licences/OFL-${file}.txt`));
 }
 

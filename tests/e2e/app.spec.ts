@@ -3,10 +3,10 @@ import { EXERCISES } from '../../src/content';
 import { button, EXPENSIVE, output, pane, write } from './helpers';
 
 const choose = (page: Page, title: string) =>
-  page.getByLabel('Exercise').selectOption({ label: title === 'Playground' ? title : `${EXERCISES.findIndex((e) => e.title === title) + 1}. ${title}` });
+  page.goto(title === 'Playground' ? '/playground/' : `/exercise/${EXERCISES.find((e) => e.title === title)!.id}/`);
 
 async function open(page: Page) {
-  await page.goto('/practice/');
+  await choose(page, EXERCISES[0].title);
   await expect(page.getByTestId('engine-status')).toHaveText(/SQLite 3\./, { timeout: 20_000 });
 }
 
@@ -154,7 +154,7 @@ test('playground keeps changes until reset, and other exercises are unaffected',
 
 test('explains an engine that fails to load, and can retry', async ({ page, context }) => {
   await context.route('**/*.wasm', (route) => route.abort());
-  await page.goto('/practice/');
+  await choose(page, EXERCISES[0].title);
   await expect(page.getByRole('main')).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: 'Could not load the SQL engine' })).toBeVisible({ timeout: 30_000 });
   await expect(button(page, 'Run')).toBeDisabled();

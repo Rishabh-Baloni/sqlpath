@@ -40,9 +40,9 @@ export default function DiagnosticView() {
   };
 
   return (
-    <div className="text-sm">
+    <div className="mx-auto w-full max-w-[1040px] py-4 md:px-4 md:py-8">
       <div className={`space-y-1 border-b p-4 ${rule}`}>
-        <h2 className={title}>Diagnostic</h2>
+        <h1 className={title}>Diagnostic</h1>
         <p className={`max-w-2xl ${muted}`}>
           A short, adaptive check to choose a starting point. It is not a score, it cannot grant mastery, and anything it does not ask about stays
           “not assessed”. You can stop at any point and come back.
@@ -253,7 +253,7 @@ function Summary({ canContinue, onContinue }: { canContinue: boolean; onContinue
           </div>
         ))}
       </dl>
-      <div className={`border-l-4 border-blue-700 pl-4`}>
+      <div className={`border-l-4 border-brand pl-4`}>
         <p className="font-semibold">Recommended start: {next.title}</p>
         <Mentor observed={next.observed} meaning={next.meaning} why={next.reason} />
         {next.href && (

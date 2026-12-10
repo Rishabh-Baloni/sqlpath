@@ -8,7 +8,8 @@ import { date } from './labels';
 import PreferencesForm from './PreferencesForm';
 import { useProgress } from './providers';
 import { useTheme, type ThemeChoice } from './theme';
-import { button, card, field, link, muted, plain, primary, page, title } from './ui';
+import { PageHeader } from './kit';
+import { danger, field, heading, link, muted, plain, primary, page } from './ui';
 
 export default function SettingsView() {
   const { repository } = useProgress();
@@ -16,11 +17,12 @@ export default function SettingsView() {
 
   return (
     <div className={page}>
-      <h2 className={title}>Settings</h2>
-      <section aria-labelledby="preferences" className={`${card} space-y-3 p-4`}>
-        <h3 id="preferences" className="text-base font-semibold">
-          Preferences
-        </h3>
+      <PageHeader title="Settings" />
+      <Appearance />
+      <section aria-labelledby="preferences" className="space-y-3">
+        <h2 id="preferences" className={heading}>
+          Learning goals
+        </h2>
         <p className={muted}>Change these at any time. Your progress and evidence stay as they are.</p>
         {/* Success is claimed only when the change reached storage. */}
         <PreferencesForm onSaved={() => setSaved(repository.saved ? 'yes' : 'memory')} />
@@ -34,7 +36,6 @@ export default function SettingsView() {
         )}
         {saved === 'memory' && <p role="alert">Applied for now, but it may not have been written to disk. See the warning above.</p>}
       </section>
-      <Appearance />
       <DataAndProgress />
     </div>
   );
@@ -43,19 +44,23 @@ export default function SettingsView() {
 function Appearance() {
   const { choice, set } = useTheme();
   return (
-    <section aria-labelledby="appearance" className={`${card} space-y-3 p-4`}>
-      <h3 id="appearance" className="font-heading text-base font-semibold">
+    <section aria-labelledby="appearance" className="space-y-3">
+      <h2 id="appearance" className={heading}>
         Appearance
-      </h3>
-      <label className="flex flex-col gap-1">
-        Theme
-        <select className={`${field} max-w-xs`} value={choice} onChange={(e) => set(e.target.value as ThemeChoice)}>
+      </h2>
+      <label className="flex flex-col gap-1 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <span>
+          <span className="block font-medium">Theme</span>
+          <span aria-hidden="true" className={`block text-[13px] ${muted}`}>
+            Warm ivory or deep espresso. Kept in this browser only.
+          </span>
+        </span>
+        <select aria-label="Theme" className={`${field} sm:w-72`} value={choice} onChange={(e) => set(e.target.value as ThemeChoice)}>
           <option value="system">Follow my device</option>
           <option value="light">Light</option>
           <option value="dark">Dark</option>
         </select>
       </label>
-      <p className={muted}>Kept in this browser only, like everything else here. You can also switch from the menu.</p>
     </section>
   );
 }
@@ -107,10 +112,10 @@ function DataAndProgress() {
   };
 
   return (
-    <section aria-labelledby="data" className={`${card} space-y-5 p-4`}>
-      <h3 id="data" className="text-base font-semibold">
-        Data and Progress
-      </h3>
+    <section aria-labelledby="data" className="space-y-5">
+      <h2 id="data" className={heading}>
+        Data and privacy
+      </h2>
       <p>
         Everything is kept only in this browser. Clearing the browser’s site data removes it, and nothing is copied to a server or to your other
         devices.
@@ -120,8 +125,8 @@ function DataAndProgress() {
         {Object.keys(drafts).length === 0 && events.length === 0 ? ' (nothing yet)' : ''}.
       </p>
 
-      <div className="space-y-2">
-        <h4 className="font-semibold">Export a backup</h4>
+      <div className="space-y-2 border-t border-line pt-4">
+        <h3 className="font-semibold">Export a backup</h3>
         <p className={muted}>
           A file you keep wherever you like. It contains your preferences, answers, SQL, drafts and history, so treat it as you would your own
           notes. It is not a sync service.
@@ -139,20 +144,20 @@ function DataAndProgress() {
         <p className={muted}>{last ? `Last export started ${date(last.at)}.` : 'No backup has been exported from this browser.'}</p>
       </div>
 
-      <div className="space-y-2">
-        <h4 className="font-semibold">Restore from a backup</h4>
+      <div className="space-y-2 border-t border-line pt-4">
+        <h3 className="font-semibold">Restore from a backup</h3>
         <p className={muted}>Restoring replaces what is here with the file’s contents. The two are not combined.</p>
         <label className="flex flex-col gap-1">
           Backup file
           <input key={picker} type="file" accept="application/json,.json" onChange={(e) => void choose(e.target.files?.[0])} />
         </label>
         {parsed && !parsed.ok && (
-          <p role="alert" className="font-medium text-red-700 dark:text-red-400">
+          <p role="alert" className="font-medium text-bad">
             Not restored: {parsed.error} Your progress has not been changed.
           </p>
         )}
         {parsed?.ok && (
-          <div role="alertdialog" aria-label="Confirm restore" className="space-y-2 border-l-4 border-amber-600 pl-3">
+          <div role="alertdialog" aria-label="Confirm restore" className="space-y-2 border-l-4 border-warn pl-3">
             <p>In the file (exported {date(parsed.exportedAt)}): {describe(parsed.summary)}.</p>
             <p>Here now, to be replaced: {describe(here)}.</p>
             {parsed.warnings.map((w) => (
@@ -163,7 +168,7 @@ function DataAndProgress() {
               <button className={plain} onClick={() => setExported(downloadBackup(repository))}>
                 Back up what is here first
               </button>
-              <button className={`${button} border-red-700 bg-red-700 text-white`} disabled={!repository.persistent} onClick={() => void restore()}>
+              <button className={danger} disabled={!repository.persistent} onClick={() => void restore()}>
                 Replace my progress
               </button>
               <button className={primary} onClick={clear}>
@@ -175,15 +180,15 @@ function DataAndProgress() {
         {result && <p role="status">{result}</p>}
       </div>
 
-      <div className={`${card} space-y-2 p-4`}>
-        <h4 className="font-semibold">Reset</h4>
+      <div className="space-y-2 border-y border-line py-4">
+        <h3 className="font-semibold text-bad">Reset learning history</h3>
         <p className={muted}>Erases everything stored in this browser. Export a backup first if you might want it back.</p>
         {erasing ? (
-          <div role="alertdialog" aria-label="Confirm reset" className="space-y-2 border-l-4 border-red-600 pl-3">
+          <div role="alertdialog" aria-label="Confirm reset" className="space-y-2 border-l-4 border-bad pl-3">
             <p>Erase all progress, preferences, drafts and history in this browser? This cannot be undone.</p>
             <div className="flex flex-wrap gap-2">
               <button
-                className={`${button} border-red-700 bg-red-700 text-white`}
+                className={danger}
                 onClick={async () => {
                   const ok = await repository.reset();
                   setResult(ok ? 'Everything was erased.' : 'Progress could not be erased.');
@@ -198,7 +203,7 @@ function DataAndProgress() {
             </div>
           </div>
         ) : (
-          <button className={plain} onClick={() => setErasing(true)}>
+          <button className={danger} onClick={() => setErasing(true)}>
             Reset progress…
           </button>
         )}

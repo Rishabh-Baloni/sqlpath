@@ -16,7 +16,6 @@ The build output drops these notices, so `npm run build` first runs `scripts/lic
 | @codemirror/search | 6.7.3 | MIT |
 | @codemirror/state | 6.7.6 | MIT |
 | @codemirror/streamparser | 6.0.0 | MIT |
-| @codemirror/theme-one-dark | 6.1.3 | MIT |
 | @codemirror/view | 6.44.2 | MIT |
 | @lezer/common | 1.5.7 | MIT |
 | @lezer/highlight | 1.2.5 | MIT |
@@ -48,8 +47,8 @@ Self-hosted in `public/fonts/` (latin subsets of the variable fonts from the `@f
 
 | Font | Licence |
 |---|---|
-| Plus Jakarta Sans | OFL-1.1 |
-| DM Sans | OFL-1.1 |
-| JetBrains Mono | OFL-1.1 |
+| Space Grotesk | OFL-1.1 |
+| Geist | OFL-1.1 |
+| Geist Mono | OFL-1.1 |
 
 Interface icons are original inline SVG drawings in `src/components/icons.tsx`; no icon library is used.

@@ -115,7 +115,7 @@ test('first load, cancelling a query and finishing a full interview', async ({ p
   const recover = Date.now() - start;
 
   await page.goto('/interview/');
-  await page.getByLabel('Length').selectOption('full');
+  await page.getByRole('radio', { name: /^Full/ }).check();
   await button(page, 'Start interview').click();
   await expect(page.getByRole('navigation', { name: 'Questions' }).getByRole('button')).toHaveCount(8);
   for (let i = 1; i <= 8; i++) {

@@ -9,8 +9,9 @@ import { classify } from '../learning/taxonomy';
 import { grade, when } from './interviewActions';
 import { useEngine, useNow, useProgress } from './providers';
 
-import { Bar, Chip } from './kit';
-import { card, code, link, muted, plain, primary, page } from './ui';
+import { Icon } from './icons';
+import { Bar, Chip, PageHeader } from './kit';
+import { card, code, heading, link, muted, plain, primary, page } from './ui';
 
 const OUTCOME = {
   correct: 'Correct',
@@ -41,14 +42,12 @@ export default function InterviewReport({ session, onBack }: { session: Session;
   };
 
   const header = (
-    <div>
-      <button className={plain} onClick={onBack}>Back to mock interviews</button>
-      <h2 className="mt-3 font-heading text-xl font-bold tracking-tight md:text-2xl">Interview report</h2>
-      <p className={muted}>
-        {when(session.start.at)} · {MODES[session.start.mode].title} · {DIFFICULTY[session.start.difficulty]} · {GOALS[session.start.goal]} ·{' '}
-        {session.end!.reason === 'expired' ? 'time ran out' : 'finished by you'}
-      </p>
-    </div>
+    <PageHeader
+      eyebrow={`${MODES[session.start.mode].title} · ${when(session.start.at)}`}
+      title="Interview Results"
+      intro={`${DIFFICULTY[session.start.difficulty]} · ${GOALS[session.start.goal]} · ${session.end!.reason === 'expired' ? 'time ran out' : 'finished by you'}`}
+      actions={<button className={plain} onClick={onBack}>Back to mock interviews</button>}
+    />
   );
   if (!result) {
     return (
@@ -62,20 +61,39 @@ export default function InterviewReport({ session, onBack }: { session: Session;
 
   const notes = feedback(CONTENT, events, session, now);
   const repeated = session.start.questions.filter((q) => !q.fresh).length;
+  const figure = 'font-heading text-[28px] font-semibold leading-[34px] tabular';
+  const label = `text-xs ${muted}`;
 
   return (
     <div className={page}>
       {header}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <section aria-label="Overall" className={`${card} space-y-2 border-l-4 border-l-blue-700 p-5 dark:border-l-blue-400`}>
-        <p className="font-heading text-3xl font-bold tabular" data-testid="total">{result.points} of {result.max} points</p>
-        <p data-testid="counts">
+      <section aria-label="Overall" className="space-y-3">
+        <div className="grid grid-cols-2 gap-4 border-b border-line pb-5 md:grid-cols-4">
+          <div>
+            <p className={label}>Score</p>
+            <p className={figure} data-testid="total">{result.points} of {result.max} points</p>
+          </div>
+          <div>
+            <p className={label}>Correct</p>
+            <p className={`${figure} text-ok`}>{result.correct}</p>
+          </div>
+          <div>
+            <p className={label}>Incorrect / unanswered</p>
+            <p className={`${figure} text-bad`}>{result.incorrect} / {result.unanswered}</p>
+          </div>
+          <div>
+            <p className={label}>Time used</p>
+            <p className={figure}>{Math.round(result.usedMs / 60_000)} min</p>
+          </div>
+        </div>
+        <p data-testid="counts" className="sr-only">
           {result.correct} correct, {result.incorrect} incorrect, {result.unanswered} unanswered
           {result.pending ? `, ${result.pending} not graded` : ''}. Time used: {Math.round(result.usedMs / 60_000)} of {MODES[session.start.mode].minutes} minutes.
         </p>
-        <p className={muted}>
+        <p className={`text-[13px] ${muted}`}>
           A correct SQL problem is worth {POINTS.code} points and a reasoning question {POINTS.quiz}; anything else scores 0. Questions not yet graded are
-          left out of both numbers. The score is separate from mastery and does not predict any interview.
+          left out of both numbers{result.pending ? ` (${result.pending} not graded)` : ''}. The score is separate from mastery and does not predict any
+          interview.
         </p>
         {repeated > 0 && <p className="font-medium">{repeated} of these questions you had seen before, so part of this was repeated practice.</p>}
         {retry && (
@@ -85,38 +103,40 @@ export default function InterviewReport({ session, onBack }: { session: Session;
         )}
       </section>
 
-      <section aria-label="Topics" className={`${card} space-y-2 p-5`}>
-        <h3 className="font-heading text-base font-semibold">By topic (only those asked)</h3>
-        <ul className="space-y-2.5">
-          {result.topics.map((t) => (
-            <li key={t.topic} className="space-y-1">
-              <span className="block">
-                {t.topic}: {t.points} of {t.max}
-                {t.unanswered ? ` (${t.unanswered} unanswered)` : ''}
-              </span>
-              <Bar value={t.points} max={t.max} tone="success" />
-            </li>
-          ))}
-        </ul>
-      </section>
-      </div>
-
-      <section aria-label="Feedback" className={`${card} space-y-2 p-5`}>
-        <h3 className="font-heading text-base font-semibold">Feedback</h3>
-        <p><strong>Went well:</strong> {notes.strengths.join(', ') || 'Nothing was answered correctly in a whole topic this time.'}</p>
-        <p><strong>To practise:</strong> {notes.practise.join(', ') || 'No incorrect answers.'}</p>
-        {notes.recurring.length > 0 && <p><strong>Seen more than once:</strong> {notes.recurring.join('; ')}</p>}
-        {result.unanswered > 0 && <p className={muted}>Unanswered questions are not treated as gaps in your knowledge.</p>}
-        {notes.links.length > 0 && (
-          <ul className="list-disc pl-5" data-testid="next-steps">
-            {notes.links.map((l) => (
-              <li key={l.href}><Link className={link} href={l.href}>{l.title}</Link></li>
+      <div className="grid items-start gap-8 border-b border-line pb-8 md:grid-cols-2">
+        <section aria-label="Topics" className="space-y-3">
+          <h2 className={heading}>Topic breakdown</h2>
+          <ul className="space-y-2.5">
+            {result.topics.map((t) => (
+              <li key={t.topic} className="space-y-1">
+                <span className="flex justify-between gap-3">
+                  <span>{t.topic}{t.unanswered ? ` (${t.unanswered} unanswered)` : ''}</span>
+                  <span className="font-mono text-xs">{t.points} of {t.max}</span>
+                </span>
+                <Bar value={t.points} max={t.max} tone="success" />
+              </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
 
-      <section aria-label="Questions" className="space-y-4">
+        <section aria-label="Mentor feedback" className="space-y-2 md:border-l md:border-line md:pl-8">
+          <h2 className={heading}>What to do next</h2>
+          <p><strong>Went well:</strong> {notes.strengths.join(', ') || 'Nothing was answered correctly in a whole topic this time.'}</p>
+          <p><strong>To practise:</strong> {notes.practise.join(', ') || 'No incorrect answers.'}</p>
+          {notes.recurring.length > 0 && <p><strong>Seen more than once:</strong> {notes.recurring.join('; ')}</p>}
+          {result.unanswered > 0 && <p className={muted}>Unanswered questions are not treated as gaps in your knowledge.</p>}
+          {notes.links.length > 0 && (
+            <ul className="space-y-1" data-testid="next-steps">
+              {notes.links.map((l) => (
+                <li key={l.href}><Link className={link} href={l.href}>{l.title}</Link></li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <section aria-label="Questions" className="space-y-3">
+        <h2 className="font-heading text-[22px] font-semibold">Question review</h2>
         {session.start.questions.map((q, i) => (
           <Question key={q.ref} number={i + 1} question={q} session={session} result={session.result!.results.find((r) => r.ref === q.ref)!} />
         ))}
@@ -136,16 +156,21 @@ function Question({ number, question, session, result }: { number: number; quest
   const failed = exercise?.datasets.filter((d) => result.failed?.includes(d.id)) ?? [];
 
   return (
-    <article className={`${card} space-y-2 p-5`} data-testid={`report-${number}`}>
-      <h3 className="flex flex-wrap items-center gap-2 font-heading font-semibold">
-        <span>
-          Question {number}
-          {exercise ? `: ${exercise.title}` : ''} —
-        </span>
-        <Chip tone={result.outcome === 'correct' ? 'success' : result.outcome === 'incorrect' ? 'error' : 'neutral'} icon={result.outcome === 'correct' ? 'check' : result.outcome === 'incorrect' ? 'close' : 'circleDashed'}>
-          {OUTCOME[result.outcome]}
-        </Chip>
-      </h3>
+    <article className={`${card} p-4 ${result.outcome === 'incorrect' ? 'border-bad/50' : ''}`} data-testid={`report-${number}`}>
+      <details open={result.outcome !== 'correct'} className="group">
+        <summary className="flex list-none flex-wrap items-center gap-2">
+          <Icon name="chevronRight" size={16} className="shrink-0 group-open:rotate-90" />
+          <h3 className="flex flex-1 flex-wrap items-center justify-between gap-2 font-heading text-base font-semibold">
+            <span>
+              Question {number}
+              {exercise ? `: ${exercise.title}` : ''}
+            </span>
+            <Chip tone={result.outcome === 'correct' ? 'success' : result.outcome === 'incorrect' ? 'error' : 'neutral'} icon={result.outcome === 'correct' ? 'check' : result.outcome === 'incorrect' ? 'close' : 'circleDashed'}>
+              {OUTCOME[result.outcome]}
+            </Chip>
+          </h3>
+        </summary>
+        <div className="mt-3 space-y-2 border-t border-line pt-3">
       <p>{exercise?.prompt ?? quiz?.prompt}</p>
       {exercise && <p className={muted}>{exercise.rules.join(' ')}</p>}
       {quiz?.check && quiz.format !== 'choice' && <pre className={code}>{quiz.check.setup}</pre>}
@@ -159,7 +184,7 @@ function Question({ number, question, session, result }: { number: number; quest
           {failed.map((d) => {
             const diff = result.diff?.find((x) => x.dataset === d.id);
             return (
-              <li key={d.id} className="rounded-md border border-gray-200 p-3 dark:border-gray-800">
+              <li key={d.id} className="rounded-md border border-line bg-low p-3">
                 <p><strong>Failed:</strong> {d.label}{d.hint ? ` — ${d.hint}` : ''}</p>
                 {diff && (
                   <p className="font-mono text-xs">
@@ -193,6 +218,8 @@ function Question({ number, question, session, result }: { number: number; quest
           <span className={quiz.format === 'debug' ? 'font-mono text-xs' : ''}>{quiz.options[quiz.answer]}</span>. {quiz.explanation}
         </p>
       )}
+        </div>
+      </details>
     </article>
   );
 }

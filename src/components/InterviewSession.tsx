@@ -15,7 +15,8 @@ import RunResult from './RunResult';
 import SqlEditor from './SqlEditor';
 import { Icon } from './icons';
 import { Chip } from './kit';
-import { card, code, muted, plain, primary, rule } from './ui';
+import { useTheme } from './theme';
+import { card, code, heading, muted, plain, primary, rule } from './ui';
 import { useRunner } from './useRunner';
 
 const time = (ms: number) => {
@@ -34,6 +35,7 @@ export default function InterviewSession({ session, onFinished }: { session: Ses
   const unanswered = questions.filter((q) => !answered(q)).length;
   const expired = now >= deadline;
   const [editing, take] = useSingleEditor(session.id);
+  const { dark, set } = useTheme();
 
   // Time left is always read from the saved deadline, so throttled or closed tabs cannot stretch it.
   useEffect(() => {
@@ -78,28 +80,16 @@ export default function InterviewSession({ session, onFinished }: { session: Ses
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl text-sm">
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-3 md:px-6 ${rule}`}>
-        <h2 className="font-heading text-base font-semibold">{MODES[mode].title} mock interview</h2>
-        <span className="flex items-center gap-2">
-          <span
-            role="timer"
-            aria-label="Time remaining"
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-lg font-semibold tabular ${
-              deadline - now <= 300_000 ? 'border-amber-700 bg-amber-100 text-amber-900 dark:border-amber-400 dark:bg-amber-950 dark:text-amber-200' : 'border-gray-300 dark:border-gray-700'
-            }`}
-            data-testid="timer"
-          >
-            <Icon name="timer" size={16} />
-            {time(deadline - now)}
-          </span>
-          {deadline - now <= 300_000 && <Chip tone="warning" icon="clock">Last 5 minutes</Chip>}
-        </span>
+    <div className="lg:flex lg:h-screen lg:flex-col">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-low px-4 py-2 lg:px-6">
+        <h1 className="font-heading text-lg font-semibold">{MODES[mode].title} mock interview</h1>
         <nav aria-label="Questions" className="flex flex-wrap gap-1">
           {questions.map((q, i) => (
             <button
               key={q.ref}
-              className={`${i === index ? primary : plain} min-w-11 px-3`}
+              className={`min-h-11 min-w-11 rounded-md border px-2 font-mono text-xs before:content-['Q'] md:min-h-8 md:min-w-9 ${
+                i === index ? 'border-brand bg-brand text-on-brand' : answered(q) ? 'border-ok bg-ok-bg text-ok-ink' : 'border-line bg-paper'
+              }`}
               aria-current={i === index ? 'step' : undefined}
               aria-label={`Question ${i + 1}, ${answered(q) ? 'answered' : 'not answered'}`}
               onClick={() => setIndex(i)}
@@ -109,10 +99,27 @@ export default function InterviewSession({ session, onFinished }: { session: Ses
             </button>
           ))}
         </nav>
-        <button className={`${plain} ml-auto`} onClick={() => setConfirming(true)}>Finish interview</button>
+        <span className="ml-auto flex flex-wrap items-center gap-2">
+          {deadline - now <= 300_000 && <Chip tone="warning" icon="clock">Last 5 minutes</Chip>}
+          <span
+            role="timer"
+            aria-label="Time remaining"
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border px-2.5 font-mono text-sm font-semibold tabular ${
+              deadline - now <= 300_000 ? 'border-warn bg-warn-bg text-warn-ink' : 'border-line bg-paper'
+            }`}
+            data-testid="timer"
+          >
+            <Icon name="timer" size={15} />
+            {time(deadline - now)}
+          </span>
+          <button type="button" className={`${plain} min-w-11 px-2 md:min-w-9`} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => set(dark ? 'light' : 'dark')}>
+            <Icon name={dark ? 'sun' : 'moon'} size={16} />
+          </button>
+          <button className={primary} onClick={() => setConfirming(true)}>Finish interview</button>
+        </span>
       </div>
       {confirming && (
-        <div role="alertdialog" aria-label="Finish interview" className={`flex flex-wrap items-center gap-3 border-b bg-amber-50 px-4 py-2.5 dark:bg-amber-950/40 md:px-6 ${rule}`}>
+        <div role="alertdialog" aria-label="Finish interview" className="flex flex-wrap items-center gap-3 border-b border-line bg-warn-bg px-4 py-2.5 text-warn-ink lg:px-6">
           <span>
             {unanswered ? `${unanswered} of ${questions.length} questions have no answer. ` : ''}Finish now? You cannot change answers afterwards.
           </span>
@@ -120,19 +127,21 @@ export default function InterviewSession({ session, onFinished }: { session: Ses
           <button className={plain} onClick={() => setConfirming(false)}>Keep working</button>
         </div>
       )}
-      <h3 className="px-4 pt-3 font-heading font-semibold md:px-6">
-        Question {index + 1} of {questions.length}
-        {!question.fresh && <span className={`ml-2 font-normal ${muted}`}>You have seen this one before.</span>}
-      </h3>
-      {question.kind === 'code' ? (
-        <Coding key={question.ref} session={session} exerciseId={question.ref} />
-      ) : (
-        <Reasoning key={question.ref} session={session} id={question.ref} />
-      )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 px-4 py-3 dark:border-gray-800 md:px-6">
+      <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+        <h2 className="border-b border-line px-4 py-2 font-mono text-xs lg:px-6">
+          Question {index + 1} of {questions.length}
+          {!question.fresh && <span className={`ml-2 ${muted}`}>You have seen this one before.</span>}
+        </h2>
+        {question.kind === 'code' ? (
+          <Coding key={question.ref} session={session} exerciseId={question.ref} />
+        ) : (
+          <Reasoning key={question.ref} session={session} id={question.ref} />
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-low px-4 py-2 lg:px-6">
         <button className={plain} disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous</button>
         <button className={plain} disabled={index === questions.length - 1} onClick={() => setIndex(index + 1)}>Next</button>
-        <span className={muted}>Answers are saved as you go and graded only when you finish.</span>
+        <span className={`text-xs ${muted}`}>Answers are saved as you go and graded only when you finish.</span>
       </div>
     </div>
   );
@@ -200,10 +209,11 @@ function Coding({ session, exerciseId }: { session: Session; exerciseId: string 
   const run = () => runner.run({ sql: query, setupSql: setupSql(exercise.tables, exercise.datasets[0].data), mode: 'readonly', sessionKey: null });
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
-      <section aria-label="Problem" className={`min-w-0 space-y-3 border-b p-4 lg:border-b-0 lg:border-r lg:p-5 ${rule}`}>
-        <p>{exercise.prompt}</p>
-        <ul className="list-disc pl-5" aria-label="Requirements">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <section aria-label="Problem" className={`min-w-0 space-y-3 border-b p-4 lg:border-b-0 lg:border-r lg:p-6 ${rule}`}>
+        <h3 className={heading}>{exercise.title}</h3>
+        <p className="text-[15px]">{exercise.prompt}</p>
+        <ul className={`list-disc pl-5 ${muted}`} aria-label="Requirements">
           {exercise.rules.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
@@ -211,12 +221,12 @@ function Coding({ session, exerciseId }: { session: Session; exerciseId: string 
         <pre className={code}>{schemaSql(exercise.tables)}</pre>
         <DataTables tables={exercise.tables} data={exercise.datasets[0].data} heading="Sample data" />
       </section>
-      <section aria-label="Your answer" className="min-w-0">
-        <div className={`flex flex-wrap items-center gap-2 border-b px-4 py-2.5 ${rule}`}>
+      <section aria-label="Your answer" className="min-w-0 bg-paper">
+        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-low px-4 py-2">
           <button className={plain} disabled={!runner.ready || !query.trim()} onClick={run}>Run on sample data</button>
           {runner.busy && <button className={plain} onClick={runner.stop}>Stop</button>}
           <EngineStatus />
-          <span className={save === 'failed' ? 'font-medium text-red-800 dark:text-red-300' : muted} data-testid="save-state">
+          <span className={save === 'failed' ? 'font-medium text-bad' : `text-xs ${muted}`} data-testid="save-state">
             {save === 'failed' ? 'Not saved to disk: keep this tab open' : save === 'saving' ? 'Saving…' : query.trim() ? 'Answer saved, not yet graded' : 'No answer yet'}
           </span>
         </div>
@@ -243,7 +253,7 @@ function Reasoning({ session, id }: { session: Session; id: string }) {
       {quiz.check && quiz.format !== 'choice' && <pre className={code}>{quiz.check.setup}</pre>}
       {quiz.code && <pre className={code}>{quiz.code}</pre>}
       {order(`${session.id}:${id}`, quiz.options.length).map((i) => (
-        <label key={i} className="flex items-start gap-2 rounded-md border border-gray-200 p-2.5 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800">
+        <label key={i} className="flex items-start gap-2 rounded-md border border-line p-2.5 hover:border-outline hover:bg-low">
           <input type="radio" name={id} checked={chosen === String(i)} onChange={() => void saveAnswer(repository, session, id, String(i))} />
           <span className={quiz.format === 'debug' ? 'font-mono text-xs' : ''}>{quiz.options[i]}</span>
         </label>

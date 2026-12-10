@@ -2,7 +2,13 @@ import type { SVGProps } from 'react';
 
 /** Small original line icons (24 × 24, 1.75 stroke). Decorative: always paired with a text label. */
 const PATHS = {
-  dashboard: <path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z" />,
+  home: <path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z" />,
+  book: <path d="M12 6c-2.5-1.5-5.5-1.5-9 0v13c3.500-1.500 6.500-1.500 9 0 2.500-1.500 5.500-1.500 9 0V6c-3.500-1.500-6.500-1.500-9 0zM12 6v13" />,
+  terminal: <path d="M3 5h18v14H3zM7 9.5l3 2.500-3 2.500M13 15h4" />,
+  patterns: <path d="M4 4h6v5H4zM14 15h6v5h-6zM4 15h6v5H4zM7 9v6M7 12h10v3" />,
+  history: <path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4.500l3 1.800" />,
+  mistakes: <path d="M4 7h8M4 17h8M15 6.500l2 2 3.500-3.500M15.500 14.500l5 5M20.500 14.500l-5 5" />,
+  bulb: <path d="M9 17h6M10 20.500h4M12 3a6 6 0 0 0-3.500 10.900c.5.4.5 1 .5 1.600h6c0-.600 0-1.200.500-1.600A6 6 0 0 0 12 3z" />,
   route: (
     <>
       <circle cx="6" cy="18" r="2" />
@@ -26,9 +32,8 @@ const PATHS = {
   chart: <path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8" />,
   settings: (
     <>
-      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-      <circle cx="15" cy="7" r="2" />
-      <circle cx="9" cy="17" r="2" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.500l1.200 2.800 3-.8 1 2.900 3 .6-.8 3 2.100 2-2.100 2 .8 3-3 .6-1 2.900-3-.8L12 21.500l-1.200-2.800-3 .8-1-2.900-3-.6.800-3-2.100-2 2.100-2-.8-3 3-.6 1-2.900 3 .8z" />
     </>
   ),
   sun: (

@@ -10,11 +10,10 @@ import { schedules } from '../learning/schedule';
 import { buildSession, openSession, sessionEvent, sessionProgress, SESSION_LENGTHS, suggestSession, type SessionMode } from '../learning/sessions';
 import type { ProgressRepository } from '../storage/repository';
 import { date } from './labels';
+import { Chip, PageHeader } from './kit';
 import { useNow, useProgress } from './providers';
 import { OUTCOME_LABELS } from './revisionLabels';
-import { card, field, link, muted, plain, primary, rule, page, title } from './ui';
-
-const heading = 'font-heading text-base font-semibold';
+import { card, field, heading, link, muted, plain, primary, page } from './ui';
 
 function start(repository: ProgressRepository, mode: SessionMode, minutes: number) {
   const now = Date.now();
@@ -45,24 +44,22 @@ export default function RevisionView() {
 
   return (
     <div className={page}>
-      <div>
-        <h2 className={title}>Revision</h2>
-        <p className={muted}>
-          Something you solve without help comes back after {INTERVAL_DAYS.join(', ')} days, later each time you recall it. These gaps are starting
-          rules, not proven optimal ones.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={`${formal.length + due.length} due now`}
+        title="Revision"
+        intro={`Something you solve without help comes back after ${INTERVAL_DAYS.join(', ')} days, later each time you recall it. These gaps are starting rules, not proven optimal ones.`}
+      />
 
       <Session />
 
-      <section aria-labelledby="due" className={`${card} space-y-2 p-4`} data-testid="due-now">
-        <h3 id="due" className={heading}>
+      <section aria-labelledby="due" className="space-y-2" data-testid="due-now">
+        <h2 id="due" className={heading}>
           Due now
-        </h3>
+        </h2>
         {!formal.length && !due.length && <p className={muted}>Nothing is due.</p>}
-        <ul className="space-y-2">
+        <ul className="divide-y divide-line border-y border-line empty:hidden">
           {formal.map((a) => (
-            <li key={a.key} className={`border-t pt-2 ${rule}`}>
+            <li key={a.key} className="py-3">
               <Link className={`font-medium ${link}`} href={a.href}>
                 {a.title}
               </Link>
@@ -71,7 +68,10 @@ export default function RevisionView() {
             </li>
           ))}
           {due.map((r) => (
-            <li key={r.skill} className={`border-t pt-2 ${rule}`} data-testid={`due-${r.skill}`}>
+            <li key={r.skill} className="py-3" data-testid={`due-${r.skill}`}>
+              <span className="float-right">
+                <Chip tone="warning">Due</Chip>
+              </span>
               <Link className={`font-medium ${link}`} href={r.activity!.href}>
                 {r.activity!.title}
               </Link>
@@ -85,16 +85,16 @@ export default function RevisionView() {
         </ul>
       </section>
 
-      <section aria-labelledby="upcoming" className={`${card} space-y-1 p-4`} data-testid="upcoming">
-        <h3 id="upcoming" className={heading}>
+      <section aria-labelledby="upcoming" className="space-y-2" data-testid="upcoming">
+        <h2 id="upcoming" className={heading}>
           Upcoming
-        </h3>
+        </h2>
         {!upcoming.length && !upcomingFormal.length && (
           <p className={muted}>
             {at.revisions.length ? 'Nothing further is scheduled until what is due has been reviewed.' : 'Nothing is scheduled yet. Solving a problem without help starts a schedule.'}
           </p>
         )}
-        <ul className="list-disc pl-5">
+        <ul className="divide-y divide-line border-y border-line empty:hidden [&>li]:py-2">
           {upcomingFormal.map((s) => (
             <li key={s.area}>
               {areaOf(s.area).title}: formal check opens {date(s.reviewDueAt!)} · about {MINUTES.review} minutes · counts towards mastery ·
@@ -114,12 +114,12 @@ export default function RevisionView() {
         ))}
       </section>
 
-      <section aria-labelledby="weak" className={`${card} space-y-1 p-4`} data-testid="weak-concepts">
-        <h3 id="weak" className={heading}>
+      <section aria-labelledby="weak" className="space-y-2" data-testid="weak-concepts">
+        <h2 id="weak" className={heading}>
           Weak concepts
-        </h3>
+        </h2>
         {!weak.length && <p className={muted}>None identified.</p>}
-        <ul className="list-disc pl-5">
+        <ul className="divide-y divide-line border-y border-line empty:hidden [&>li]:py-2">
           {weak.map((c) => (
             <li key={c}>
               <Link className={link} href={`/learn/${CONCEPT_INFO[c].unit}/`}>
@@ -132,12 +132,12 @@ export default function RevisionView() {
         </ul>
       </section>
 
-      <section aria-labelledby="reviewed" className={`${card} space-y-1 p-4`} data-testid="reviewed">
-        <h3 id="reviewed" className={heading}>
+      <section aria-labelledby="reviewed" className="space-y-2" data-testid="reviewed">
+        <h2 id="reviewed" className={heading}>
           Recently reviewed
-        </h3>
+        </h2>
         {!history.length && <p className={muted}>No reviews yet.</p>}
-        <ul className="space-y-1">
+        <ul className="divide-y divide-line border-y border-line empty:hidden [&>li]:py-2">
           {history.map((h) => (
             <li key={`${h.skill}:${h.at}`}>
               {date(h.at)} · {SKILL_NAMES[h.skill]} · {OUTCOME_LABELS[h.outcome]}
@@ -164,10 +164,10 @@ function Session() {
     const next = items.find((i) => !i.done);
     const done = items.filter((i) => i.done).length;
     return (
-      <section aria-labelledby="session" className={`${card} space-y-2 border-l-4 border-l-blue-700 p-4 dark:border-l-blue-400`} data-testid="session">
-        <h3 id="session" className={heading}>
+      <section aria-labelledby="session" className={`${card} space-y-2 border-l-4 border-l-brand p-4`} data-testid="session">
+        <h2 id="session" className={heading}>
           {session.mode === 'interview' ? 'Pre-interview session' : 'Revision session'}
-        </h3>
+        </h2>
         <p data-testid="session-progress">
           {done} of {items.length} done. Started {date(session.started)}; you can leave and come back.
         </p>
@@ -202,9 +202,9 @@ function Session() {
 
   return (
     <section aria-labelledby="session" className={`${card} space-y-3 p-4`} data-testid="session">
-      <h3 id="session" className={heading}>
+      <h2 id="session" className={heading}>
         Revision session
-      </h3>
+      </h2>
       <fieldset className="space-y-1">
         <legend className="font-medium">Purpose</legend>
         <label className="flex gap-2">

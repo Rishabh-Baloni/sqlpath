@@ -20,7 +20,7 @@ import { skipExplanation } from './learningActions';
 import { area as areaOf } from '../content/curriculum';
 import { Icon } from './icons';
 import { Breadcrumb } from './kit';
-import { card, code, muted, plain, primary, quiet, rule, link, title } from './ui';
+import { card, code, eyebrow, muted, plain, primary, quiet, rule, link, title } from './ui';
 import { useRunner } from './useRunner';
 
 const NAMES: Record<LessonStage, string> = {
@@ -67,24 +67,31 @@ export default function Lesson({ unit }: { unit: Unit }) {
     window.scrollTo(0, 0);
   };
 
+  const number = CONTENT.units.findIndex((u) => u.id === unit.id);
+  const previous = CONTENT.units[number - 1];
+  const following = CONTENT.units[number + 1];
+
   return (
     <article>
-      <div className={`mx-auto w-full max-w-5xl space-y-3 border-b px-4 pt-6 md:px-6 ${rule}`}>
+      <div className="mx-auto w-full max-w-[1024px] space-y-2 border-b border-line px-4 pt-6 md:px-8 md:pt-8">
         <Breadcrumb items={[{ label: 'Learn', href: '/learn/' }, { label: areaOf(unit.area).title, href: `/learn/#${unit.area}` }, { label: unit.title }]} />
-        <h2 className={title}>{unit.title}</h2>
-        <p className={`max-w-2xl ${muted}`}>{unit.objective}</p>
-        <nav aria-label="Lesson sections">
+        <p className={eyebrow}>
+          Lesson {number + 1} of {CONTENT.units.length}
+        </p>
+        <h1 className={title}>{unit.title}</h1>
+        <p className={`max-w-2xl text-[15px] ${muted}`}>Objective: {unit.objective}</p>
+        <nav aria-label="Lesson sections" className="pt-3">
           <ol className="-mb-px flex gap-1 overflow-x-auto">
             {STAGES.map((s, i) => (
               <li key={s}>
                 <button
-                  className={`flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium ${
-                    s === stage ? 'border-blue-700 text-blue-700 dark:border-blue-400 dark:text-blue-300' : `border-transparent ${muted} hover:text-gray-900 dark:hover:text-gray-100`
+                  className={`flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium md:min-h-10 ${
+                    s === stage ? 'border-brand text-ink' : 'border-transparent text-soft hover:text-ink'
                   }`}
                   aria-current={s === stage ? 'step' : undefined}
                   onClick={() => go(s)}
                 >
-                  {s !== stage && visited.has(s) && <Icon name="check" size={14} className="text-green-700 dark:text-green-400" />}
+                  {s !== stage && visited.has(s) && <Icon name="check" size={14} className="text-ok" />}
                   {i + 1}. {NAMES[s]}
                 </button>
               </li>
@@ -94,12 +101,12 @@ export default function Lesson({ unit }: { unit: Unit }) {
       </div>
 
       {stage === 'idea' && (
-        <section className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-base leading-8 md:py-12">
-          <div className="space-y-1 rounded-2xl bg-blue-50 p-5 dark:bg-blue-950/50">
-            <h3 className="font-heading text-sm font-semibold text-blue-800 dark:text-blue-200">The problem</h3>
+        <section className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-[15px] leading-7 md:py-10">
+          <div className="space-y-1 rounded-lg border border-line bg-low p-5">
+            <h3 className="text-sm font-semibold">The problem</h3>
             <p>{unit.problem}</p>
           </div>
-          <h3 className="font-heading text-xl font-bold">The idea</h3>
+          <h3 className="font-heading text-[22px] font-semibold">The idea</h3>
           {unit.idea.map((p) => (
             <p key={p}>{p}</p>
           ))}
@@ -111,7 +118,7 @@ export default function Lesson({ unit }: { unit: Unit }) {
       {stage === 'practice' && <UnitPractice unit={unit} />}
 
       {stage !== 'practice' && (
-        <div className={`sticky bottom-[var(--tabbar)] z-10 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 dark:bg-gray-900 ${rule}`}>
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-low p-3">
           <button className={primary} onClick={finish} disabled={stage === 'demo' && step < unit.steps.length - 1}>
             Continue: {NAMES[STAGES[STAGES.indexOf(stage) + 1]]}
             <Icon name="arrow" size={16} />
@@ -130,6 +137,24 @@ export default function Lesson({ unit }: { unit: Unit }) {
           {stage === 'demo' && step < unit.steps.length - 1 && <span className={`text-xs ${muted}`}>Go through the steps first.</span>}
         </div>
       )}
+      <nav aria-label="Other lessons" className="mx-auto flex w-full max-w-[1024px] flex-wrap justify-between gap-2 border-t border-line px-4 py-4 md:px-8">
+        {previous ? (
+          <Link className={quiet} href={`/learn/${previous.id}/`}>
+            <Icon name="chevronLeft" size={14} />
+            <span className="sr-only">Previous lesson: </span>
+            {previous.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {following && (
+          <Link className={plain} href={`/learn/${following.id}/`}>
+            <span className="sr-only">Next lesson: </span>
+            {following.title}
+            <Icon name="arrow" size={14} />
+          </Link>
+        )}
+      </nav>
     </article>
   );
 }
@@ -137,7 +162,7 @@ export default function Lesson({ unit }: { unit: Unit }) {
 function Result({ label, result }: { label: string; result: ResultTable }) {
   return (
     <div className="min-w-0">
-      <p className="mb-1 text-xs text-gray-600 dark:text-gray-400">
+      <p className="mb-1 text-xs text-soft">
         {label}: {result.rows.length} row{result.rows.length === 1 ? '' : 's'}
       </p>
       <ResultsTable label={label} columns={result.columns} rows={asCells(result.rows)} />
@@ -154,7 +179,7 @@ function Demo({ unit, step, onStep }: { unit: Unit; step: number; onStep: (n: nu
   );
 
   return (
-    <section aria-label="Demonstration" className="mx-auto w-full max-w-5xl px-4 py-8 text-sm md:px-6">
+    <section aria-label="Demonstration" className="mx-auto w-full max-w-[1024px] px-4 py-8 text-sm md:px-8">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -193,7 +218,7 @@ function TryIt({ unit }: { unit: Unit }) {
   const { output } = runner;
 
   return (
-    <section className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 px-4 py-8 text-sm md:px-6 lg:grid-cols-2">
+    <section className="mx-auto grid w-full max-w-[1024px] grid-cols-1 gap-8 px-4 py-8 text-sm md:px-8 lg:grid-cols-2">
       <div className="min-w-0 space-y-3">
         <h3 className="font-heading font-semibold">Syntax</h3>
         <pre className={code}>{unit.syntax.sql}</pre>
@@ -266,7 +291,7 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
   const target = unit.mistakes.find((m) => m.id === focus);
   const ordered = target ? [target, ...unit.mistakes.filter((m) => m !== target)] : unit.mistakes;
   return (
-    <section className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 text-sm md:px-6">
+    <section className="mx-auto w-full max-w-[1024px] space-y-6 px-4 py-8 text-sm md:px-8">
       <details className={`${card} p-3`}>
         <summary className="cursor-pointer font-medium">Show the data used</summary>
         <div className="mt-2 space-y-3">
@@ -275,17 +300,17 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
       </details>
       {ordered.map((m) => (
         <div key={m.id} className={`${card} space-y-3 p-4`}>
-          {m === target && <p className="text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">Look at this one first</p>}
+          {m === target && <p className="text-xs font-semibold uppercase text-brand">Look at this one first</p>}
           <h3 className="font-heading font-semibold">{m.title}</h3>
           <p className="max-w-2xl">{m.explanation}</p>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              <p className="font-medium text-red-800 dark:text-red-300">Mistaken</p>
+              <p className="font-medium text-bad">Mistaken</p>
               <pre className={code}>{m.wrongSql}</pre>
               {m.wrong ? <Result label="Mistaken result" result={m.wrong} /> : <p className={muted}>SQLite rejects this query with an error.</p>}
             </div>
             <div className="min-w-0 space-y-2">
-              <p className="font-medium text-green-800 dark:text-green-300">Correct</p>
+              <p className="font-medium text-ok">Correct</p>
               <pre className={code}>{m.rightSql}</pre>
               <Result label="Correct result" result={m.right} />
             </div>
@@ -333,7 +358,7 @@ function UnitPractice({ unit }: { unit: Unit }) {
           </p>
         )}
       </div>
-      <ExerciseWorkspace key={exercise.id} exercise={exercise} />
+      <ExerciseWorkspace key={exercise.id} exercise={exercise} embedded />
     </section>
   );
 }

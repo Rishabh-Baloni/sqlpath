@@ -25,32 +25,32 @@ export default function ResultsTable({
   highlight?: number[];
 }) {
   return (
-    <div className="max-w-full overflow-auto rounded-md border border-gray-200 dark:border-gray-800" tabIndex={0} role="region" aria-label={label}>
-      <table className="min-w-full whitespace-pre text-left text-[13px]">
-        <thead className="sticky top-0 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200">
+    <div className="max-w-full overflow-auto rounded-sm border border-line bg-paper" tabIndex={0} role="region" aria-label={label}>
+      <table className="min-w-full whitespace-pre text-left font-mono text-xs">
+        <thead className="sticky top-0 bg-low">
           <tr>
             {highlight && (
-              <th scope="col" className="border-b border-gray-300 px-2 py-2 dark:border-gray-700">
+              <th scope="col" className="border-b border-line px-2 py-1.5">
                 <span className="sr-only">Highlighted</span>
               </th>
             )}
             {columns.map((column, i) => (
-              <th key={i} scope="col" className="border-b border-gray-300 px-3 py-2 font-semibold dark:border-gray-700">
+              <th key={i} scope="col" className="border-b border-line px-3 py-1.5 font-semibold">
                 {column}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="font-mono">
+        <tbody className="tabular">
           {rows.map((row, r) => (
             <tr
               key={r}
               data-highlighted={highlight?.includes(r) || undefined}
-              className={`border-b border-gray-200 last:border-b-0 dark:border-gray-800 ${highlight?.includes(r) ? 'bg-yellow-100 dark:bg-yellow-900/40' : ''}`}
+              className={`border-b border-line last:border-b-0 ${highlight?.includes(r) ? 'bg-warn-bg text-warn-ink' : ''}`}
             >
               {highlight && <td className="px-2 py-1.5">{highlight.includes(r) ? <span aria-label="highlighted">▶</span> : ''}</td>}
               {row.map((cell, i) => (
-                <td key={i} className={`px-3 py-1.5 ${cell === null ? 'italic text-gray-600 dark:text-gray-400' : ''}`}>
+                <td key={i} className={`px-3 py-1.5 ${cell === null ? 'italic text-soft' : ''}`}>
                   {formatCell(cell)}
                 </td>
               ))}

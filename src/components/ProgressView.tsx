@@ -9,10 +9,13 @@ import { records, skills, unitStatus, type Skill } from '../learning/evidence';
 import { GOALS } from '../learning/interview';
 import { outlook } from '../learning/plan';
 import { preferencesFrom } from '../learning/preferences';
-import { Bar, SkillChip } from './kit';
+import { sessions } from '../learning/interview';
+import { mistakes, needsAttention } from '../learning/mistakes';
+import { situation } from '../learning/recommend';
+import { Bar, PageHeader, SkillChip } from './kit';
 import { CONCEPT_LABELS, date } from './labels';
 import { useNow, useProgress } from './providers';
-import { card, link, muted, rule, page, title as heading } from './ui';
+import { card, heading, link, muted, page } from './ui';
 
 const title = (id: string) => CONTENT.exercises.find((e) => e.id === id)!.title;
 const hours = RULES.reviewDelayMs / 3_600_000;
@@ -50,23 +53,44 @@ export default function ProgressView() {
   const concepts = conceptEvidence(CONTENT, events, map, all);
   const attempts = events.flatMap((e) => (e.type === 'attempt' ? [e] : [])).sort((a, b) => b.at - a.at).slice(0, 10);
 
+  const solved = [...map.values()].filter((r) => r.solvedAt !== null);
+  const lessons = CONTENT.units.filter((u) => unitStatus(CONTENT, events, u, all.find((s) => s.area === u.area)!, map) === 'done').length;
+  const due = situation(CONTENT, events, now).revisions.filter((r) => r.activity).length;
+  const attention = mistakes(CONTENT, events).filter((g) => needsAttention(g) && !g.archived).slice(0, 5);
+  const interviews = sessions(events).filter((s) => s.end).length;
+  const figures: [label: string, value: string, colour: string][] = [
+    ['Lessons practised', `${lessons} / ${CONTENT.units.length}`, ''],
+    ['Solved independently', String(solved.filter((r) => r.solvedUnaided).length), 'text-ok'],
+    ['Solved with help', String(solved.filter((r) => !r.solvedUnaided).length), 'text-warn'],
+    ['Reviews due', String(due), 'text-brand'],
+  ];
+
   return (
     <div className={page}>
-      <div>
-        <h2 className={heading}>Progress</h2>
-        <p className={muted}>Only problems you solve without help count. This is a study guide, not a measure of ability.</p>
-      </div>
+      <PageHeader eyebrow="Stored in this browser" title="Progress" intro="Only problems you solve without help count. This is a study guide, not a measure of ability." />
 
-      <div className={`${card} divide-y divide-gray-200 px-5 dark:divide-gray-800`}>
+      <dl className="grid grid-cols-2 gap-4 border-b border-line pb-6 md:grid-cols-4">
+        {figures.map(([label, value, colour]) => (
+          <div key={label}>
+            <dt className={`text-xs ${muted}`}>{label}</dt>
+            <dd className={`font-heading text-[28px] font-semibold leading-[34px] tabular ${colour}`}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="min-w-0">
+      <h2 className={`mb-2 ${heading}`}>Mastery by topic</h2>
+      <div className="divide-y divide-line border-y border-line">
       {AREAS.map((a) => {
         const s = all.find((x) => x.area === a.id)!;
         const assisted = [...map.values()].filter((r) => r.exercise.area === a.id && r.solvedAt !== null && !r.solvedUnaided);
         const units = CONTENT.units.filter((u) => u.area === a.id);
         const done = units.filter((u) => unitStatus(CONTENT, events, u, s, map) === 'done').length;
         return (
-          <section key={a.id} aria-label={a.title} className="space-y-2 py-5" data-testid={`skill-${a.id}`}>
+          <section key={a.id} aria-label={a.title} className="space-y-2 py-3" data-testid={`skill-${a.id}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-heading font-semibold">{a.title}</h3>
+              <h3 className="text-sm font-semibold">{a.title}</h3>
               <span data-testid={`state-${a.id}`}>
                 <SkillChip state={s.state} testId="skill-state" />
               </span>
@@ -78,7 +102,7 @@ export default function ProgressView() {
               {s.state === 'provisional' && s.reviewDueAt !== null && ` · Retention check opens ${date(s.reviewDueAt)}`}
             </p>
             <details data-testid={`concepts-${a.id}`}>
-              <summary className="cursor-pointer font-medium">Details</summary>
+              <summary className="text-xs font-medium">Details</summary>
               <div className="mt-2 space-y-1">
                 <p>{explain(s)}</p>
                 {s.exhausted === 'mastery' && s.state !== 'eligible' && (
@@ -117,13 +141,37 @@ export default function ProgressView() {
       })}
 
       </div>
+      </div>
+
+      <section aria-labelledby="attention" className="min-w-0 space-y-2 lg:border-l lg:border-line lg:pl-8">
+        <h2 id="attention" className={heading}>
+          Needs attention
+        </h2>
+        {!attention.length && <p className={muted}>No recurring mistake right now.</p>}
+        <ul className="divide-y divide-line border-y border-line empty:hidden">
+          {attention.map((g) => (
+            <li key={g.key}>
+              <Link className="flex min-h-11 items-center justify-between gap-3 hover:text-brand" href="/notebook/">
+                <span>{g.title}</span>
+                <span className={`shrink-0 font-mono text-xs ${muted}`}>{g.distinct} wrong</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link className={link} href="/interview/">
+            {interviews ? `Interview history (${interviews})` : 'Try a mock interview'}
+          </Link>
+        </p>
+      </section>
+      </div>
 
       <Goal />
 
-      <section aria-labelledby="recent" className={`border-t pt-3 ${rule}`}>
-        <h3 id="recent" className="font-semibold">
+      <section aria-labelledby="recent" className="border-t border-line pt-4">
+        <h2 id="recent" className={heading}>
           Recent submissions
-        </h3>
+        </h2>
         {attempts.length === 0 && <p className={muted}>None yet.</p>}
         <ul>
           {attempts.map((e) => (

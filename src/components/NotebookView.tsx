@@ -13,10 +13,10 @@ import type { ProgressRepository } from '../storage/repository';
 import { date } from './labels';
 import { useNow, useProgress } from './providers';
 import { CERTAINTY_LABELS, MISTAKE_STATUS_LABELS } from './revisionLabels';
-import { card, code, link, muted, plain, primary, rule, page, title } from './ui';
+import { PageHeader } from './kit';
+import { card, code, field, heading, link, muted, plain, primary, page, tag } from './ui';
 
 const SHOWN = 10;
-const field = `rounded border bg-transparent px-2 py-1 ${rule}`;
 
 function archive(repository: ProgressRepository, key: string, archived: boolean) {
   void repository.record({ id: ids.archive(key), type: 'archive', at: Date.now(), key, archived });
@@ -54,7 +54,7 @@ export default function NotebookView() {
   const concepts = [...new Set(all.flatMap((g) => g.concept ?? []))] as ConceptId[];
 
   const select = (label: string, value: string, set: (v: string) => void, options: [string, string][]) => (
-    <label className="flex flex-col gap-1">
+    <label className="flex flex-col gap-1 text-xs font-medium">
       {label}
       <select className={field} value={value} onChange={(e) => set(e.target.value)}>
         <option value="">All</option>
@@ -70,7 +70,7 @@ export default function NotebookView() {
   const section = (title: string, list: MistakeGroup[]) =>
     list.length > 0 && (
       <section aria-label={title} className="space-y-3">
-        <h3 className="font-heading text-base font-semibold">{title}</h3>
+        <h2 className={heading}>{title}</h2>
         {list.map((g) => (
           <Entry key={g.key} group={g} map={map} />
         ))}
@@ -79,13 +79,11 @@ export default function NotebookView() {
 
   return (
     <div className={page}>
-      <div>
-        <h2 className={title}>Mistakes</h2>
-        <p className={muted}>
-          Built from submitted answers that gave wrong results. Running a query is never recorded. A pattern is named only when your SQL and the
-          results both point to it, and even then it may be mistaken.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={`${all.filter((g) => !g.archived && g.status !== 'resolved').length} to revisit`}
+        title="Mistake Notebook"
+        intro="Built from submitted answers that gave wrong results. Running a query is never recorded. A pattern is named only when your SQL and the results both point to it, and even then it may be mistaken."
+      />
 
       <div className="flex flex-wrap items-end gap-3" role="group" aria-label="Filters">
         {select('Skill', skill, setSkill, skills.map((s) => [s, SKILL_NAMES[s] ?? s]))}
@@ -106,7 +104,7 @@ export default function NotebookView() {
       {section('Resolved', resolved)}
 
       {broken.length > 0 && (
-        <details className={`border-t pt-3 ${rule}`}>
+        <details className="border-t border-line pt-3">
           <summary className="cursor-pointer font-medium">Queries that did not run (not treated as misunderstandings)</summary>
           <ul className="mt-2 space-y-2">
             {broken.map((a) => (
@@ -132,11 +130,13 @@ function Entry({ group, map }: { group: MistakeGroup; map: Map<string, ExerciseR
   const problems = group.exercises.length;
 
   return (
-    <article aria-label={group.title} className={`${card} space-y-2 p-4`} data-testid="mistake" data-key={group.key}>
-      <h4 className="font-semibold">{group.title}</h4>
+    <article aria-label={group.title} className={`${card} space-y-3 p-4 md:p-5`} data-testid="mistake" data-key={group.key}>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-heading text-lg font-semibold">{group.title}</h3>
+        {group.concept && <span className={tag}>{CONCEPTS[group.concept]}</span>}
+      </div>
       <p>
         <span data-testid="mistake-status">{MISTAKE_STATUS_LABELS[group.status]}</span> · {CERTAINTY_LABELS[group.certainty]}
-        {group.concept ? ` · ${CONCEPTS[group.concept]}` : ''}
       </p>
       <p className={muted}>
         {group.distinct} different {group.distinct === 1 ? 'answer' : 'answers'} on {problems} {problems === 1 ? 'problem' : 'problems'} · last{' '}
@@ -144,7 +144,12 @@ function Entry({ group, map }: { group: MistakeGroup; map: Map<string, ExerciseR
         {group.recurrences > 0 ? ' · came back after you had succeeded' : ''}
         {group.resolvedAt !== null ? ` · resolved ${date(group.resolvedAt)}` : ''}
       </p>
-      {lesson && <p>{lesson.explanation}</p>}
+      {lesson && (
+        <p>
+          <strong>Misconception:</strong> {lesson.explanation}
+        </p>
+      )}
+      {!open && group.occurrences[0] && <pre className={code}>{group.occurrences[0].attempt.sql}</pre>}
       <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {step && (
           <Link className={primary} href={step.href}>

@@ -20,11 +20,11 @@ export default function DataTables({
 }) {
   return tables.map((table) => (
     <div key={table.name} className="min-w-0">
-      <h3 className="mb-1 flex flex-wrap items-baseline gap-2 text-sm font-medium">
+      <h3 className="mb-1 flex flex-wrap items-baseline justify-between gap-2 font-sans text-xs font-medium">
         <span>
           {heading}: <code className="font-mono">{table.name}</code>
         </span>
-        <span className="text-xs font-normal text-gray-600 dark:text-gray-400">
+        <span className="text-xs font-normal text-soft">
           {data[table.name].length} {data[table.name].length === 1 ? 'row' : 'rows'}
         </span>
       </h3>

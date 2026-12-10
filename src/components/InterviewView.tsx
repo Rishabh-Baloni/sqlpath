@@ -11,8 +11,7 @@ import InterviewReport from './InterviewReport';
 import InterviewSession from './InterviewSession';
 import { useProgress } from './providers';
 import { PageHeader } from './kit';
-import { card, link, muted, plain, primary, field, page } from './ui';
-
+import { card, heading, link, muted, plain, primary, field, page } from './ui';
 
 export default function InterviewView() {
   const { events } = useProgress();
@@ -39,22 +38,30 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
   return (
     <div className={page}>
       <PageHeader
-        title="Mock interview"
+        eyebrow="Timed simulation · no hints or solutions"
+        title="Mock Interview"
         intro="Timed SQL problems and short reasoning questions. Hints and solutions appear only after you finish."
       />
-      <div className="space-y-10">
-      <section aria-label="New interview" className={`${card} space-y-5 p-6`}>
-        <h3 className="font-heading text-lg font-bold">Start an interview</h3>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className="flex flex-col gap-1">
-            Length
-            <select className={field} value={mode} onChange={(e) => setMode(e.target.value as InterviewMode)}>
-              {Object.entries(MODES).map(([id, m]) => (
-                <option key={id} value={id}>{`${m.title}: ${m.minutes} minutes, ${m.code + m.reasoning} questions`}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
+      <section aria-label="New interview" className="space-y-5">
+        <fieldset>
+          <legend className="sr-only">Length</legend>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(Object.entries(MODES) as [InterviewMode, (typeof MODES)[InterviewMode]][]).map(([id, m]) => (
+              <label key={id} className={`relative block cursor-pointer rounded-md bg-paper p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${mode === id ? 'border-2 border-brand' : 'border border-line hover:border-outline'}`}>
+                <input type="radio" name="length" className="absolute right-3 top-3" checked={mode === id} onChange={() => setMode(id)} />
+                <span className="block font-heading text-lg font-semibold">{m.title}</span>
+                <span className="block font-mono text-xs text-brand">
+                  {m.minutes} min · {m.code + m.reasoning} questions
+                </span>
+                <span className={`block text-[13px] ${muted}`}>
+                  {m.code} SQL, {m.reasoning} reasoning
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="grid gap-4 border-y border-line py-5 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 text-xs font-medium">
             Difficulty
             <select className={field} value={difficulty} onChange={(e) => setDifficulty(e.target.value as InterviewDifficulty)}>
               {Object.entries(DIFFICULTY).map(([id, label]) => (
@@ -62,7 +69,7 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1 text-xs font-medium">
             Goal
             <select className={field} value={goal} onChange={(e) => setGoal(e.target.value as Goal)}>
               {Object.entries(GOALS).map(([id, label]) => (
@@ -71,42 +78,48 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
             </select>
           </label>
         </div>
-        <p className={muted}>
-          {MODES[mode].code} SQL problems ({POINTS.code} points each) and {MODES[mode].reasoning} reasoning {MODES[mode].reasoning === 1 ? 'question' : 'questions'} ({POINTS.quiz} points each).
-          Difficulty applies to the SQL problems.
-        </p>
         {preview.repeated > 0 && (
-          <p role="note" data-testid="repeat-notice" className="rounded-md bg-amber-100 p-2 font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p role="note" data-testid="repeat-notice" className="rounded-md bg-warn-bg p-3 font-medium text-warn-ink">
             There are not enough questions you have never seen for these settings. This would be partly repeated practice: {preview.repeated} of{' '}
             {preview.questions.length} you have seen before.
           </p>
         )}
-        <button className={`${primary} w-full sm:w-auto sm:px-8`} onClick={() => void startInterview(repository, { mode, difficulty, goal })}>
-          Start interview
-        </button>
-        <p className={muted}>The timer starts at once and keeps running if you leave the page.</p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className={`max-w-lg text-[13px] ${muted}`}>
+            SQL problems are worth {POINTS.code} points and reasoning questions {POINTS.quiz}; difficulty applies to the SQL problems. The timer starts at
+            once and keeps running if you leave the page.
+          </p>
+          <button className={`${primary} w-full px-8 sm:w-auto`} onClick={() => void startInterview(repository, { mode, difficulty, goal })}>
+            Start interview
+          </button>
+        </div>
       </section>
 
-      <section aria-label="Interview history" className="space-y-3">
-        <h3 className="font-heading text-base font-semibold">Previous interviews</h3>
+      <section aria-label="Interview history" className="space-y-3 border-t border-line pt-6">
+        <h2 className={heading}>Previous interviews</h2>
         {!all.length && <p className={muted}>None yet.</p>}
-        <ul className="divide-y divide-gray-200 dark:divide-gray-800">
-          {all.map((s) => {
-            const result = score(CONTENT, s);
-            return (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3" data-testid="history-row">
-                <span>
-                  {when(s.start.at)} · {MODES[s.start.mode].title} · {DIFFICULTY[s.start.difficulty]} · {s.start.questions.length} questions ·{' '}
-                  {s.end?.reason === 'expired' ? 'time ran out' : 'finished'} ·{' '}
-                  {!result ? 'not graded yet' : `${result.points} of ${result.max} points${result.pending ? `, ${result.pending} awaiting grading` : ''}`}
-                </span>
-                <button className={plain} onClick={() => onOpen(s.id)}>
-                  View report
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {all.length > 0 && (
+          <ul className={`divide-y divide-line ${card}`}>
+            {all.map((s) => {
+              const result = score(CONTENT, s);
+              return (
+                <li key={s.id} className="grid items-center gap-x-4 gap-y-1 px-4 py-2.5 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)_auto]" data-testid="history-row">
+                  <span className="font-mono text-xs">{when(s.start.at)}</span>
+                  <span>
+                    {MODES[s.start.mode].title} · {DIFFICULTY[s.start.difficulty]} · {s.start.questions.length} questions
+                  </span>
+                  <span className="font-mono text-xs">
+                    {s.end?.reason === 'expired' ? 'time ran out' : 'finished'} ·{' '}
+                    {!result ? 'not graded yet' : `${result.points} of ${result.max} points${result.pending ? `, ${result.pending} awaiting grading` : ''}`}
+                  </span>
+                  <button className={`${plain} justify-self-start`} onClick={() => onOpen(s.id)}>
+                    View report
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {trends.map((t) => (
           <p key={t.label} className={muted} data-testid="trend">
             {t.label}: {t.scores.slice(-5).map((s) => `${s.points}${s.repeated ? ` (${s.repeated} seen before)` : ''}`).join(' → ')}, oldest first. The topics and
@@ -117,7 +130,6 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
           <Link className={link} href="/settings/">Back up your progress</Link>
         </p>
       </section>
-      </div>
     </div>
   );
 }

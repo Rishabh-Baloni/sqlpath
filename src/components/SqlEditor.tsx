@@ -2,12 +2,21 @@
 
 import { closeCompletion, completionStatus } from '@codemirror/autocomplete';
 import { SQLite, sql } from '@codemirror/lang-sql';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
-import { oneDark } from '@codemirror/theme-one-dark';
 import { keymap, tooltips } from '@codemirror/view';
+import { tags } from '@lezer/highlight';
 import { basicSetup, EditorView } from 'codemirror';
 import { useEffect, useRef } from 'react';
-import { isDark, onThemeChange } from './theme';
+
+// The colours are CSS variables, so one style serves both themes.
+const HIGHLIGHT = HighlightStyle.define([
+  { tag: tags.keyword, color: 'var(--syntax-keyword)', fontWeight: '600' },
+  { tag: [tags.function(tags.variableName), tags.standard(tags.name), tags.typeName], color: 'var(--syntax-function)', fontWeight: '600' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--syntax-string)' },
+  { tag: [tags.number, tags.bool, tags.null], color: 'var(--syntax-number)' },
+  { tag: tags.comment, color: 'var(--syntax-comment)', fontStyle: 'italic' },
+]);
 
 interface Props {
   value: string;
@@ -23,7 +32,6 @@ export default function SqlEditor({ value, onChange, onRun, onSubmit, schema }: 
   const view = useRef<EditorView | null>(null);
   const handlers = useRef({ onChange, onRun, onSubmit });
   const language = useRef(new Compartment());
-  const theme = useRef(new Compartment());
   const initialValue = useRef(value);
 
   useEffect(() => {
@@ -45,7 +53,7 @@ export default function SqlEditor({ value, onChange, onRun, onSubmit, schema }: 
           // Tab is deliberately not captured, so keyboard users can leave the editor.
           basicSetup,
           language.current.of(sql({ dialect: SQLite })),
-          theme.current.of(isDark() ? oneDark : []),
+          syntaxHighlighting(HIGHLIGHT),
           EditorView.lineWrapping,
           // Suggestions must never cover the buttons above the editor.
           tooltips({
@@ -53,8 +61,8 @@ export default function SqlEditor({ value, onChange, onRun, onSubmit, schema }: 
               top: v.dom.getBoundingClientRect().top,
               left: 0,
               right: document.documentElement.clientWidth,
-              // On narrow screens the run controls and tab bar occupy the bottom edge.
-              bottom: window.innerHeight - (window.matchMedia('(min-width: 1024px)').matches ? 0 : 128),
+              // On narrow screens the run controls occupy the bottom edge.
+              bottom: window.innerHeight - (window.matchMedia('(min-width: 1024px)').matches ? 0 : 72),
             }),
           }),
           EditorView.contentAttributes.of({ 'aria-label': 'SQL query' }),
@@ -71,12 +79,7 @@ export default function SqlEditor({ value, onChange, onRun, onSubmit, schema }: 
       }),
     });
     view.current = editor;
-    const retheme = () => editor.dispatch({ effects: theme.current.reconfigure(isDark() ? oneDark : []) });
-    const stop = onThemeChange(retheme);
-    return () => {
-      stop();
-      editor.destroy();
-    };
+    return () => editor.destroy();
   }, []);
 
   useEffect(() => {
@@ -90,5 +93,5 @@ export default function SqlEditor({ value, onChange, onRun, onSubmit, schema }: 
     }
   }, [value]);
 
-  return <div ref={host} className="sql-editor min-h-48 border-y border-gray-200 dark:border-gray-800" />;
+  return <div ref={host} className="sql-editor min-h-48 border-b border-line" />;
 }
