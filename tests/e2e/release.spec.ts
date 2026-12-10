@@ -4,7 +4,10 @@ import { solve } from './helpers';
 
 test('runs under the security headers without violations or outside requests', async ({ page, baseURL }) => {
   const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(e.message));
+  // WebKit reports one of our own scripts, cut off by the next navigation, as an access control error.
+  // Real policy violations and outside requests are still caught below.
+  const cutOff = new RegExp(`${new URL(baseURL!).host}/_next/static/\\S+ due to access control checks\\.$`);
+  page.on('pageerror', (e) => cutOff.test(e.message) || problems.push(e.message));
   // Firefox reports a request cut off by the next navigation this way; it is not a fault (a font cut off mid-download reports the same status code).
   page.on('console', (m) => m.type() === 'error' && !/NS_BINDING_ABORTED|status=2152398850/.test(m.text()) && problems.push(m.text()));
   page.on('request', (r) => {
