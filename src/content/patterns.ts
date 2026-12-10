@@ -91,7 +91,9 @@ SELECT person,
        count(*) AS days
 FROM (
   SELECT person, day,
-         day - row_number() OVER (PARTITION BY person ORDER BY day) AS island
+         day - row_number() OVER (
+           PARTITION BY person ORDER BY day
+         ) AS island
   FROM checkins
 )
 GROUP BY person, island
