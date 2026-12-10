@@ -78,20 +78,19 @@ export default function ProgressView() {
     <div className={page}>
       <PageHeader title="Progress" />
 
-      <dl className="grid grid-cols-4 gap-2 md:gap-4">
+      <ul className="grid grid-cols-4 gap-2 md:gap-4">
         {figures.map(([label, value, icon, colour]) => (
-          <div key={label} className={`${card} flex flex-col items-start gap-2 p-2.5 md:flex-row md:items-center md:gap-3.5 md:px-4 md:py-3`}>
+          <li key={label} className={`${card} flex flex-col items-start gap-2 p-2.5 md:flex-row md:items-center md:gap-3.5 md:px-4 md:py-3`}>
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-md bg-low md:h-11 md:w-11 ${colour}`}>
               <Icon name={icon} size={20} />
             </span>
-            {/* The label is the term in the markup and sits below its number on screen. */}
-            <div className="flex min-w-0 flex-col-reverse">
-              <dt className={`text-[11px] leading-4 md:text-[13px] ${muted}`}>{label}</dt>
-              <dd className="font-heading text-2xl font-bold leading-8 tabular md:text-[34px] md:leading-10">{value}</dd>
+            <div className="min-w-0">
+              <p className="font-heading text-2xl font-bold leading-8 tabular md:text-[34px] md:leading-10">{value}</p>
+              <p className={`text-[11px] leading-4 md:text-[13px] ${muted}`}>{label}</p>
             </div>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
 
       <section aria-labelledby="topics" className="space-y-2">
       <h2 id="topics" className={heading}>
