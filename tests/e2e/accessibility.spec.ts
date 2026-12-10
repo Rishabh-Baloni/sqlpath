@@ -29,7 +29,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: /^Show submissions/ }).click();
     await scan(page, 'notebook');
     await page.goto('/revision/');
-    await button(page, 'Start session').click();
+    // With almost no history, only interview preparation has anything to offer.
+    await page.getByRole('radio', { name: /^Interview preparation/ }).check();
+    await button(page, 'Start revision session').click();
     await scan(page, 'session');
     await page.goto('/settings/');
     await button(page, 'Reset progress…').click();

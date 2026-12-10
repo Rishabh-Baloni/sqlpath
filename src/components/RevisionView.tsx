@@ -9,11 +9,11 @@ import { activities, situation } from '../learning/recommend';
 import { schedules } from '../learning/schedule';
 import { buildSession, openSession, sessionEvent, sessionProgress, SESSION_LENGTHS, suggestSession, type SessionMode } from '../learning/sessions';
 import type { ProgressRepository } from '../storage/repository';
-import { date } from './labels';
+import { Icon, type IconName } from './icons';
 import { Chip, PageHeader } from './kit';
+import { date, OUTCOME_LABELS } from './labels';
 import { useNow, useProgress } from './providers';
-import { OUTCOME_LABELS } from './labels';
-import { card, chip, heading, link, muted, plain, primary, page } from './ui';
+import { card, heading, link, muted, page, plain, primary } from './ui';
 
 function start(repository: ProgressRepository, mode: SessionMode, minutes: number) {
   const now = Date.now();
@@ -25,6 +25,44 @@ function start(repository: ProgressRepository, mode: SessionMode, minutes: numbe
   void repository.record(sessionEvent(mode, minutes, items, now));
 }
 
+const WEEK = 7 * 24 * 3_600_000;
+const title = (id: string) => CONTENT.exercises.find((e) => e.id === id)?.title ?? 'Removed exercise';
+
+/** A row whose title link covers the whole of it, so there is one link and a large target. */
+const row = 'group relative rounded-md border border-line px-3 py-2 transition-colors hover:border-brand hover:bg-low';
+const stretched = 'text-sm font-semibold after:absolute after:inset-0 group-hover:text-brand';
+const meta = `text-xs ${muted}`;
+
+const Action = ({ children }: { children: React.ReactNode }) => (
+  <span aria-hidden="true" className="flex shrink-0 items-center gap-1 text-xs font-semibold text-brand">
+    {children}
+    <Icon name="arrow" size={13} />
+  </span>
+);
+
+function Empty({ icon, head, children }: { icon: IconName; head: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-3 py-5 text-center">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-low text-brand">
+        <Icon name={icon} size={20} />
+      </span>
+      <p className="text-sm font-semibold">{head}</p>
+      <p className={`max-w-sm text-[13px] ${muted}`}>{children}</p>
+    </div>
+  );
+}
+
+function Panel({ id, heading: text, testId, children }: { id: string; heading: string; testId?: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={`${card} flex min-w-0 flex-col gap-3 p-4`} data-testid={testId}>
+      <h2 id={id} className={heading}>
+        {text}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export default function RevisionView() {
   const { events } = useProgress();
   const now = useNow();
@@ -34,123 +72,200 @@ export default function RevisionView() {
   const upcoming = at.revisions.filter((r) => r.status === 'upcoming');
   const upcomingFormal = at.skills.filter((s) => s.reviewDueAt !== null && s.reviewDueAt > now && s.reviewLeft.length);
   const exhausted = at.skills.filter((s) => s.exhausted === 'review');
-  const history = schedules(CONTENT, events)
+  const allReviews = schedules(CONTENT, events)
     .flatMap((s) => s.history.map((review) => ({ ...review, skill: s.skill })))
-    .sort((a, b) => b.at - a.at)
-    .slice(0, 10);
+    .sort((a, b) => b.at - a.at);
+  const history = allReviews.slice(0, 10);
   const weak = (Object.keys(CONCEPT_INFO) as ConceptId[]).filter(
     (c) => at.concepts[c].gap || at.concepts[c].status === 'needs_reinforcement' || at.revisions.some((r) => r.schedule.weak.includes(c)),
   );
+  const dueCount = formal.length + due.length;
+  const upcomingCount = upcoming.length + upcomingFormal.length;
+  const practised = events.some((e) => e.type === 'attempt' || e.type === 'diagnostic');
+
+  const figures: [string, number, string, IconName][] = [
+    ['Due now', dueCount, 'Ready to review', 'clock'],
+    ['Upcoming', upcomingCount, 'Scheduled for later', 'history'],
+    ['Weak concepts', weak.length, 'Need more practice', 'target'],
+    ['Reviewed', allReviews.filter((r) => r.at > now - WEEK).length, 'In the last 7 days', 'check'],
+  ];
 
   return (
     <div className={page}>
-      <PageHeader title="Revision" eyebrow={`${formal.length + due.length} due now`} />
+      <PageHeader title="Revision" eyebrow="Keep your SQL skills fresh" />
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-      <div className="min-w-0 space-y-4">
-      <Session />
-
-      <section aria-labelledby="due" className="space-y-2" data-testid="due-now">
-        <h2 id="due" className={heading}>
-          Due now
-        </h2>
-        {!formal.length && !due.length && <p className={muted}>Nothing is due.</p>}
-        <ul className="divide-y divide-line border-y border-line empty:hidden">
-          {formal.map((a) => (
-            <li key={a.key} className="py-3">
-              <Link className={`font-medium ${link}`} href={a.href}>
-                {a.title}
-              </Link>
-              <p>Formal check: it counts towards mastery of the area. About {a.minutes} minutes.</p>
-              <p className={muted}>{a.observed}</p>
-            </li>
-          ))}
-          {due.map((r) => (
-            <li key={r.skill} className="py-3" data-testid={`due-${r.skill}`}>
-              <span className="float-right">
-                <Chip tone="warning">Due</Chip>
-              </span>
-              <Link className={`font-medium ${link}`} href={r.activity!.href}>
-                {r.activity!.title}
-              </Link>
-              <p>
-                {SKILL_NAMES[r.skill]} · {r.status === 'overdue' ? 'Overdue' : 'Due'} · about {r.activity!.minutes} minutes · Practice review: it
-                does not change area mastery.
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="revision-figures">
+        {figures.map(([label, value, caption, icon]) => (
+          <li key={label} className={`${card} flex items-center gap-3 p-3`}>
+            <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-md bg-low text-brand sm:grid">
+              <Icon name={icon} size={20} />
+            </span>
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-heading text-2xl font-bold leading-7 tabular">{value}</span>
+                <span className="text-[13px] font-semibold">{label}</span>
               </p>
-              <p className={muted}>{r.activity!.reason}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      </div>
-      <div className="min-w-0 space-y-4">
-      <section aria-labelledby="upcoming" className="space-y-2" data-testid="upcoming">
-        <h2 id="upcoming" className={heading}>
-          Upcoming
-        </h2>
-        {!upcoming.length && !upcomingFormal.length && (
-          <p className={muted}>
-            {at.revisions.length ? 'Nothing further is scheduled until what is due has been reviewed.' : 'Nothing is scheduled yet. Solving a problem without help starts a schedule.'}
-          </p>
-        )}
-        <ul className="divide-y divide-line border-y border-line empty:hidden [&>li]:py-2">
-          {upcomingFormal.map((s) => (
-            <li key={s.area}>
-              {areaOf(s.area).title}: formal check opens {date(s.reviewDueAt!)} · about {MINUTES.review} minutes · counts towards mastery ·
-              checks that it stayed with you
-            </li>
-          ))}
-          {upcoming.map((r) => (
-            <li key={r.skill} data-testid={`upcoming-${r.skill}`}>
-              {SKILL_NAMES[r.skill]}: {date(r.dueAt)} · not due yet · about {MINUTES.revise} to {MINUTES.medium} minutes · practice review · {r.why}
-            </li>
-          ))}
-        </ul>
-        {exhausted.map((s) => (
-          <p key={s.area}>
-            {areaOf(s.area).title}: every formal retention check has been used. Your standing is kept; practice reviews continue.
-          </p>
+              <p className={meta}>{caption}</p>
+            </div>
+          </li>
         ))}
-      </section>
+      </ul>
 
-      <section aria-labelledby="weak" className="space-y-2" data-testid="weak-concepts">
-        <h2 id="weak" className={heading}>
-          Weak concepts
-        </h2>
-        {!weak.length && <p className={muted}>None identified.</p>}
-        <ul className="divide-y divide-line border-y border-line empty:hidden [&>li]:py-2">
-          {weak.map((c) => (
-            <li key={c}>
-              <Link className={link} href={`/learn/${CONCEPT_INFO[c].unit}/`}>
-                {CONCEPTS[c]}
-              </Link>{' '}
-              · needs work · {at.concepts[c].gap ? 'missed in the diagnostic' : 'recent answers or a review went wrong'} · lesson about{' '}
-              {MINUTES.lesson} minutes · practice
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Each pair of cards shares a row, so their tops and bottoms line up. */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Session />
 
-      <section aria-labelledby="reviewed" className="space-y-2" data-testid="reviewed">
-        <h2 id="reviewed" className={heading}>
-          Recently reviewed
-        </h2>
-        {!history.length && <p className={muted}>No reviews yet.</p>}
-        <ul className="divide-y divide-line border-y border-line empty:hidden [&>li]:py-2">
-          {history.map((h) => (
-            <li key={`${h.skill}:${h.at}`}>
-              {date(h.at)} · {SKILL_NAMES[h.skill]} · {OUTCOME_LABELS[h.outcome]}
-              {h.formal ? ' (formal check)' : ''} · next set for {date(h.nextDue)}
-            </li>
+        <Panel id="schedule" heading="Review schedule">
+          {!dueCount && !upcomingCount ? (
+            <div data-testid="due-now" className="flex flex-1 flex-col">
+              <div data-testid="upcoming" className="flex flex-1 flex-col">
+                <Empty icon="history" head="Nothing is scheduled yet">
+                  Solving a problem without help starts a review schedule, and each review comes back after a longer gap.
+                </Empty>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div data-testid="due-now" className="space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-soft">Due now</h3>
+                {!dueCount && <p className={`text-[13px] ${muted}`}>Nothing is due.</p>}
+                <ul className="space-y-2 empty:hidden">
+                  {formal.map((a) => {
+                    const opened = at.skills.find((s) => s.area === a.areaId)?.reviewDueAt;
+                    return (
+                      <li key={a.key} className={row}>
+                        <div className="flex items-start justify-between gap-2">
+                          <Link className={stretched} href={a.href}>
+                            {a.title}
+                          </Link>
+                          <Action>Start check</Action>
+                        </div>
+                        <p className={meta}>
+                          {a.areaId && `${areaOf(a.areaId).title} · `}
+                          {opened != null && `Open since ${date(opened)} · `}about {a.minutes} min
+                        </p>
+                        <p className={meta}>Formal check: it counts towards mastery of the area. {a.observed}</p>
+                      </li>
+                    );
+                  })}
+                  {due.map((r) => (
+                    <li key={r.skill} className={row} data-testid={`due-${r.skill}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <Link className={stretched} href={r.activity!.href}>
+                          {r.activity!.title}
+                        </Link>
+                        <Action>Review</Action>
+                      </div>
+                      <p className={`flex flex-wrap items-center gap-x-1.5 gap-y-1 ${meta}`}>
+                        <Chip tone="warning">{r.status === 'overdue' ? 'Overdue' : 'Due'}</Chip>
+                        {SKILL_NAMES[r.skill]} · since {date(r.dueAt)} · about {r.activity!.minutes} min
+                      </p>
+                      <p className={meta}>{r.activity!.reason} Practice review: it does not change area mastery.</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div data-testid="upcoming" className="space-y-2 border-t border-line pt-3">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-soft">Upcoming</h3>
+                {!upcomingCount && <p className={`text-[13px] ${muted}`}>Nothing further is scheduled until what is due has been reviewed.</p>}
+                <ul className="divide-y divide-line empty:hidden [&>li]:py-1.5">
+                  {upcomingFormal.map((s) => (
+                    <li key={s.area}>
+                      <p className="text-sm font-semibold">{areaOf(s.area).title}: formal check opens {date(s.reviewDueAt!)}</p>
+                      <p className={meta}>About {MINUTES.review} min · counts towards mastery · checks that it stayed with you</p>
+                    </li>
+                  ))}
+                  {upcoming.map((r) => (
+                    <li key={r.skill} data-testid={`upcoming-${r.skill}`}>
+                      <p className="text-sm font-semibold">
+                        {SKILL_NAMES[r.skill]}: {date(r.dueAt)}
+                      </p>
+                      <p className={meta}>
+                        Practice review, not due yet · about {MINUTES.revise} to {MINUTES.medium} min · {r.why}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
+          {exhausted.map((s) => (
+            <p key={s.area} className="text-[13px]">
+              {areaOf(s.area).title}: every formal retention check has been used. Your standing is kept; practice reviews continue.
+            </p>
           ))}
-        </ul>
-      </section>
-      </div>
+          <p className="mt-auto text-[13px]">
+            <Link className={link} href="/practice/">
+              Open the Exercise Library
+            </Link>
+          </p>
+        </Panel>
+
+        <Panel id="weak" heading="Weak concepts" testId="weak-concepts">
+          {!weak.length ? (
+            <Empty icon="target" head={practised ? 'No weak areas identified' : 'Not enough practice yet'}>
+              {practised
+                ? 'Nothing in your work so far points to a weak area.'
+                : 'Weak areas appear once your answers or the diagnostic show where something is not secure.'}
+            </Empty>
+          ) : (
+            <ul className="space-y-2">
+              {weak.map((c) => (
+                <li key={c} className={`${row} flex items-start justify-between gap-2`}>
+                  <div className="min-w-0">
+                    <Link className={stretched} href={`/learn/${CONCEPT_INFO[c].unit}/`}>
+                      {CONCEPTS[c]}
+                    </Link>
+                    <p className={meta}>{at.concepts[c].gap ? 'Missed in the diagnostic' : 'Recent answers or a review went wrong'}</p>
+                  </div>
+                  <Action>Lesson, {MINUTES.lesson} min</Action>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel id="reviewed" heading="Recently reviewed" testId="reviewed">
+          {!history.length ? (
+            <Empty icon="check" head="No reviews yet">
+              Your completed reviews and how they went will appear here.
+            </Empty>
+          ) : (
+            <ul className="divide-y divide-line [&>li]:py-2">
+              {history.map((h) => (
+                <li key={`${h.skill}:${h.at}`}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                    <Link className={`text-sm font-semibold ${link}`} href={`/exercise/${h.exerciseId}/`}>
+                      {title(h.exerciseId)}
+                    </Link>
+                    <span className={meta}>{date(h.at)}</span>
+                  </div>
+                  <p className={`text-xs font-semibold ${h.outcome === 'failed' ? 'text-bad' : h.outcome === 'assisted' ? 'text-warn' : 'text-ok'}`}>
+                    {OUTCOME_LABELS[h.outcome]}
+                    {h.formal ? ' (formal check)' : ''}
+                  </p>
+                  <p className={meta}>
+                    {SKILL_NAMES[h.skill]} · next set for {date(h.nextDue)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
     </div>
   );
 }
+
+const PURPOSES: [SessionMode, string, string][] = [
+  ['revision', 'Keep skills fresh', 'Due reviews come first'],
+  ['interview', 'Interview preparation', 'Mistakes and weak areas first'],
+];
+
+const option = (on: boolean) =>
+  `relative cursor-pointer rounded-md border px-3 py-2 transition duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${on ? 'border-brand bg-low ring-1 ring-brand' : 'border-line bg-paper hover:border-brand hover:bg-low'}`;
+const radio = 'absolute inset-0 h-full w-full cursor-pointer opacity-0';
 
 function Session() {
   const { repository, events } = useProgress();
@@ -166,77 +281,87 @@ function Session() {
     const next = items.find((i) => !i.done);
     const done = items.filter((i) => i.done).length;
     return (
-      <section aria-labelledby="session" className={`${card} space-y-2 border-l-4 border-l-brand p-4`} data-testid="session">
-        <h2 id="session" className={heading}>
-          {session.mode === 'interview' ? 'Pre-interview session' : 'Revision session'}
-        </h2>
-        <p data-testid="session-progress">
+      <Panel id="session" heading={session.mode === 'interview' ? 'Pre-interview session' : 'Revision session'} testId="session">
+        <p className={`text-[13px] ${muted}`} data-testid="session-progress">
           {done} of {items.length} done. Started {date(session.started)}; you can leave and come back.
         </p>
         <ol className="space-y-2">
           {items.map((i) => (
-            <li key={i.key} data-testid="session-item" data-done={i.done}>
-              <Link className={`font-medium ${link}`} href={i.href}>
-                {i.title}
-              </Link>{' '}
-              <span className={muted}>{i.done ? '✓ Done' : `about ${i.minutes} min`}</span>
-              <p className={muted}>{i.reason}</p>
+            <li key={i.key} className={row} data-testid="session-item" data-done={i.done}>
+              <div className="flex items-start justify-between gap-2">
+                <Link className={stretched} href={i.href}>
+                  {i.title}
+                </Link>
+                {i.done ? <Chip tone="success">✓ Done</Chip> : <span className={`shrink-0 ${meta}`}>about {i.minutes} min</span>}
+              </div>
+              <p className={meta}>{i.reason}</p>
             </li>
           ))}
         </ol>
-        {!items.length && <p>There is nothing suitable to revise yet.</p>}
-        <div className="flex flex-wrap gap-2">
+        {!items.length && <p className="text-sm">There is nothing suitable to revise yet.</p>}
+        <div className="mt-auto flex gap-2">
           {next && (
-            <Link className={primary} href={next.href}>
+            <Link className={`flex-1 ${primary}`} href={next.href}>
               {done ? 'Continue session' : 'Begin'}
             </Link>
           )}
           <button
-            className={plain}
+            className={`${next ? '' : 'flex-1'} ${plain}`}
             onClick={() => void repository.record(sessionEvent(session.mode, session.minutes, session.items, session.started, true))}
           >
             {next ? 'End session' : 'Finish'}
           </button>
         </div>
-      </section>
+      </Panel>
     );
   }
 
+  // What a session would hold now; an empty one is not started.
+  const available = buildSession(CONTENT, events, now, mode, minutes).length > 0;
+
   return (
-    <section aria-labelledby="session" className={`${card} space-y-3 p-4`} data-testid="session">
-      <h2 id="session" className={heading}>
-        Revision session
-      </h2>
-      <fieldset className="flex flex-wrap gap-x-5 gap-y-1">
-        <legend className="mb-1 font-medium">Purpose</legend>
-        <label className="flex gap-2">
-          <input type="radio" name="mode" checked={mode === 'revision'} onChange={() => setMode('revision')} />
-          Keep things fresh
-        </label>
-        <label className="flex gap-2">
-          <input type="radio" name="mode" checked={mode === 'interview'} onChange={() => setMode('interview')} />
-          Revise before an interview
-        </label>
+    <Panel id="session" heading="Start a revision session" testId="session">
+      <fieldset>
+        <legend className="mb-1.5 text-xs font-semibold text-soft">Purpose</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {PURPOSES.map(([id, label, note]) => (
+            <label key={id} className={option(mode === id)}>
+              <input type="radio" name="mode" className={radio} checked={mode === id} onChange={() => setMode(id)} />
+              <span className="block text-sm font-semibold">{label}</span>
+              <span className={`block ${meta}`}>{note}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-1 font-medium">Time available</legend>
-        <div className="flex flex-wrap gap-1.5">
+        <legend className="mb-1.5 text-xs font-semibold text-soft">Time available</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {SESSION_LENGTHS.map((l) => (
-            <button key={l.minutes} type="button" aria-pressed={minutes === l.minutes} className={chip(minutes === l.minutes)} onClick={() => setMinutes(l.minutes)}>
-              {l.label}
-            </button>
+            <label key={l.minutes} className={`${option(minutes === l.minutes)} text-center`}>
+              <input type="radio" name="time" className={radio} checked={minutes === l.minutes} onChange={() => setMinutes(l.minutes)} />
+              <span className="block text-sm font-semibold">{l.label.split(' ')[0]}</span>
+              <span className={`block whitespace-nowrap ${meta}`}>about {l.minutes} min</span>
+            </label>
           ))}
         </div>
       </fieldset>
       {mode === 'interview' && (
-        <p role="note">
-          This puts recurring mistakes and weak areas first. It is not a mock interview, it covers only what this application teaches, in SQLite, and it
-          cannot tell you whether you are ready. For a timed one, see <Link className={link} href="/interview/">Mock Interviews</Link>.
+        <p role="note" className={meta}>
+          This is not a mock interview, covers only what this application teaches, in SQLite, and cannot tell you whether you are ready. For a timed one,
+          see <Link className={link} href="/interview/">Mock Interviews</Link>.
         </p>
       )}
-      <button className={primary} onClick={() => start(repository, mode, minutes)}>
-        Start session
-      </button>
-    </section>
+      <div className="mt-auto space-y-2">
+        {!available && (
+          <p role="note" data-testid="no-session" className="rounded-md bg-warn-bg p-2.5 text-[13px] text-warn-ink">
+            There is nothing to revise yet: a session is built from ideas you have already practised. Solve a few{' '}
+            <Link className="underline" href="/practice/">exercises</Link> first.
+          </p>
+        )}
+        <button className={`w-full ${primary}`} disabled={!available} onClick={() => start(repository, mode, minutes)}>
+          Start revision session
+        </button>
+      </div>
+    </Panel>
   );
 }

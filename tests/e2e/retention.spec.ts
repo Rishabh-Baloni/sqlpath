@@ -192,7 +192,7 @@ test('12: a revision session records partial progress and can be resumed', async
   await page.goto('/');
   await expect(page.getByTestId('suggested-session')).toHaveText('Suggested: about 30 minutes of revision.');
   await page.goto('/revision/');
-  await button(page, 'Start session').click();
+  await button(page, 'Start revision session').click();
   const items = page.getByTestId('session-item');
   await expect(items.first()).toBeVisible();
   const total = await items.count();
@@ -210,16 +210,16 @@ test('12: a revision session records partial progress and can be resumed', async
   await later.goto('/revision/');
   await expect(later.getByTestId('session-progress')).toContainText(`1 of ${total} done`);
   await later.getByRole('button', { name: /^(End session|Finish)$/ }).click();
-  await expect(button(later, 'Start session')).toBeVisible();
+  await expect(button(later, 'Start revision session')).toBeVisible();
 });
 
 test('13: a pre-interview session puts recurring mistakes first and states its limits', async ({ page }) => {
   await twoNullMistakes(page);
   await clock(page, 3);
   await page.goto('/revision/');
-  await page.getByLabel('Revise before an interview').check();
+  await page.getByRole('radio', { name: /^Interview preparation/ }).check();
   await expect(page.getByTestId('session')).toContainText('cannot tell you whether you are ready');
-  await button(page, 'Start session').click();
+  await button(page, 'Start revision session').click();
   await expect(page.getByRole('heading', { name: 'Pre-interview session' })).toBeVisible();
   await expect(page.getByTestId('session-item').first()).toContainText('Writing = NULL');
 });
@@ -331,7 +331,7 @@ test('20: revision, notebook and settings fit a narrow screen @mobile', async ({
   await mistake(page).getByRole('button', { name: 'Show submissions (2)' }).click();
   await noSidewaysScroll(page);
   await page.goto('/revision/');
-  await button(page, 'Start session').click();
+  await button(page, 'Start revision session').click();
   await noSidewaysScroll(page);
   for (const path of ['/settings/', '/']) {
     await page.goto(path);
