@@ -9,7 +9,7 @@ import { situation } from '../learning/recommend';
 import { Icon, type IconName } from './icons';
 import InterviewKeeper from './InterviewKeeper';
 import { useEngine, useProgress, useNow } from './providers';
-import { useTheme } from './theme';
+import { useTheme, type ThemeChoice } from './theme';
 import { button, link, muted } from './ui';
 
 interface Item {
@@ -143,10 +143,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               ))}
               <ul className="mt-auto space-y-0.5 border-t border-line pt-3">{entry(SETTINGS)}</ul>
             </nav>
-            <button type="button" className={`${row} mt-0.5 hidden text-soft hover:bg-mid hover:text-ink lg:flex`} aria-label={themeLabel} onClick={() => set(dark ? 'light' : 'dark')}>
-              <Icon name={dark ? 'sun' : 'moon'} />
-              {dark ? 'Light theme' : 'Dark theme'}
-            </button>
+            <ThemeSwitcher />
           </aside>
         </>
       )}
@@ -181,6 +178,34 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </footer>
         )}
       </div>
+    </div>
+  );
+}
+
+const THEME_CHOICES: [ThemeChoice, string, IconName][] = [
+  ['light', 'Light theme', 'sun'],
+  ['dark', 'Dark theme', 'moon'],
+  ['system', 'System theme', 'monitor'],
+];
+
+/** The saved preference, shared with Settings: both read and write the same store. */
+function ThemeSwitcher() {
+  const { choice, set } = useTheme();
+  return (
+    <div role="group" aria-label="Colour theme" className="mt-3 grid shrink-0 grid-cols-3 gap-1 rounded-lg border border-line bg-paper/60 p-1">
+      {THEME_CHOICES.map(([value, label, icon]) => (
+        <button
+          key={value}
+          type="button"
+          title={value === 'system' ? 'System theme: follows your device' : label}
+          aria-label={label}
+          aria-pressed={choice === value}
+          className={`flex min-h-11 items-center justify-center rounded-md transition-colors duration-150 lg:min-h-8 ${choice === value ? 'bg-[#a84a0b] text-white shadow-card' : 'text-soft hover:bg-high hover:text-ink'}`}
+          onClick={() => set(value)}
+        >
+          <Icon name={icon} size={16} />
+        </button>
+      ))}
     </div>
   );
 }

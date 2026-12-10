@@ -65,14 +65,17 @@ export default function Dashboard() {
       <PageHeader title={onboarding ? 'Welcome to SQLPath' : started ? 'Welcome back' : 'Start your SQL path'} />
 
       {onboarding && (
-        <section aria-labelledby="welcome" className={`${card} space-y-2 p-4`}>
-          <h2 id="welcome" className="font-heading text-base font-semibold">
-            Welcome: where are you starting?
-          </h2>
+        <section aria-labelledby="welcome" className={`${card} space-y-2 border-l-4 !border-l-brand px-4 py-3`}>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 id="welcome" className="font-heading text-base font-semibold">
+              Where are you starting?
+            </h2>
+            <p className={`text-xs ${muted}`}>Optional. You can change this later in Settings.</p>
+          </div>
           <PreferencesForm onboarding />
         </section>
       )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Recommended next={next} at={at} started={started} />
         <TodaysPlan plan={plan} minutes={at.preferences.minutes} />
       </div>
@@ -117,7 +120,7 @@ function CourseProgress({ at }: { at: Situation }) {
   const lessons = CONTENT.units.filter((u) => unitStatus(CONTENT, events, u, at.skills.find((s) => s.area === u.area)!, map) === 'done').length;
   const solved = OPEN.filter((e) => map.get(e.id)!.solvedAt !== null).length;
   return (
-    <div className="mt-auto space-y-2 border-t border-line pt-3">
+    <div className="mt-auto grid grid-cols-2 gap-4 border-t border-line pt-3">
       {(
         [
           ['Lessons', lessons, CONTENT.units.length],
@@ -248,10 +251,12 @@ function TodaysPlan({ plan, minutes }: { plan: Plan; minutes: number }) {
                 {item.done ? <Icon name="check" size={14} /> : i + 1}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-medium leading-5">{item.title}</span>
-                <span className={`line-clamp-1 text-xs ${muted}`}>{item.reason}</span>
+                <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <span className="text-sm font-semibold leading-5">{item.title}</span>
+                  {!item.done && <span className={`whitespace-nowrap font-mono text-xs ${muted}`}>{item.minutes} min</span>}
+                </span>
+                <span className={`block text-xs leading-4 ${muted}`}>{item.reason}</span>
               </span>
-              <span className={`shrink-0 font-mono text-xs ${muted}`}>{item.done ? '' : `${item.minutes} min`}</span>
               <span
                 className={`inline-flex min-h-8 w-16 shrink-0 items-center justify-center rounded-md border text-xs font-semibold ${
                   item.done ? 'border-transparent text-ok' : i === current ? 'border-brand bg-brand text-on-brand' : 'border-outline/50 text-brand'

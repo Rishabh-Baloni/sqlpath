@@ -257,7 +257,7 @@ test('14: progress saved by an earlier version is carried over', async ({ page }
   await page.goto('/');
   // Saved progress skips the first-visit questions.
   await expect(page.getByTestId('plan')).toBeVisible();
-  await expect(page.getByRole('heading', { name: /^Welcome: where/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /^Where are you starting/ })).toHaveCount(0);
   await page.goto('/progress/');
   await expect(skill(page, 'filtering')).toContainText('Provisionally mastered');
   await expect(skill(page, 'aggregation')).toContainText('Practising');
