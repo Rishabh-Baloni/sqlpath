@@ -141,7 +141,7 @@ export default function InterviewSession({ session, onFinished }: { session: Ses
       <div className="flex flex-wrap items-center gap-2 border-t border-line bg-low px-4 py-2 lg:px-6">
         <button className={plain} disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous</button>
         <button className={plain} disabled={index === questions.length - 1} onClick={() => setIndex(index + 1)}>Next</button>
-        <span className={`text-xs ${muted}`}>Answers are saved as you go and graded only when you finish.</span>
+        <span className={`text-xs ${muted}`}>Saved automatically · graded when you finish</span>
       </div>
     </div>
   );
@@ -231,7 +231,7 @@ function Coding({ session, exerciseId }: { session: Session; exerciseId: string 
           </span>
         </div>
         <SqlEditor value={query} schema={schema} onChange={(value) => void change(value)} onRun={run} />
-        <p className={`px-3 py-1 text-xs ${muted}`}>Running shows what your query returns here. It does not tell you whether the answer is correct.</p>
+        <p className={`px-3 py-1 text-xs ${muted}`}>Run shows your rows, not whether they are correct.</p>
         <div aria-live="polite" data-testid="output">
           {runner.output.type === 'busy' && <p className="p-4">{runner.output.label}</p>}
           {runner.output.type === 'run' && <RunResult reply={runner.output.reply} />}

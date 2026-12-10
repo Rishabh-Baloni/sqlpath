@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CONTENT } from '../content';
 import { area as areaOf, CONCEPT_INFO, CONCEPTS, SKILL_NAMES, type ConceptId } from '../content/curriculum';
-import { INTERVAL_DAYS, MINUTES } from '../learning/config';
+import { MINUTES } from '../learning/config';
 import { activities, situation } from '../learning/recommend';
 import { schedules } from '../learning/schedule';
 import { buildSession, openSession, sessionEvent, sessionProgress, SESSION_LENGTHS, suggestSession, type SessionMode } from '../learning/sessions';
@@ -13,7 +13,7 @@ import { date } from './labels';
 import { Chip, PageHeader } from './kit';
 import { useNow, useProgress } from './providers';
 import { OUTCOME_LABELS } from './revisionLabels';
-import { card, field, heading, link, muted, plain, primary, page } from './ui';
+import { card, chip, heading, link, muted, plain, primary, page } from './ui';
 
 function start(repository: ProgressRepository, mode: SessionMode, minutes: number) {
   const now = Date.now();
@@ -44,12 +44,10 @@ export default function RevisionView() {
 
   return (
     <div className={page}>
-      <PageHeader
-        eyebrow={`${formal.length + due.length} due now`}
-        title="Revision"
-        intro={`Something you solve without help comes back after ${INTERVAL_DAYS.join(', ')} days, later each time you recall it. These gaps are starting rules, not proven optimal ones.`}
-      />
+      <PageHeader title="Revision" eyebrow={`${formal.length + due.length} due now`} />
 
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="min-w-0 space-y-4">
       <Session />
 
       <section aria-labelledby="due" className="space-y-2" data-testid="due-now">
@@ -85,6 +83,8 @@ export default function RevisionView() {
         </ul>
       </section>
 
+      </div>
+      <div className="min-w-0 space-y-4">
       <section aria-labelledby="upcoming" className="space-y-2" data-testid="upcoming">
         <h2 id="upcoming" className={heading}>
           Upcoming
@@ -146,6 +146,8 @@ export default function RevisionView() {
           ))}
         </ul>
       </section>
+      </div>
+      </div>
     </div>
   );
 }
@@ -205,8 +207,8 @@ function Session() {
       <h2 id="session" className={heading}>
         Revision session
       </h2>
-      <fieldset className="space-y-1">
-        <legend className="font-medium">Purpose</legend>
+      <fieldset className="flex flex-wrap gap-x-5 gap-y-1">
+        <legend className="mb-1 font-medium">Purpose</legend>
         <label className="flex gap-2">
           <input type="radio" name="mode" checked={mode === 'revision'} onChange={() => setMode('revision')} />
           Keep things fresh
@@ -216,16 +218,16 @@ function Session() {
           Revise before an interview
         </label>
       </fieldset>
-      <label className="flex flex-col gap-1">
-        Time available
-        <select className={field} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+      <fieldset>
+        <legend className="mb-1 font-medium">Time available</legend>
+        <div className="flex flex-wrap gap-1.5">
           {SESSION_LENGTHS.map((l) => (
-            <option key={l.minutes} value={l.minutes}>
+            <button key={l.minutes} type="button" aria-pressed={minutes === l.minutes} className={chip(minutes === l.minutes)} onClick={() => setMinutes(l.minutes)}>
               {l.label}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
+        </div>
+      </fieldset>
       {mode === 'interview' && (
         <p role="note">
           This puts recurring mistakes and weak areas first. It is not a mock interview, it covers only what this application teaches, in SQLite, and it

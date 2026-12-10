@@ -67,28 +67,28 @@ export default function ProgressView() {
 
   return (
     <div className={page}>
-      <PageHeader eyebrow="Stored in this browser" title="Progress" intro="Only problems you solve without help count. This is a study guide, not a measure of ability." />
+      <PageHeader title="Progress" eyebrow="Mastery counts unaided solves" />
 
-      <dl className="grid grid-cols-2 gap-4 border-b border-line pb-6 md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {figures.map(([label, value, colour]) => (
-          <div key={label}>
+          <div key={label} className={`${card} px-4 py-2.5`}>
             <dt className={`text-xs ${muted}`}>{label}</dt>
             <dd className={`font-heading text-[28px] font-semibold leading-[34px] tabular ${colour}`}>{value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="min-w-0">
       <h2 className={`mb-2 ${heading}`}>Mastery by topic</h2>
-      <div className="divide-y divide-line border-y border-line">
+      <div className="grid gap-x-5 sm:grid-cols-2">
       {AREAS.map((a) => {
         const s = all.find((x) => x.area === a.id)!;
         const assisted = [...map.values()].filter((r) => r.exercise.area === a.id && r.solvedAt !== null && !r.solvedUnaided);
         const units = CONTENT.units.filter((u) => u.area === a.id);
         const done = units.filter((u) => unitStatus(CONTENT, events, u, s, map) === 'done').length;
         return (
-          <section key={a.id} aria-label={a.title} className="space-y-2 py-3" data-testid={`skill-${a.id}`}>
+          <section key={a.id} aria-label={a.title} className="space-y-1 border-t border-line py-2" data-testid={`skill-${a.id}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">{a.title}</h3>
               <span data-testid={`state-${a.id}`}>
@@ -97,8 +97,8 @@ export default function ProgressView() {
             </div>
             <Bar value={done} max={units.length} />
             <p className={`text-xs ${muted}`}>
-              Lessons practised: {done} of {units.length} · Solved without help: {s.counted.length} ({RULES.independentSolvesNeeded} needed for the
-              challenge){s.assisted > 0 && ` · Solved with help: ${s.assisted}`}
+              Lessons: {done}/{units.length} · Solved without help: {s.counted.length} of {RULES.independentSolvesNeeded}
+              {s.assisted > 0 && ` · With help: ${s.assisted}`}
               {s.state === 'provisional' && s.reviewDueAt !== null && ` · Retention check opens ${date(s.reviewDueAt)}`}
             </p>
             <details data-testid={`concepts-${a.id}`}>
@@ -143,7 +143,7 @@ export default function ProgressView() {
       </div>
       </div>
 
-      <section aria-labelledby="attention" className="min-w-0 space-y-2 lg:border-l lg:border-line lg:pl-8">
+      <section aria-labelledby="attention" className="min-w-0 space-y-2 lg:border-l lg:border-line lg:pl-6">
         <h2 id="attention" className={heading}>
           Needs attention
         </h2>
@@ -163,10 +163,9 @@ export default function ProgressView() {
             {interviews ? `Interview history (${interviews})` : 'Try a mock interview'}
           </Link>
         </p>
+        <Goal />
       </section>
       </div>
-
-      <Goal />
 
       <section aria-labelledby="recent" className="border-t border-line pt-4">
         <h2 id="recent" className={heading}>
@@ -195,7 +194,7 @@ export default function ProgressView() {
   );
 }
 
-/** The goal and deadline, with a rough view of what is left. Collapsed: it is reference, not a next step. */
+/** The goal and deadline, with a rough view of what is left. */
 function Goal() {
   const { events } = useProgress();
   const now = useNow();
@@ -204,9 +203,9 @@ function Goal() {
   const fits = { yes: 'fits', partly: 'only partly fits', no: 'will probably not be reached' };
 
   return (
-    <details className={`${card} p-5`} data-testid="goal">
-      <summary className="cursor-pointer font-medium">Goal and deadline</summary>
-      <div className="mt-2 space-y-2">
+    <div className={`${card} p-4`} data-testid="goal">
+      <h2 className={heading}>Goal and deadline</h2>
+      <div className="mt-2 space-y-2 text-[13px]">
         <p>
           {goal ? GOALS[goal] : 'No goal set'} · {minutes} minutes a day ·{' '}
           {view.daysLeft === null ? 'no deadline' : view.daysLeft < 0 ? `the date ${deadline} has passed` : `${view.daysLeft} days until ${deadline}`}
@@ -238,6 +237,6 @@ function Goal() {
           </Link>
         </p>
       </div>
-    </details>
+    </div>
   );
 }

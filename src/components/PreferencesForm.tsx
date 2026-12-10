@@ -55,12 +55,12 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
   };
 
   // First-time choices sit in a grid; in Settings each one is a row.
-  const label = onboarding ? 'flex flex-col gap-1 text-xs font-medium' : 'flex flex-col gap-1 py-3 font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4';
+  const label = onboarding ? 'flex flex-col gap-1 text-xs font-medium' : 'flex flex-col gap-1 py-2 font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4';
   const control = onboarding ? field : `${field} sm:w-72`;
 
   return (
     <form onSubmit={submit} className="space-y-3" aria-label="Preferences" noValidate>
-      <div className={onboarding ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'divide-y divide-line border-y border-line'}>
+      <div className={onboarding ? 'grid grid-cols-2 gap-3 lg:grid-cols-4' : 'divide-y divide-line border-y border-line'}>
         <label className={label}>
           SQL experience
           <select className={control} value={experience} onChange={(e) => setExperience(e.target.value as Experience | '')}>
@@ -119,15 +119,12 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
           </label>
         )}
       </div>
-      <p className={`text-[13px] ${muted}`}>
-        These shape where you start and what a day contains; your goal changes priorities only when a deadline is close. They are never treated as proof of what you know, and no name or account is asked for.
-      </p>
       {problem && (
         <p role="alert" className="font-medium text-bad">
           {problem}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button type="submit" className={primary}>
           {onboarding ? 'Save and continue' : 'Save preferences'}
         </button>
@@ -136,6 +133,7 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
             Skip for now
           </button>
         )}
+        {onboarding && <span className={`text-xs ${muted}`}>Optional</span>}
       </div>
     </form>
   );

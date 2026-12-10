@@ -9,7 +9,7 @@ import { useProgress } from './providers';
 import RunResult from './RunResult';
 import { Icon } from './icons';
 import { PageHeader } from './kit';
-import { card, code, field, heading, muted, plain, primary, quiet } from './ui';
+import { card, chip, code, field, heading, muted, page, plain, primary, quiet } from './ui';
 import { useRunner } from './useRunner';
 
 const onHash = (changed: () => void) => {
@@ -42,19 +42,15 @@ export default function TheoryView() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] space-y-6 px-4 py-6 md:px-8 md:py-10">
-      <PageHeader
-        eyebrow={`Topic ${THEORY_TOPICS.indexOf(topic) + 1} of ${THEORY_TOPICS.length}`}
-        title="Theory and query reasoning"
-        intro="Short notes and multiple-choice questions. Your first answer is recorded. These never count towards mastery."
-      />
+    <div className={page}>
+      <PageHeader title="Theory and query reasoning" eyebrow={`Topic ${THEORY_TOPICS.indexOf(topic) + 1} of ${THEORY_TOPICS.length}`} />
       <div role="group" aria-label="Topics" className="hidden flex-wrap gap-1.5 md:flex">
         {THEORY_TOPICS.map((t) => (
           <button
             key={t.id}
             type="button"
             aria-pressed={t.id === selected}
-            className={`min-h-9 rounded-md border px-3 text-sm font-medium ${t.id === selected ? 'border-brand bg-brand text-on-brand' : 'border-line bg-paper text-soft hover:border-outline'}`}
+            className={chip(t.id === selected)}
             onClick={() => setSelected(t.id)}
           >
             {t.title}
@@ -69,7 +65,7 @@ export default function TheoryView() {
         ))}
       </select>
 
-      <section aria-label={topic.title} className="grid items-start gap-8 lg:grid-cols-2">
+      <section aria-label={topic.title} className="grid items-start gap-5 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <div>
             <h2 className="font-heading text-[22px] font-semibold leading-7">{topic.title}</h2>
@@ -104,7 +100,7 @@ export default function TheoryView() {
         </div>
 
         {question && (
-          <div className={`${card} min-w-0 space-y-4 p-4 md:p-6`}>
+          <div className={`${card} min-w-0 space-y-3 p-4 lg:sticky lg:top-4`}>
             <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
               <h3 className={heading}>Questions</h3>
               <span className={`font-mono text-xs ${muted}`}>

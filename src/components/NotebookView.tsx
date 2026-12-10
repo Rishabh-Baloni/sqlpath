@@ -69,21 +69,19 @@ export default function NotebookView() {
 
   const section = (title: string, list: MistakeGroup[]) =>
     list.length > 0 && (
-      <section aria-label={title} className="space-y-3">
+      <section aria-label={title} className="space-y-2">
         <h2 className={heading}>{title}</h2>
-        {list.map((g) => (
-          <Entry key={g.key} group={g} map={map} />
-        ))}
+        <div className="grid items-start gap-3 xl:grid-cols-2">
+          {list.map((g) => (
+            <Entry key={g.key} group={g} map={map} />
+          ))}
+        </div>
       </section>
     );
 
   return (
     <div className={page}>
-      <PageHeader
-        eyebrow={`${all.filter((g) => !g.archived && g.status !== 'resolved').length} to revisit`}
-        title="Mistake Notebook"
-        intro="Built from submitted answers that gave wrong results. Running a query is never recorded. A pattern is named only when your SQL and the results both point to it, and even then it may be mistaken."
-      />
+      <PageHeader title="Mistake Notebook" eyebrow={`${all.filter((g) => !g.archived && g.status !== 'resolved').length} to revisit`} />
 
       <div className="flex flex-wrap items-end gap-3" role="group" aria-label="Filters">
         {select('Skill', skill, setSkill, skills.map((s) => [s, SKILL_NAMES[s] ?? s]))}
@@ -130,7 +128,7 @@ function Entry({ group, map }: { group: MistakeGroup; map: Map<string, ExerciseR
   const problems = group.exercises.length;
 
   return (
-    <article aria-label={group.title} className={`${card} space-y-3 p-4 md:p-5`} data-testid="mistake" data-key={group.key}>
+    <article aria-label={group.title} className={`${card} space-y-2 p-4`} data-testid="mistake" data-key={group.key}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-heading text-lg font-semibold">{group.title}</h3>
         {group.concept && <span className={tag}>{CONCEPTS[group.concept]}</span>}

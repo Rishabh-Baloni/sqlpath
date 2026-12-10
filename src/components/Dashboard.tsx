@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { CONTENT } from '../content';
 import { area } from '../content/curriculum';
+import { PATTERNS } from '../content/patterns';
+import { THEORY_TOPICS } from '../content/theory';
 import { shown } from '../learning/concepts';
 import { records, unitStatus } from '../learning/evidence';
 import { ids } from '../learning/events';
@@ -22,7 +24,7 @@ import PreferencesForm from './PreferencesForm';
 import { useNow, useProgress } from './providers';
 import { Icon, type IconName } from './icons';
 import { Bar, Chip, PageHeader } from './kit';
-import { card, eyebrow, heading, link, muted, page, plain, primary, quiet } from './ui';
+import { card, eyebrow, heading, interactive, link, muted, page, plain, primary } from './ui';
 
 const LEARNING = new Set(['attempt', 'hint', 'reveal', 'start', 'lesson', 'diagnostic']);
 
@@ -60,69 +62,52 @@ export default function Dashboard() {
 
   return (
     <div className={page}>
-      <PageHeader
-        eyebrow={`${new Date(now).toLocaleDateString(undefined, { weekday: 'long' })} · SQLite runs in your browser`}
-        title={onboarding ? 'Welcome to SQLPath' : started ? 'Welcome back' : 'Start your SQL path'}
-        intro={started ? 'Pick up where you left off, or choose where to go next.' : 'Learn SQL one clear step at a time, at your own pace.'}
-      />
+      <PageHeader title={onboarding ? 'Welcome to SQLPath' : started ? 'Welcome back' : 'Start your SQL path'} />
 
       {onboarding && (
-        <section aria-labelledby="welcome" className={`${card} space-y-4 p-5 md:p-6`}>
-          <h2 id="welcome" className={heading}>
+        <section aria-labelledby="welcome" className={`${card} space-y-2 p-4`}>
+          <h2 id="welcome" className="font-heading text-base font-semibold">
             Welcome: where are you starting?
           </h2>
-          <p className={muted}>A short lesson, practice with help, then problems on your own. All of this can be skipped or changed later.</p>
           <PreferencesForm onboarding />
         </section>
       )}
-      {!onboarding && !at.preferences.set && (
-        <p role="note" className={`${card} p-3`}>
-          Your saved progress is here.{' '}
-          <Link className={link} href="/settings/">
-            Add your goal and daily time
-          </Link>{' '}
-          to personalise the plan.
-        </p>
-      )}
-
-      <Recommended next={next} at={at} started={started} />
-
-      <div className="grid gap-8 border-t border-line pt-8 md:grid-cols-2">
-        <Revision at={at} now={now} />
-        <JumpTo />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Recommended next={next} at={at} started={started} />
+        <TodaysPlan plan={plan} minutes={at.preferences.minutes} />
       </div>
 
-      <TodaysPlan plan={plan} minutes={at.preferences.minutes} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Shortcuts at={at} />
+        <Revision at={at} now={now} />
+      </div>
       <BackupGuidance now={now} />
     </div>
   );
 }
 
-const SHORTCUTS: [href: string, icon: IconName, label: string, note: string][] = [
-  ['/practice/', 'code', 'Practice exercises', `${OPEN.length} problems`],
-  ['/interview/', 'timer', 'Timed mock interview', '15 to 60 min'],
-  ['/playground/', 'terminal', 'SQL playground', 'Free sandbox'],
-];
-
-function JumpTo() {
-  return (
-    <section aria-labelledby="jump" className="md:border-l md:border-line md:pl-8">
-      <h2 id="jump" className={`${heading} mb-3`}>
-        Jump directly into
-      </h2>
-      <ul className="divide-y divide-line border-y border-line">
-        {SHORTCUTS.map(([href, icon, label, note]) => (
-          <li key={href}>
-            <Link href={href} className="flex min-h-11 items-center gap-2.5 px-1 hover:bg-low">
-              <Icon name={icon} size={17} />
-              <span className="font-medium">{label}</span>
-              <span className={`ml-auto font-mono text-xs ${muted}`}>{note}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+/** Every other part of the application, one click away. */
+function Shortcuts({ at }: { at: Situation }) {
+  const toRevisit = at.mistakes.filter((g) => !g.archived && g.status !== 'resolved').length;
+  const tiles: [href: string, icon: IconName, label: string, note: string][] = [
+    ['/practice/', 'code', 'Practice Exercises', `${OPEN.length} exercises`],
+    ['/patterns/', 'patterns', 'Pattern Library', `${PATTERNS.length} patterns`],
+    ['/theory/', 'book', 'Theory', `${THEORY_TOPICS.length} topics`],
+    ['/playground/', 'terminal', 'SQL Playground', 'Free sandbox'],
+    ['/interview/', 'timer', 'Mock Interviews', '15 to 60 min'],
+    ['/notebook/', 'mistakes', 'Mistakes', `${toRevisit} to revisit`],
+  ];
+  return tiles.map(([href, icon, label, note]) => (
+    <Link key={href} href={href} className={`${interactive} group flex items-center gap-3 p-3`}>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-mid text-brand transition-colors group-hover:bg-brand group-hover:text-on-brand">
+        <Icon name={icon} size={20} />
+      </span>
+      <span className="min-w-0">
+        <span className="block font-heading text-[15px] font-bold">{label}</span>
+        <span className={`block font-mono text-xs ${muted}`}>{note}</span>
+      </span>
+    </Link>
+  ));
 }
 
 /** Lessons practised and exercises solved, from the saved history. */
@@ -130,16 +115,25 @@ function CourseProgress({ at }: { at: Situation }) {
   const { events } = useProgress();
   const map = records(CONTENT, events);
   const lessons = CONTENT.units.filter((u) => unitStatus(CONTENT, events, u, at.skills.find((s) => s.area === u.area)!, map) === 'done').length;
-  const solved = [...map.values()].filter((r) => r.solvedAt !== null).length;
+  const solved = OPEN.filter((e) => map.get(e.id)!.solvedAt !== null).length;
   return (
-    <div className="space-y-2 border-t border-line pt-4">
-      <p className="flex flex-wrap justify-between gap-x-4 text-xs">
-        <span className="font-medium">Course progress</span>
-        <span className="font-mono tabular">
-          {lessons} / {CONTENT.units.length} lessons · {solved} / {CONTENT.exercises.length} exercises
-        </span>
-      </p>
-      <Bar value={lessons} max={CONTENT.units.length} />
+    <div className="mt-auto space-y-2 border-t border-line pt-3">
+      {(
+        [
+          ['Lessons', lessons, CONTENT.units.length],
+          ['Exercises', solved, OPEN.length],
+        ] as const
+      ).map(([label, value, max]) => (
+        <div key={label} className="space-y-1">
+          <p className="flex items-baseline justify-between gap-4">
+            <span className="text-[13px] font-bold">{label}</span>
+            <span className="font-mono text-xs tabular">
+              {value} / {max}
+            </span>
+          </p>
+          <Bar value={value} max={max} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -155,22 +149,14 @@ function Recommended({ next, at, started }: { next: Activity; at: Situation; sta
   const prerequisite = missing ? CONTENT.units.find((u) => u.concepts.includes(missing)) : undefined;
 
   return (
-    <section aria-labelledby="next" className={`${card} space-y-5 p-5 md:p-8`} data-testid="recommendation">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-xl flex-1 basis-72 space-y-1.5">
-          <p className={eyebrow}>
-            <span id="next">Recommended next</span>
-            {next.kind !== 'wait' && <span> · about {next.minutes} minutes (an estimate)</span>}
-          </p>
-          <h2 className="font-heading text-xl font-semibold leading-snug md:text-[28px] md:leading-[34px]">{next.title}</h2>
-          <p className={muted}>{next.reason}</p>
-        </div>
-        {next.href && (
-          <Link className={`${primary} w-full px-8 sm:w-auto`} href={next.href}>
-            <Icon name="play" size={14} />
-            {started ? 'Continue' : 'Start'}
-          </Link>
-        )}
+    <section aria-labelledby="next" className={`${card} flex flex-col gap-3 border-t-4 border-t-brand p-4`} data-testid="recommendation">
+      <div className="space-y-1">
+        <p className={eyebrow}>
+          <span id="next">Continue Learning</span>
+          {next.kind !== 'wait' && <span> · {next.minutes} min</span>}
+        </p>
+        <h2 className="font-heading text-2xl font-bold leading-8">{next.title}</h2>
+        <p className={muted}>{next.reason}</p>
       </div>
       {(next.observed || next.meaning) && (
         <details>
@@ -189,7 +175,13 @@ function Recommended({ next, at, started }: { next: Activity; at: Situation; sta
         </p>
       )}
       {next.kind !== 'wait' && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {next.href && (
+            <Link className={`${primary} w-full px-8 sm:w-auto`} href={next.href}>
+              <Icon name="play" size={14} />
+              {started ? 'Continue' : 'Start'}
+            </Link>
+          )}
           {(next.kind === 'lesson' || next.kind === 'continue_lesson') && (
             <Link className={link} href={`/learn/${next.unitId}/#practice`} onClick={() => void skipExplanation(repository, next.unitId!)}>
               Skip the explanation
@@ -228,57 +220,58 @@ function TodaysPlan({ plan, minutes }: { plan: Plan; minutes: number }) {
   const current = plan.items.findIndex((i) => !i.done);
 
   return (
-    <details className="group border-t border-line pt-6" data-testid="plan">
-      <summary className="flex list-none items-center gap-2">
-        <Icon name="chevronRight" size={16} className="shrink-0 group-open:rotate-90" />
+    <section aria-labelledby="plan" className={`${card} space-y-2 p-4`} data-testid="plan">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="plan" className={heading}>
           Today’s plan
         </h2>
         <span className={`font-mono text-xs ${muted}`}>
-          {doneCount} of {plan.items.length} done
+          {doneCount} of {plan.items.length} done · {total} min of your {minutes}-minute day
         </span>
-      </summary>
-      <div className="mt-3 space-y-3">
-        <p className={muted}>
-          About {total} minutes of activities for your {minutes}-minute day. Times are estimates; taking longer is fine.
-        </p>
-        {total > minutes && <p className={muted}>The most useful next activity is longer than your daily time. Stop whenever you need to.</p>}
-        {plan.away !== null && (
-          <p role="note" className="rounded-md bg-mid p-2">
-            It has been {plan.away} days since you last studied. This is a fresh plan for today; nothing is owed from before.
-          </p>
-        )}
-        {plan.items.length === 0 && <p>Nothing is planned: there is no useful activity left for today.</p>}
-        <ol className="divide-y divide-line border-y border-line">
-          {plan.items.map((item, i) => (
-            <li key={item.key} data-testid="plan-item" data-done={item.done}>
-              <Link href={item.href || '/'} className="flex items-center gap-3 px-1 py-3 hover:bg-low">
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-sm font-mono text-xs ${
-                    item.done ? 'bg-ok-bg text-ok-ink' : i === current ? 'bg-brand text-on-brand' : 'bg-mid'
-                  }`}
-                >
-                  {item.done ? <Icon name="check" size={14} /> : i + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{item.title}</span>
-                  <span className={`block text-xs ${muted}`}>{item.reason}</span>
-                </span>
-                <span className={`shrink-0 font-mono text-xs ${muted}`}>{item.done ? '✓ Done' : `about ${item.minutes} min`}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-        {finished && (
-          <div className="space-y-2">
-            <p className="font-medium">Today’s plan is complete.</p>
-            <button className={plain} onClick={() => addMore(repository, plan)}>
-              Add more for today
-            </button>
-          </div>
-        )}
       </div>
-    </details>
+      {total > minutes && <p className={`text-xs ${muted}`}>Longer than your daily time. Stop whenever you need to.</p>}
+      {plan.away !== null && (
+        <p role="note" className="rounded-md bg-mid p-2 text-xs">
+          It has been {plan.away} days since you last studied. This is a fresh plan for today; nothing is owed from before.
+        </p>
+      )}
+      {plan.items.length === 0 && <p>Nothing is planned: there is no useful activity left for today.</p>}
+      <ol className="divide-y divide-line border-y border-line">
+        {plan.items.map((item, i) => (
+          <li key={item.key} data-testid="plan-item" data-done={item.done}>
+            <Link href={item.href || '/'} className="flex items-center gap-3 px-1 py-2 hover:bg-low">
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${
+                  item.done ? 'bg-ok-bg text-ok-ink' : i === current ? 'bg-brand text-on-brand' : 'bg-mid'
+                }`}
+              >
+                {item.done ? <Icon name="check" size={14} /> : i + 1}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium leading-5">{item.title}</span>
+                <span className={`line-clamp-1 text-xs ${muted}`}>{item.reason}</span>
+              </span>
+              <span className={`shrink-0 font-mono text-xs ${muted}`}>{item.done ? '' : `${item.minutes} min`}</span>
+              <span
+                className={`inline-flex min-h-8 w-16 shrink-0 items-center justify-center rounded-md border text-xs font-semibold ${
+                  item.done ? 'border-transparent text-ok' : i === current ? 'border-brand bg-brand text-on-brand' : 'border-outline/50 text-brand'
+                }`}
+              >
+                {item.done ? '✓ Done' : 'Start'}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      {finished && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-medium">Today’s plan is complete.</p>
+          <button className={plain} onClick={() => addMore(repository, plan)}>
+            Add more for today
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -290,19 +283,23 @@ function Revision({ at, now }: { at: Situation; now: number }) {
   const suggestion = suggestSession(at.preferences.minutes, at.close);
   const recurring = at.mistakes.filter((g) => needsAttention(g) && !g.archived);
   return (
-    <section aria-labelledby="revision" className="space-y-2" data-testid="revision">
+    <section aria-labelledby="revision" className={`${card} col-span-2 space-y-1 p-3 text-[13px]`} data-testid="revision">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id="revision" className={heading}>
-          Reviews due
+        <Icon name="history" size={20} className="shrink-0 text-brand" />
+        <h2 id="revision" className="font-heading text-sm font-semibold">
+          Revision
         </h2>
-        {due.length > 0 && <Chip tone="warning">{due.length} today</Chip>}
+        {due.length > 0 && <Chip tone="warning">{due.length} due</Chip>}
+        <Link className={`${plain} ml-auto`} href="/revision/">
+          {openSession(events) ? 'Resume your revision' : 'Start revision'}
+        </Link>
       </div>
       <p className={muted} data-testid="due-count">
         {due.length
           ? `${due.length} practice ${due.length === 1 ? 'review is' : 'reviews are'} due.`
           : next
             ? `No practice review is due. The next is ${date(next.dueAt)}.`
-            : 'No reviews are scheduled yet. Solving a problem without help starts one.'}
+            : 'No reviews scheduled yet.'}
       </p>
       {upcoming.map((s) => (
         <p key={s.area}>
@@ -324,14 +321,6 @@ function Revision({ at, now }: { at: Situation; now: number }) {
           Suggested: about {suggestion.minutes} minutes of {suggestion.mode === 'interview' ? 'pre-interview revision' : 'revision'}.
         </p>
       )}
-      <div className="flex flex-wrap gap-2 pt-1">
-        <Link className={plain} href="/revision/">
-          {openSession(events) ? 'Resume your revision' : 'Start revision'}
-        </Link>
-        <Link className={quiet} href="/notebook/">
-          See your mistakes
-        </Link>
-      </div>
     </section>
   );
 }

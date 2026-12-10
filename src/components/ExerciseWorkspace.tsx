@@ -108,7 +108,7 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
   const square = `${plain} min-w-11 px-2 md:min-w-9`;
 
   return (
-    <div className={embedded ? 'border-t border-line' : 'lg:flex lg:h-screen lg:flex-col'}>
+    <div className={embedded ? 'border-t border-line' : 'lg:flex lg:h-[calc(100dvh-2.1rem)] lg:flex-col'}>
       {!embedded && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-low px-4 py-2 lg:px-6">
           <Link href="/practice/" className="flex min-h-9 items-center gap-1 text-sm font-medium text-soft hover:text-ink">
@@ -148,7 +148,7 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
             id={`pane-tab-${id}`}
             aria-selected={pane === id}
             aria-controls={`pane-${id}`}
-            className={`min-h-11 border-b-2 px-2 text-sm font-medium ${pane === id ? 'border-brand text-ink' : 'border-transparent text-soft'}`}
+            className={`min-h-11 border-b-2 px-2 text-sm font-medium ${pane === id ? 'border-brand bg-low font-bold text-brand' : 'border-transparent text-soft'}`}
             onClick={() => setPane(id)}
           >
             {label}
@@ -158,8 +158,8 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
 
       <div className={`grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_minmax(0,1fr)] ${embedded ? '' : 'lg:min-h-0 lg:flex-1'}`}>
         {/* On a narrow screen, help is available while reading the problem as well as beside the results. */}
-        <div className={`min-w-0 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:overflow-y-auto lg:border-r lg:border-line ${pane === 'editor' ? 'hidden' : ''} ${pane === 'results' ? 'order-1' : ''}`}>
-          <section id="pane-problem" role="tabpanel" aria-labelledby="pane-tab-problem" aria-label="Problem" className={`space-y-5 p-4 lg:px-6 lg:py-5 ${shownIn('problem')}`}>
+        <div className={`min-w-0 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:border-r lg:border-line ${embedded ? 'lg:block' : 'lg:flex lg:min-h-0 lg:flex-col'} ${pane === 'editor' ? 'hidden' : ''} ${pane === 'results' ? 'order-1' : ''}`}>
+          <section id="pane-problem" role="tabpanel" aria-labelledby="pane-tab-problem" aria-label="Problem" className={`space-y-4 p-4 lg:px-5 lg:py-3 ${embedded ? '' : 'lg:min-h-0 lg:flex-1 lg:overflow-y-auto'} ${shownIn('problem')}`}>
             <div className="space-y-2">
               {embedded && heading_}
               <p className="flex flex-wrap items-center gap-1.5">
@@ -195,7 +195,6 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
                   <li key={text}>{text}</li>
                 ))}
               </ul>
-              <p className={`text-xs ${muted}`}>Run tries your query on the sample data. Submit also checks it on other data. Running is never graded.</p>
             </div>
             <div className="space-y-2 border-t border-line pt-4">
               <h3 className={heading}>Tables</h3>
@@ -215,7 +214,7 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
               <DataTables tables={exercise.tables} data={exercise.datasets[0].data} heading="Sample data" />
             </details>
           </section>
-          <Help key={draftKey} exercise={exercise} record={record} again={again} />
+          <Help key={draftKey} exercise={exercise} record={record} again={again} pinned={!embedded} />
         </div>
 
         <div className="sticky bottom-0 z-20 order-last flex flex-wrap items-center justify-end gap-2 border-t border-line bg-low px-3 py-2 lg:static lg:order-none lg:col-start-2 lg:row-start-1 lg:border-b lg:border-t-0 lg:px-4">
@@ -247,7 +246,7 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
                 onSubmit={submit}
               />
             </div>
-            <p className={`border-b border-line px-4 py-1.5 text-xs ${muted}`}>Ctrl/⌘ + Enter runs; add Shift to submit. SQLite dialect.</p>
+            <p className={`border-b border-line px-4 py-1.5 text-xs ${muted}`}>Ctrl/⌘ + Enter to run · add Shift to submit</p>
           </div>
 
           <div id="pane-results" role="tabpanel" aria-labelledby="pane-tab-results" className={`${shownIn('results')} min-h-0 lg:flex-1 ${embedded ? '' : 'lg:overflow-y-auto'}`}>
@@ -255,7 +254,7 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
               {output.type === 'idle' && (
                 <div className={`flex flex-col items-center gap-2 px-4 py-10 text-center ${muted}`}>
                   <Icon name="terminal" size={22} />
-                  <p>Run your query to inspect the rows, or submit it to check it on every dataset.</p>
+                  <p>Run or submit to see results.</p>
                 </div>
               )}
               {output.type === 'busy' && <p className="p-4">{output.label}</p>}
@@ -342,7 +341,7 @@ function openSolution(repository: ProgressRepository, exerciseId: string, again:
  * Whether help was ever opened is permanent history. Whether it is on screen is
  * a choice made each visit: the solution always starts closed.
  */
-function Help({ exercise, record, again }: { exercise: Exercise; record: ExerciseRecord; again: string }) {
+function Help({ exercise, record, again, pinned }: { exercise: Exercise; record: ExerciseRecord; again: string; pinned: boolean }) {
   const { repository, events } = useProgress();
   const [confirming, setConfirming] = useState(false);
   const [solution, setSolution] = useState(false);
@@ -353,7 +352,7 @@ function Help({ exercise, record, again }: { exercise: Exercise; record: Exercis
   const unsolved = record.solvedAt === null;
 
   return (
-    <section aria-label="Help" className={`space-y-3 border-t px-4 py-4 lg:px-6 ${rule}`}>
+    <section aria-label="Help" className={`space-y-2 border-t px-4 py-3 lg:px-5 ${pinned ? 'lg:max-h-[55%] lg:shrink-0 lg:overflow-y-auto lg:bg-low' : ''} ${rule}`}>
       <h3 className={`flex items-center gap-2 ${heading}`}>
         <Icon name="bulb" size={17} />
         Help
@@ -366,8 +365,8 @@ function Help({ exercise, record, again }: { exercise: Exercise; record: Exercis
       {unsolved && !opened.size && !revealed && (
         <p className={muted}>
           {isReserved(exercise)
-            ? 'Opening a hint or the solution means this challenge will not count.'
-            : 'Using a hint marks this problem as assisted: it counts as learning, not as independent evidence.'}
+            ? 'A hint or the solution means this challenge will not count.'
+            : 'Using a hint marks this as assisted.'}
         </p>
       )}
       {hidden && opened.size > 0 ? (

@@ -9,7 +9,7 @@ import PreferencesForm from './PreferencesForm';
 import { useProgress } from './providers';
 import { useTheme, type ThemeChoice } from './theme';
 import { PageHeader } from './kit';
-import { danger, field, heading, link, muted, plain, primary, page } from './ui';
+import { danger, chip, heading, link, muted, plain, primary, page } from './ui';
 
 export default function SettingsView() {
   const { repository } = useProgress();
@@ -18,12 +18,13 @@ export default function SettingsView() {
   return (
     <div className={page}>
       <PageHeader title="Settings" />
+      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <div className="min-w-0 space-y-5">
       <Appearance />
       <section aria-labelledby="preferences" className="space-y-3">
         <h2 id="preferences" className={heading}>
           Learning goals
         </h2>
-        <p className={muted}>Change these at any time. Your progress and evidence stay as they are.</p>
         {/* Success is claimed only when the change reached storage. */}
         <PreferencesForm onSaved={() => setSaved(repository.saved ? 'yes' : 'memory')} />
         {saved === 'yes' && (
@@ -36,10 +37,18 @@ export default function SettingsView() {
         )}
         {saved === 'memory' && <p role="alert">Applied for now, but it may not have been written to disk. See the warning above.</p>}
       </section>
+      </div>
       <DataAndProgress />
+      </div>
     </div>
   );
 }
+
+const THEMES: [ThemeChoice, string][] = [
+  ['system', 'Follow my device'],
+  ['light', 'Light'],
+  ['dark', 'Dark'],
+];
 
 function Appearance() {
   const { choice, set } = useTheme();
@@ -48,19 +57,14 @@ function Appearance() {
       <h2 id="appearance" className={heading}>
         Appearance
       </h2>
-      <label className="flex flex-col gap-1 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <span>
-          <span className="block font-medium">Theme</span>
-          <span aria-hidden="true" className={`block text-[13px] ${muted}`}>
-            Warm ivory or deep espresso. Kept in this browser only.
-          </span>
-        </span>
-        <select aria-label="Theme" className={`${field} sm:w-72`} value={choice} onChange={(e) => set(e.target.value as ThemeChoice)}>
-          <option value="system">Follow my device</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
+      <div role="group" aria-label="Theme" className="flex flex-wrap items-center gap-1.5 border-y border-line py-2">
+        <span className="mr-auto font-medium">Theme</span>
+        {THEMES.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={choice === value} className={chip(choice === value)} onClick={() => set(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
@@ -112,13 +116,12 @@ function DataAndProgress() {
   };
 
   return (
-    <section aria-labelledby="data" className="space-y-5">
+    <section aria-labelledby="data" className="min-w-0 space-y-3">
       <h2 id="data" className={heading}>
         Data and privacy
       </h2>
       <p>
-        Everything is kept only in this browser. Clearing the browser’s site data removes it, and nothing is copied to a server or to your other
-        devices.
+        Everything stays in this browser. Clearing site data removes it.
       </p>
       <p data-testid="storage-info">
         {repository.persistent ? 'Stored here now' : 'Storage is unavailable; held only in this tab'}: {describe(here)}
@@ -128,8 +131,7 @@ function DataAndProgress() {
       <div className="space-y-2 border-t border-line pt-4">
         <h3 className="font-semibold">Export a backup</h3>
         <p className={muted}>
-          A file you keep wherever you like. It contains your preferences, answers, SQL, drafts and history, so treat it as you would your own
-          notes. It is not a sync service.
+          Includes your preferences, SQL and history. Keep it private.
         </p>
         <button className={plain} onClick={() => setExported(downloadBackup(repository))}>
           Download backup
@@ -146,7 +148,7 @@ function DataAndProgress() {
 
       <div className="space-y-2 border-t border-line pt-4">
         <h3 className="font-semibold">Restore from a backup</h3>
-        <p className={muted}>Restoring replaces what is here with the file’s contents. The two are not combined.</p>
+        <p className={muted}>Replaces what is here; nothing is merged.</p>
         <label className="flex flex-col gap-1">
           Backup file
           <input key={picker} type="file" accept="application/json,.json" onChange={(e) => void choose(e.target.files?.[0])} />
@@ -182,7 +184,7 @@ function DataAndProgress() {
 
       <div className="space-y-2 border-y border-line py-4">
         <h3 className="font-semibold text-bad">Reset learning history</h3>
-        <p className={muted}>Erases everything stored in this browser. Export a backup first if you might want it back.</p>
+        <p className={muted}>Erases everything here. Export a backup first.</p>
         {erasing ? (
           <div role="alertdialog" aria-label="Confirm reset" className="space-y-2 border-l-4 border-bad pl-3">
             <p>Erase all progress, preferences, drafts and history in this browser? This cannot be undone.</p>

@@ -51,7 +51,7 @@ const SETTINGS: Item = { href: '/settings/', label: 'Settings', icon: 'settings'
 /** Pages that use the whole width for split panes. */
 const WIDE = ['/exercise/', '/playground/'];
 
-const row = 'flex min-h-11 items-center gap-2.5 rounded-md px-2 text-sm font-medium transition-colors duration-100 lg:min-h-8';
+const row = 'flex min-h-11 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-150 lg:min-h-8';
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -92,7 +92,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           href={item.href}
           aria-current={active ? 'page' : undefined}
           onClick={() => setOpenOn(null)}
-          className={`${row} ${active ? 'bg-high text-ink [&>svg]:text-brand' : 'text-soft hover:bg-mid hover:text-ink'}`}
+          className={`${row} ${active ? 'bg-[#a84a0b] font-semibold text-white shadow-card' : 'text-soft hover:bg-mid hover:text-ink [&>svg]:text-brand'}`}
         >
           <Icon name={item.icon} />
           <span>{item.label}</span>
@@ -113,7 +113,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col" data-focused={focused || undefined}>
       {!focused && (
         <>
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-low px-4 lg:hidden">
+          <header className="rail sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line px-4 lg:hidden">
             <Brand />
             <button type="button" className={`ml-auto ${square}`} aria-label={themeLabel} onClick={() => set(dark ? 'light' : 'dark')}>
               <Icon name={dark ? 'sun' : 'moon'} />
@@ -126,9 +126,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <aside
             id="menu"
             ref={drawer}
-            className={`fixed inset-y-0 left-0 z-50 w-[240px] flex-col overflow-y-auto border-r border-line bg-low px-3 py-4 lg:z-20 lg:flex lg:w-[220px] ${open ? 'flex' : 'hidden'}`}
+            className={`fixed inset-y-0 left-0 z-50 w-[240px] flex-col overflow-y-auto border-r border-line rail px-3 py-3 lg:z-20 lg:flex lg:w-[220px] ${open ? 'flex' : 'hidden'}`}
           >
-            <div className="flex items-center justify-between px-2 pb-5 pt-1">
+            <div className="flex items-center justify-between px-2 pb-3 pt-1">
               <Brand />
               <button type="button" className={`${square} lg:hidden`} aria-label="Close menu" onClick={() => setOpenOn(null)}>
                 <Icon name="close" />
@@ -136,9 +136,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </div>
             <nav aria-label="Main" className="flex flex-1 flex-col">
               {NAV.map((group, i) => (
-                <div key={group.caption ?? i} className="pb-2">
-                  {group.caption && <p className="px-2 pb-1 pt-1 text-[11px] font-medium uppercase tracking-wide text-soft">{group.caption}</p>}
-                  <ul className="space-y-0.5">{group.items.map(entry)}</ul>
+                <div key={group.caption ?? i} className="pb-1">
+                  {group.caption && <p className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-soft/80">{group.caption}</p>}
+                  <ul>{group.items.map(entry)}</ul>
                 </div>
               ))}
               <ul className="mt-auto space-y-0.5 border-t border-line pt-3">{entry(SETTINGS)}</ul>
@@ -173,7 +173,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <main className="flex-1">{loaded ? children : <p className={`p-6 text-sm ${muted}`}>Loading your progress…</p>}</main>
 
         {!focused && (
-          <footer className={`px-4 text-center text-xs text-soft ${wide ? 'border-t border-line py-3' : 'py-6'}`}>
+          <footer className={`px-4 py-2 text-center text-xs text-soft ${wide ? 'border-t border-line' : ''}`}>
             Your queries and progress stay in this browser.{' '}
             <a className={link} href="/third-party-licences.txt">
               Third-party licences
@@ -187,13 +187,18 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2 rounded-md">
-      <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="5" width="12" height="9" rx="2" />
-        <rect x="17" y="18" width="12" height="9" rx="2" />
-        <path d="M15 9.5h8V18" className="stroke-brand" />
+    <Link href="/" className="flex items-center gap-2.5 rounded-md">
+      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#b45309" />
+        <g fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="6" y="7" width="10" height="7" rx="1.5" />
+          <rect x="16" y="18" width="10" height="7" rx="1.5" />
+          <path d="M16 10.5h5V18" />
+        </g>
       </svg>
-      <span className="font-heading text-lg font-bold tracking-tight">SQLPath</span>
+      <span className="font-heading text-xl font-bold tracking-tight">
+        SQL<span className="text-brand">Path</span>
+      </span>
     </Link>
   );
 }

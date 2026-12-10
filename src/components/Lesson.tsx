@@ -73,20 +73,22 @@ export default function Lesson({ unit }: { unit: Unit }) {
 
   return (
     <article>
-      <div className="mx-auto w-full max-w-[1024px] space-y-2 border-b border-line px-4 pt-6 md:px-8 md:pt-8">
+      <div className="mx-auto w-full max-w-[1024px] space-y-1 border-b border-line px-4 pt-3 md:px-8">
         <Breadcrumb items={[{ label: 'Learn', href: '/learn/' }, { label: areaOf(unit.area).title, href: `/learn/#${unit.area}` }, { label: unit.title }]} />
-        <p className={eyebrow}>
-          Lesson {number + 1} of {CONTENT.units.length}
-        </p>
-        <h1 className={title}>{unit.title}</h1>
-        <p className={`max-w-2xl text-[15px] ${muted}`}>Objective: {unit.objective}</p>
-        <nav aria-label="Lesson sections" className="pt-3">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h1 className={title}>{unit.title}</h1>
+          <p className={eyebrow}>
+            Lesson {number + 1} of {CONTENT.units.length}
+          </p>
+        </div>
+        <p className={muted}>{unit.objective}</p>
+        <nav aria-label="Lesson sections">
           <ol className="-mb-px flex gap-1 overflow-x-auto">
             {STAGES.map((s, i) => (
               <li key={s}>
                 <button
                   className={`flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium md:min-h-10 ${
-                    s === stage ? 'border-brand text-ink' : 'border-transparent text-soft hover:text-ink'
+                    s === stage ? 'border-brand font-bold text-brand' : 'border-transparent text-soft hover:border-line hover:text-ink'
                   }`}
                   aria-current={s === stage ? 'step' : undefined}
                   onClick={() => go(s)}
@@ -101,7 +103,7 @@ export default function Lesson({ unit }: { unit: Unit }) {
       </div>
 
       {stage === 'idea' && (
-        <section className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-[15px] leading-7 md:py-10">
+        <section className="mx-auto max-w-2xl space-y-4 px-4 py-5 text-[15px] leading-7">
           <div className="space-y-1 rounded-lg border border-line bg-low p-5">
             <h3 className="text-sm font-semibold">The problem</h3>
             <p>{unit.problem}</p>
@@ -179,7 +181,7 @@ function Demo({ unit, step, onStep }: { unit: Unit; step: number; onStep: (n: nu
   );
 
   return (
-    <section aria-label="Demonstration" className="mx-auto w-full max-w-[1024px] px-4 py-8 text-sm md:px-8">
+    <section aria-label="Demonstration" className="mx-auto w-full max-w-[1024px] px-4 py-5 text-sm md:px-8">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -218,7 +220,7 @@ function TryIt({ unit }: { unit: Unit }) {
   const { output } = runner;
 
   return (
-    <section className="mx-auto grid w-full max-w-[1024px] grid-cols-1 gap-8 px-4 py-8 text-sm md:px-8 lg:grid-cols-2">
+    <section className="mx-auto grid w-full max-w-[1024px] grid-cols-1 gap-8 px-4 py-5 text-sm md:px-8 lg:grid-cols-2">
       <div className="min-w-0 space-y-3">
         <h3 className="font-heading font-semibold">Syntax</h3>
         <pre className={code}>{unit.syntax.sql}</pre>
@@ -291,7 +293,7 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
   const target = unit.mistakes.find((m) => m.id === focus);
   const ordered = target ? [target, ...unit.mistakes.filter((m) => m !== target)] : unit.mistakes;
   return (
-    <section className="mx-auto w-full max-w-[1024px] space-y-6 px-4 py-8 text-sm md:px-8">
+    <section className="mx-auto w-full max-w-[1024px] space-y-6 px-4 py-5 text-sm md:px-8">
       <details className={`${card} p-3`}>
         <summary className="cursor-pointer font-medium">Show the data used</summary>
         <div className="mt-2 space-y-3">

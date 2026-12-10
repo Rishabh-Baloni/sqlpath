@@ -37,17 +37,13 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
 
   return (
     <div className={page}>
-      <PageHeader
-        eyebrow="Timed simulation · no hints or solutions"
-        title="Mock Interview"
-        intro="Timed SQL problems and short reasoning questions. Hints and solutions appear only after you finish."
-      />
-      <section aria-label="New interview" className="space-y-5">
+      <PageHeader title="Mock Interview" eyebrow="Timed · no hints until you finish" />
+      <section aria-label="New interview" className="space-y-3">
         <fieldset>
           <legend className="sr-only">Length</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {(Object.entries(MODES) as [InterviewMode, (typeof MODES)[InterviewMode]][]).map(([id, m]) => (
-              <label key={id} className={`relative block cursor-pointer rounded-md bg-paper p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${mode === id ? 'border-2 border-brand' : 'border border-line hover:border-outline'}`}>
+              <label key={id} className={`relative block cursor-pointer rounded-md bg-paper p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${mode === id ? 'border-2 border-brand' : 'border border-line hover:border-outline'}`}>
                 <input type="radio" name="length" className="absolute right-3 top-3" checked={mode === id} onChange={() => setMode(id)} />
                 <span className="block font-heading text-lg font-semibold">{m.title}</span>
                 <span className="block font-mono text-xs text-brand">
@@ -60,7 +56,7 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
             ))}
           </div>
         </fieldset>
-        <div className="grid gap-4 border-y border-line py-5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs font-medium">
             Difficulty
             <select className={field} value={difficulty} onChange={(e) => setDifficulty(e.target.value as InterviewDifficulty)}>
@@ -85,9 +81,8 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className={`max-w-lg text-[13px] ${muted}`}>
-            SQL problems are worth {POINTS.code} points and reasoning questions {POINTS.quiz}; difficulty applies to the SQL problems. The timer starts at
-            once and keeps running if you leave the page.
+          <p className={`text-[13px] ${muted}`}>
+            SQL: {POINTS.code} points · reasoning: {POINTS.quiz}. The timer keeps running if you leave.
           </p>
           <button className={`${primary} w-full px-8 sm:w-auto`} onClick={() => void startInterview(repository, { mode, difficulty, goal })}>
             Start interview
@@ -95,7 +90,7 @@ function Home({ all, onOpen }: { all: Session[]; onOpen: (id: string) => void })
         </div>
       </section>
 
-      <section aria-label="Interview history" className="space-y-3 border-t border-line pt-6">
+      <section aria-label="Interview history" className="space-y-3 border-t border-line pt-3">
         <h2 className={heading}>Previous interviews</h2>
         {!all.length && <p className={muted}>None yet.</p>}
         {all.length > 0 && (

@@ -47,11 +47,9 @@ export async function fail(page: Page, id: string, times = 3) {
   for (let i = 0; i < times; i++) await submit(page, `${wrong[i % wrong.length].sql} -- try ${i + 1}`, 'Wrong answer');
 }
 
-/** Today's plan is collapsed until asked for. */
+/** Today's plan is on the home page; wait until it is there. */
 export async function openPlan(page: Page) {
-  const plan = page.getByTestId('plan');
-  await plan.waitFor();
-  if (!(await plan.evaluate((node: HTMLDetailsElement) => node.open))) await plan.locator('summary').click();
+  await page.getByTestId('plan').waitFor();
 }
 
 export const recommendation = (page: Page) => page.getByTestId('recommendation');

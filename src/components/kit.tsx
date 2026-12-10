@@ -19,7 +19,7 @@ const TONES: Record<Tone, string> = {
 /** A small label: status is never shown by colour alone. */
 export function Chip({ tone = 'neutral', icon, children, className = '' }: { tone?: Tone; icon?: IconName; children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-1.5 py-0.5 text-xs font-medium ${TONES[tone]} ${className}`}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[tone]} ${className}`}>
       {icon && <Icon name={icon} size={13} />}
       {children}
     </span>
@@ -29,7 +29,12 @@ export function Chip({ tone = 'neutral', icon, children, className = '' }: { ton
 const DIFFICULTY_TONE = { easy: 'success', medium: 'warning', hard: 'error' } as const;
 
 export function Difficulty({ level }: { level: keyof typeof LEVELS }) {
-  return <Chip tone={DIFFICULTY_TONE[level]}>{LEVELS[level]}</Chip>;
+  return (
+    <Chip tone={DIFFICULTY_TONE[level]}>
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+      {LEVELS[level]}
+    </Chip>
+  );
 }
 
 const SKILL_LOOK: Record<SkillState, { tone: Tone; icon: IconName }> = {
@@ -61,12 +66,12 @@ const UNIT_LOOK: Record<UnitStatus, { colour: string; icon: IconName }> = {
 };
 
 /** Quiet text, not a badge: a list of lessons should read as a list. */
-export function UnitChip({ status }: { status: UnitStatus }) {
+export function UnitChip({ status, compact }: { status: UnitStatus; compact?: boolean }) {
   const look = UNIT_LOOK[status];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium ${look.colour}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium ${look.colour}`} title={compact ? UNIT_LABELS[status] : undefined}>
       <Icon name={look.icon} size={14} />
-      {UNIT_LABELS[status]}
+      <span className={compact ? 'sr-only' : undefined}>{UNIT_LABELS[status]}</span>
     </span>
   );
 }
@@ -94,14 +99,13 @@ export function Breadcrumb({ items }: { items: { label: string; href?: string }[
   );
 }
 
-/** Page title block: mono eyebrow, display title, intro, actions at the right, hairline below. */
-export function PageHeader({ title: text, eyebrow, intro, actions }: { title: ReactNode; eyebrow?: ReactNode; intro?: ReactNode; actions?: ReactNode }) {
+/** One compact title row: title, a short fact, actions at the right. */
+export function PageHeader({ title: text, eyebrow, actions }: { title: ReactNode; eyebrow?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-      <div className="min-w-0">
-        {eyebrow && <p className={`mb-1 ${eyebrowClass}`}>{eyebrow}</p>}
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line pb-3">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
         <h1 className={title}>{text}</h1>
-        {intro && <p className={`mt-2 max-w-xl text-[15px] ${muted}`}>{intro}</p>}
+        {eyebrow && <p className={eyebrowClass}>{eyebrow}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -113,8 +117,8 @@ export function Bar({ value, max, tone = 'accent' }: { value: number; max: numbe
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   const fill = { accent: 'bg-brand', success: 'bg-ok', warning: 'bg-warn' }[tone];
   return (
-    <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden rounded-full bg-high">
-      <span className={`block h-full rounded-full ${fill}`} style={{ width: `${pct}%` }} />
+    <span aria-hidden="true" className="block h-2.5 w-full overflow-hidden rounded-full bg-high">
+      <span className={`block h-full rounded-full transition-[width] duration-300 ${fill}`} style={{ width: `${pct}%` }} />
     </span>
   );
 }

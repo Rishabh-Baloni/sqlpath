@@ -11,7 +11,7 @@ import { Icon, type IconName } from './icons';
 import { Difficulty, PageHeader } from './kit';
 import { LEVELS } from './labels';
 import { useNow, useProgress } from './providers';
-import { card, eyebrow, field, muted, page, primary } from './ui';
+import { card, chip, field, muted, page, primary } from './ui';
 
 type Status = 'solved' | 'assisted' | 'started' | 'new';
 
@@ -26,6 +26,19 @@ const statusOf = (r: ExerciseRecord): Status =>
   r.solvedAt !== null ? (r.solvedUnaided ? 'solved' : 'assisted') : r.wrong || r.hintLevel || r.revealed ? 'started' : 'new';
 
 const columns = 'md:grid md:grid-cols-[9.5rem_minmax(0,3fr)_minmax(0,2fr)_6.5rem] md:items-center md:gap-3';
+
+/** Filter choices that are all visible; one is pressed. */
+function Choices({ label, value, set, options }: { label: string; value: string; set: (value: string) => void; options: string[][] }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map(([id, text]) => (
+        <button key={id} type="button" aria-pressed={value === id} className={chip(value === id)} onClick={() => set(id)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function Practice() {
   const { events } = useProgress();
@@ -46,69 +59,60 @@ export default function Practice() {
   const next = recommend(CONTENT, events, now);
   const suggested = OPEN.find((e) => e.id === next.exerciseId);
   const solved = OPEN.filter((e) => map.get(e.id)!.solvedAt !== null).length;
-  const select = `min-w-0 ${field}`;
 
   return (
     <div className={page}>
       <PageHeader
-        eyebrow={`${OPEN.length} practice exercises`}
         title="Exercise Library"
-        intro="Mastery challenges and retention checks are held back until you are ready for them."
-        actions={<span className={`font-mono text-xs ${muted}`}>{solved} / {OPEN.length} solved</span>}
+        eyebrow={`${solved} / ${OPEN.length} solved`}
+        actions={
+          suggested &&
+          next.href && (
+            <>
+              <span className={`text-[13px] ${muted}`}>Next: {suggested.title}</span>
+              <Link className={primary} href={next.href}>
+                Solve now
+                <Icon name="arrow" size={14} />
+              </Link>
+            </>
+          )
+        }
       />
 
-      {suggested && next.href && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-line bg-low px-4 py-3">
-          <span className={`uppercase tracking-wide ${eyebrow}`}>Recommended next</span>
-          <span className="font-medium">{suggested.title}</span>
-          <Link className={`${primary} ml-auto`} href={next.href}>
-            Solve now
-            <Icon name="arrow" size={14} />
-          </Link>
+      <div className="space-y-3">
+        <div className="z-10 space-y-2 border-b border-line bg-bg pb-2 lg:sticky lg:top-0 lg:pt-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              aria-label="Search"
+              placeholder="Search exercises by title or SQL concept…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className={`min-w-0 flex-1 basis-64 ${field}`}
+            />
+            <select aria-label="Topic" value={topic} onChange={(event) => setTopic(event.target.value as AreaId | '')} className={`w-full lg:hidden ${field}`}>
+              <option value="">All topics</option>
+              {AREAS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.title}
+                </option>
+              ))}
+            </select>
+            <Choices label="Level" value={level} set={setLevel} options={[['', 'All levels'], ...Object.entries(LEVELS)]} />
+          </div>
+          <div className="hidden lg:block">
+            <Choices label="Topics" value={topic} set={(v) => setTopic(v as AreaId | '')} options={[['', 'All topics'], ...AREAS.map((a) => [a.id, a.title])]} />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Choices label="Status" value={status} set={(v) => setStatus(v as Status | '')} options={[['', 'Any status'], ...Object.entries(STATUS).map(([v, s]) => [v, s.label])]} />
+            <p role="status" className={`font-mono text-xs ${muted}`}>
+              {matches.length} matching
+            </p>
+          </div>
         </div>
-      )}
-
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
-          <input
-            type="search"
-            aria-label="Search"
-            placeholder="Search exercises by title or SQL concept…"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className={`col-span-2 md:col-span-1 ${field}`}
-          />
-          <select aria-label="Topic" value={topic} onChange={(event) => setTopic(event.target.value as AreaId | '')} className={`${select} md:w-48`}>
-            <option value="">All topics</option>
-            {AREAS.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.title}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Level" value={level} onChange={(event) => setLevel(event.target.value)} className={select}>
-            <option value="">All levels</option>
-            {Object.entries(LEVELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Status" value={status} onChange={(event) => setStatus(event.target.value as Status | '')} className={`col-span-2 md:col-span-1 ${select}`}>
-            <option value="">All statuses</option>
-            {Object.entries(STATUS).map(([value, s]) => (
-              <option key={value} value={value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <p role="status" className={`font-mono text-xs ${muted}`}>
-          {matches.length} matching
-        </p>
 
         <div className={`${card} overflow-hidden`}>
-          <div aria-hidden="true" className={`hidden border-b border-line bg-low px-4 py-2 text-xs font-semibold text-soft ${columns}`}>
+          <div aria-hidden="true" className={`hidden border-b border-line bg-mid px-4 py-2 text-xs font-bold uppercase tracking-wide text-soft ${columns}`}>
             <span>Status</span>
             <span>Exercise</span>
             <span>Topic and concepts</span>
@@ -118,7 +122,7 @@ export default function Practice() {
             {matches.map((e) => {
               const s = STATUS[statusOf(map.get(e.id)!)];
               return (
-                <li key={e.id} className={`relative flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 hover:bg-low ${columns}`}>
+                <li key={e.id} className={`relative flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 transition-colors hover:bg-low hover:shadow-[inset_3px_0_0_var(--brand)] ${columns}`}>
                   <span className={`flex items-center gap-1.5 text-xs ${s.colour}`}>
                     <Icon name={s.icon} size={15} />
                     <span className="sr-only md:not-sr-only">{s.label}</span>

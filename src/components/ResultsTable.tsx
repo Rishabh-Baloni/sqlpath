@@ -25,9 +25,9 @@ export default function ResultsTable({
   highlight?: number[];
 }) {
   return (
-    <div className="max-w-full overflow-auto rounded-sm border border-line bg-paper" tabIndex={0} role="region" aria-label={label}>
+    <div className="max-w-full overflow-auto rounded-md border border-line bg-paper" tabIndex={0} role="region" aria-label={label}>
       <table className="min-w-full whitespace-pre text-left font-mono text-xs">
-        <thead className="sticky top-0 bg-low">
+        <thead className="sticky top-0 bg-mid">
           <tr>
             {highlight && (
               <th scope="col" className="border-b border-line px-2 py-1.5">
@@ -46,7 +46,7 @@ export default function ResultsTable({
             <tr
               key={r}
               data-highlighted={highlight?.includes(r) || undefined}
-              className={`border-b border-line last:border-b-0 ${highlight?.includes(r) ? 'bg-warn-bg text-warn-ink' : ''}`}
+              className={`border-b border-line last:border-b-0 hover:bg-low ${highlight?.includes(r) ? 'bg-warn-bg text-warn-ink' : ''}`}
             >
               {highlight && <td className="px-2 py-1.5">{highlight.includes(r) ? <span aria-label="highlighted">▶</span> : ''}</td>}
               {row.map((cell, i) => (

@@ -42,7 +42,7 @@ export default function PlaygroundWorkspace() {
   const shownIn = (name: Pane) => (pane === name ? '' : 'hidden lg:block');
 
   return (
-    <div className="lg:flex lg:h-screen lg:flex-col">
+    <div className="lg:flex lg:h-[calc(100dvh-2.1rem)] lg:flex-col">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-low px-4 py-2 lg:px-6">
         <h1 className="font-heading text-lg font-semibold">SQL Playground</h1>
         <EngineStatus />
@@ -73,7 +73,7 @@ export default function PlaygroundWorkspace() {
             id={`pane-tab-${id}`}
             aria-selected={pane === id}
             aria-controls={`pane-${id}`}
-            className={`min-h-11 border-b-2 px-2 text-sm font-medium ${pane === id ? 'border-brand text-ink' : 'border-transparent text-soft'}`}
+            className={`min-h-11 border-b-2 px-2 text-sm font-medium ${pane === id ? 'border-brand bg-low font-bold text-brand' : 'border-transparent text-soft'}`}
             onClick={() => setPane(id)}
           >
             {label}
@@ -93,7 +93,7 @@ export default function PlaygroundWorkspace() {
             <span className="font-mono normal-case">{PLAYGROUND.tables.length} {PLAYGROUND.tables.length === 1 ? 'table' : 'tables'}</span>
           </p>
           {PLAYGROUND.tables.map((table, i) => (
-            <details key={table.name} open={i === 0} className="rounded-md border border-line bg-paper">
+            <details key={table.name} open={i === 0} className="rounded-md border border-line bg-paper shadow-card">
               <summary className="flex min-h-10 items-center justify-between gap-2 px-2.5 font-mono text-xs">
                 <span className="font-semibold">{table.name}</span>
                 <span className={muted}>{PLAYGROUND.data[table.name].length} rows</span>
@@ -124,8 +124,7 @@ export default function PlaygroundWorkspace() {
             <pre className={`mt-1 ${code}`}>{schemaSql(PLAYGROUND.tables)}</pre>
           </details>
           <p className={`border-t border-line px-1 pt-3 text-xs ${muted}`}>
-            Changes, including transactions, apply to a temporary copy in your browser and last until you reset or reload the page, or a running query has
-            to be stopped. Nothing here is graded.
+            Changes apply to a temporary copy until you reset, reload or stop a running query. Not graded.
           </p>
         </section>
 
@@ -134,7 +133,7 @@ export default function PlaygroundWorkspace() {
             <div className="lg:min-h-0 lg:flex-1">
               <SqlEditor value={query} schema={COMPLETIONS} onChange={(value) => void repository.saveDraft(ID, value, Date.now())} onRun={run} />
             </div>
-            <p className={`border-b border-line px-4 py-1.5 text-xs ${muted}`}>Ctrl/⌘ + Enter runs. SQLite dialect.</p>
+            <p className={`border-b border-line px-4 py-1.5 text-xs ${muted}`}>Ctrl/⌘ + Enter to run</p>
           </div>
           <div id="pane-results" role="tabpanel" aria-label="Results" className={`min-h-[12rem] lg:min-h-0 lg:flex-1 lg:overflow-y-auto ${shownIn('results')}`}>
             <div aria-live="polite" data-testid="output">

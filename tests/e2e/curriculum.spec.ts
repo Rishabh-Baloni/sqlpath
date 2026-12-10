@@ -67,8 +67,10 @@ test('patterns link to practice, and practice can be searched and filtered @mobi
   await noSidewaysScroll(page);
 
   await page.goto('/practice/');
-  await page.getByLabel('Topic').selectOption({ label: 'Window functions' });
-  await page.getByLabel('Level').selectOption({ label: 'Beginner' });
+  const topic = page.getByRole('combobox', { name: 'Topic' });
+  if (await topic.isVisible()) await topic.selectOption({ label: 'Window functions' });
+  else await button(page, 'Window functions').click();
+  await button(page, 'Beginner').click();
   await expect(page.getByRole('status').filter({ hasText: 'matching' })).toHaveText('3 matching');
   await page.getByLabel('Search').fill('no such words');
   await expect(page.getByRole('status').filter({ hasText: 'matching' })).toHaveText('0 matching');

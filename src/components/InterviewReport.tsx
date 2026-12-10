@@ -43,9 +43,8 @@ export default function InterviewReport({ session, onBack }: { session: Session;
 
   const header = (
     <PageHeader
-      eyebrow={`${MODES[session.start.mode].title} · ${when(session.start.at)}`}
       title="Interview Results"
-      intro={`${DIFFICULTY[session.start.difficulty]} · ${GOALS[session.start.goal]} · ${session.end!.reason === 'expired' ? 'time ran out' : 'finished by you'}`}
+      eyebrow={`${MODES[session.start.mode].title} · ${when(session.start.at)} · ${DIFFICULTY[session.start.difficulty]} · ${GOALS[session.start.goal]} · ${session.end!.reason === 'expired' ? 'time ran out' : 'finished by you'}`}
       actions={<button className={plain} onClick={onBack}>Back to mock interviews</button>}
     />
   );
@@ -68,7 +67,7 @@ export default function InterviewReport({ session, onBack }: { session: Session;
     <div className={page}>
       {header}
       <section aria-label="Overall" className="space-y-3">
-        <div className="grid grid-cols-2 gap-4 border-b border-line pb-5 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 border-b border-line pb-3 md:grid-cols-4">
           <div>
             <p className={label}>Score</p>
             <p className={figure} data-testid="total">{result.points} of {result.max} points</p>
@@ -91,9 +90,8 @@ export default function InterviewReport({ session, onBack }: { session: Session;
           {result.pending ? `, ${result.pending} not graded` : ''}. Time used: {Math.round(result.usedMs / 60_000)} of {MODES[session.start.mode].minutes} minutes.
         </p>
         <p className={`text-[13px] ${muted}`}>
-          A correct SQL problem is worth {POINTS.code} points and a reasoning question {POINTS.quiz}; anything else scores 0. Questions not yet graded are
-          left out of both numbers{result.pending ? ` (${result.pending} not graded)` : ''}. The score is separate from mastery and does not predict any
-          interview.
+          SQL: {POINTS.code} points · reasoning: {POINTS.quiz}
+          {result.pending ? ` · ${result.pending} not graded, left out` : ''}. Separate from mastery.
         </p>
         {repeated > 0 && <p className="font-medium">{repeated} of these questions you had seen before, so part of this was repeated practice.</p>}
         {retry && (
@@ -103,7 +101,7 @@ export default function InterviewReport({ session, onBack }: { session: Session;
         )}
       </section>
 
-      <div className="grid items-start gap-8 border-b border-line pb-8 md:grid-cols-2">
+      <div className="grid items-start gap-6 border-b border-line pb-4 md:grid-cols-2">
         <section aria-label="Topics" className="space-y-3">
           <h2 className={heading}>Topic breakdown</h2>
           <ul className="space-y-2.5">
@@ -157,7 +155,7 @@ function Question({ number, question, session, result }: { number: number; quest
 
   return (
     <article className={`${card} p-4 ${result.outcome === 'incorrect' ? 'border-bad/50' : ''}`} data-testid={`report-${number}`}>
-      <details open={result.outcome !== 'correct'} className="group">
+      <details open className="group">
         <summary className="flex list-none flex-wrap items-center gap-2">
           <Icon name="chevronRight" size={16} className="shrink-0 group-open:rotate-90" />
           <h3 className="flex flex-1 flex-wrap items-center justify-between gap-2 font-heading text-base font-semibold">

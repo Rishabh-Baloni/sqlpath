@@ -22,36 +22,31 @@ export default function PatternsView() {
   const shown = chosen ?? PATTERNS[0];
 
   return (
-    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       {/* On narrower screens the list and the detail take turns. */}
-      <div className={`mx-auto w-full max-w-3xl space-y-6 px-4 py-6 md:px-8 md:py-10 ${chosen ? 'hidden xl:block' : ''}`}>
-        <header className="border-b border-line pb-6">
-          <p className={`mb-1 ${eyebrow}`}>{PATTERNS.length} reusable interview patterns</p>
+      <div className={`mx-auto w-full max-w-3xl space-y-2 px-4 py-4 lg:px-5 ${chosen ? 'hidden lg:block' : ''}`}>
+        <header className="flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2">
           <h1 className={title}>Pattern Library</h1>
-          <p className={`mt-2 text-[15px] ${muted}`}>Problem shapes that come up often, and how to spot them. Pick one to see it in detail.</p>
+          <p className={eyebrow}>{PATTERNS.length} patterns</p>
         </header>
         <nav aria-label="Patterns">
-          <ul className="divide-y divide-line border-b border-line">
+          <ul>
             {PATTERNS.map((p) => (
               <li key={p.id}>
                 <a
                   href={`#${p.id}`}
                   aria-current={p === shown ? 'true' : undefined}
-                  className={`flex items-start gap-3 px-2 py-4 hover:bg-low ${p === shown ? 'xl:bg-low' : ''}`}
+                  className={`flex min-h-11 items-center gap-2 rounded-md px-2.5 py-1 transition-colors lg:min-h-9 ${p === shown ? 'lg:bg-brand lg:text-on-brand lg:shadow-card lg:[&>svg]:text-on-brand' : 'hover:bg-mid'}`}
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-heading text-lg font-semibold">{p.name}</span>
-                    <span className="block">{p.solves}</span>
-                    <span className={`block font-mono text-xs ${muted}`}>Clue: {p.recognise.join(' · ')}</span>
-                  </span>
-                  <Icon name="chevronRight" size={16} className="mt-1 shrink-0 text-brand" />
+                  <span className="min-w-0 flex-1 font-medium">{p.name}</span>
+                  <Icon name="chevronRight" size={14} className="shrink-0 text-brand" />
                 </a>
               </li>
             ))}
           </ul>
         </nav>
       </div>
-      <div className={`border-line bg-paper xl:sticky xl:top-0 xl:h-screen xl:overflow-y-auto xl:border-l ${chosen ? '' : 'hidden xl:block'}`}>
+      <div className={`border-line bg-paper lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-l ${chosen ? '' : 'hidden lg:block'}`}>
         <Detail key={shown.id} pattern={shown} />
       </div>
     </div>
@@ -63,10 +58,10 @@ function Detail({ pattern: p }: { pattern: Pattern }) {
   const needs = unitNeeds(unit);
 
   return (
-    <section aria-label={p.name} className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 md:px-8 md:py-10">
+    <section aria-label={p.name} className="mx-auto w-full max-w-3xl space-y-4 px-4 py-4 lg:px-6">
       <button
         type="button"
-        className={`flex min-h-11 items-center gap-1 text-sm font-medium xl:hidden ${muted}`}
+        className={`flex min-h-11 items-center gap-1 text-sm font-medium lg:hidden ${muted}`}
         onClick={() => {
           history.pushState(null, '', window.location.pathname);
           window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -75,9 +70,9 @@ function Detail({ pattern: p }: { pattern: Pattern }) {
         <Icon name="chevronLeft" size={16} />
         All patterns
       </button>
-      <header className="border-b border-line pb-4">
+      <header className="border-b border-line pb-2">
         <p className={`uppercase tracking-wide ${eyebrow}`}>Pattern detail</p>
-        <h2 className="font-heading text-[28px] font-semibold leading-[34px]">{p.name}</h2>
+        <h2 className="font-heading text-xl font-semibold leading-7">{p.name}</h2>
       </header>
       <div>
         <h3 className="text-sm font-semibold">What it solves</h3>
@@ -91,7 +86,7 @@ function Detail({ pattern: p }: { pattern: Pattern }) {
           ))}
         </ul>
       </div>
-      <dl className="grid gap-4 border-y border-line py-4 sm:grid-cols-2">
+      <dl className="grid gap-4 border-y border-line py-3 sm:grid-cols-2">
         <div>
           <dt className={`text-xs font-medium ${muted}`}>Techniques</dt>
           <dd>{p.techniques}</dd>

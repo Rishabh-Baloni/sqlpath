@@ -250,7 +250,9 @@ test('14: progress saved by Phase 2 is carried over', async ({ page }) => {
   }, fixture as unknown as Record<'events' | 'drafts' | 'positions', object[]>);
 
   await page.goto('/');
-  await expect(page.getByText('Your saved progress is here.')).toBeVisible();
+  // Saved progress skips the first-visit questions.
+  await expect(page.getByTestId('plan')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Welcome: where/ })).toHaveCount(0);
   await page.goto('/progress/');
   await expect(skill(page, 'filtering')).toContainText('Provisionally mastered');
   await expect(skill(page, 'aggregation')).toContainText('Practising');
