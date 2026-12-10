@@ -237,6 +237,26 @@ body {
   }
 }
 
+/* The playground editor fills its panel at every width, with more room around the text. */
+.playground .sql-editor {
+  height: 100%;
+  min-height: 0;
+  border-bottom: 0;
+}
+.playground .sql-editor .cm-editor {
+  height: 100%;
+  font-size: 14px;
+}
+.playground .sql-editor .cm-scroller {
+  line-height: 22px;
+}
+.playground .sql-editor .cm-content {
+  padding: 14px 0;
+}
+.playground .sql-editor .cm-line {
+  padding: 0 14px;
+}
+
 /* Numbers in tables and counters line up. */
 .tabular {
   font-variant-numeric: tabular-nums;

@@ -100,17 +100,17 @@ test('first load, cancelling a query and finishing a full interview', async ({ p
   test.setTimeout(240_000);
   let start = Date.now();
   await page.goto('/playground/');
-  await expect(button(page, 'Run')).toBeEnabled({ timeout: 60_000 });
+  await expect(button(page, 'Run query')).toBeEnabled({ timeout: 60_000 });
   const load = Date.now() - start;
 
   await write(page, EXPENSIVE);
-  await button(page, 'Run').click();
+  await button(page, 'Run query').click();
   await expect(button(page, 'Cancel')).toBeEnabled();
   start = Date.now();
   await button(page, 'Cancel').click();
   await write(page, 'SELECT 1');
-  await expect(button(page, 'Run')).toBeEnabled({ timeout: 60_000 });
-  await button(page, 'Run').click();
+  await expect(button(page, 'Run query')).toBeEnabled({ timeout: 60_000 });
+  await button(page, 'Run query').click();
   await expect(page.getByTestId('output').getByRole('table')).toBeVisible();
   const recover = Date.now() - start;
 

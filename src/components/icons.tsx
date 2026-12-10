@@ -78,6 +78,20 @@ const PATHS = {
     </>
   ),
   archive: <path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4" />,
+  table: <path d="M3 5h18v14H3zM3 10h18M10 10v9" />,
+  database: (
+    <>
+      <ellipse cx="12" cy="6" rx="7" ry="3" />
+      <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="M11 12l8-8M16 7l3 3" />
+    </>
+  ),
+  link: <path d="M10 14l4-4M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2" />,
   panel: <path d="M4 5h16v14H4zM9 5v14" />,
   target: (
     <>

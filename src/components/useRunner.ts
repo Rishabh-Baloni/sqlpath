@@ -44,6 +44,7 @@ export function useRunner() {
     const reply = await getClient().execute(request);
     running.current = false;
     if (generation.current === mine) setOutput({ type: 'run', reply });
+    return reply;
   };
 
   /** Resolves with the report even if the view has moved on, so it can still be recorded. */

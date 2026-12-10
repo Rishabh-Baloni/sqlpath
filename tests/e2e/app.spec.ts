@@ -138,17 +138,18 @@ test('playground keeps changes until reset, and other exercises are unaffected',
   await open(page);
   await choose(page, 'Playground');
   const cells = page.getByRole('region', { name: 'Query result' }).getByRole('cell');
-  const run = async (sql: string) => { await write(page, sql); await button(page, 'Run').click(); };
+  const run = async (sql: string, name = 'Run query') => { await write(page, sql); await button(page, name).click(); };
   await run('DELETE FROM employee WHERE emp_id > 2');
   await expect(output(page)).toContainText('6 row(s) changed');
   await run('SELECT count(*) FROM employee');
   await expect(cells).toHaveText(['2']);
   await button(page, 'Reset database').click();
+  await button(page, 'Yes, reset').click();
   await run('SELECT count(*) FROM employee');
   await expect(cells).toHaveText(['8']);
   await expect(output(page)).toContainText('fresh copy');
   await choose(page, EXERCISES[0].title);
-  await run('SELECT count(*) FROM employees');
+  await run('SELECT count(*) FROM employees', 'Run');
   await expect(cells).toHaveText(['5']);
 });
 
