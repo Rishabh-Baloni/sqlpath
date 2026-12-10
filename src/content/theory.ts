@@ -9,7 +9,7 @@ export interface TheoryTopic {
   id: string;
   title: string;
   /** General ideas, true of relational databases broadly. */
-  notes: string[];
+  notes: { title: string; text: string }[];
   /** How SQLite, which runs here, behaves. */
   sqlite?: string[];
   /** Read-only examples the student can run. */
@@ -38,14 +38,16 @@ export interface Quiz {
 const ORDERS =
   "CREATE TABLE orders(id INTEGER PRIMARY KEY, customer INTEGER, day TEXT, amount INTEGER); CREATE INDEX orders_customer_day ON orders(customer, day); INSERT INTO orders VALUES (1,1,'2024-01-01',10),(2,2,'2024-01-02',20),(3,1,'2024-02-01',30);";
 
+const note = (title: string, text: string) => ({ title, text });
+
 export const THEORY_TOPICS: TheoryTopic[] = [
   {
     id: 'keys', title: 'Keys and constraints',
     notes: [
-      'A primary key identifies each row: unique and not NULL. A table has one primary key, which may use several columns (composite).',
-      'A candidate key is any minimal set of columns that could serve as the key. One is chosen as primary; the others are often declared UNIQUE.',
-      'A foreign key must match a key value in the referenced table, or be NULL. It stops rows from pointing at things that do not exist.',
-      'Other constraints: NOT NULL, UNIQUE, CHECK (a condition each row must meet) and DEFAULT (a value used when none is given).',
+      note('Primary key', 'A primary key identifies each row: unique and not NULL. A table has one primary key, which may use several columns (composite).'),
+      note('Candidate key', 'A candidate key is any minimal set of columns that could serve as the key. One is chosen as primary; the others are often declared UNIQUE.'),
+      note('Foreign key', 'A foreign key must match a key value in the referenced table, or be NULL. It stops rows from pointing at things that do not exist.'),
+      note('Other constraints', 'Other constraints: NOT NULL, UNIQUE, CHECK (a condition each row must meet) and DEFAULT (a value used when none is given).'),
     ],
     sqlite: [
       'Foreign keys are checked only when PRAGMA foreign_keys = ON.',
@@ -55,19 +57,22 @@ export const THEORY_TOPICS: TheoryTopic[] = [
   {
     id: 'normalisation', title: 'Normalisation (1NF to 3NF)',
     notes: [
-      'Normalisation removes repeated facts so that each is stored once and cannot disagree with itself.',
-      '1NF: each column holds one value, with no lists or repeating groups.',
-      '2NF: 1NF, and every non-key column depends on the whole key, not just part of a composite key.',
-      '3NF: 2NF, and non-key columns do not depend on other non-key columns.',
-      'Reporting databases often denormalise on purpose to avoid joins, accepting the cost of keeping copies in step.',
+      note('Why normalise', 'Normalisation removes repeated facts so that each is stored once and cannot disagree with itself.'),
+      note('First normal form (1NF)', 'Each column holds one value, with no lists or repeating groups.'),
+      note('Second normal form (2NF)', '1NF, and every non-key column depends on the whole key, not just part of a composite key.'),
+      note('Third normal form (3NF)', '2NF, and non-key columns do not depend on other non-key columns.'),
+      note('Denormalising on purpose', 'Reporting databases often denormalise on purpose to avoid joins, accepting the cost of keeping copies in step.'),
     ],
   },
   {
     id: 'transactions', title: 'Transactions and ACID',
     notes: [
-      'A transaction is a group of changes that succeeds or fails as one. BEGIN starts it, COMMIT keeps it, ROLLBACK discards it.',
-      'Atomicity: all or nothing. Consistency: constraints hold before and after. Isolation: concurrent transactions do not see each other’s unfinished work (to a chosen degree). Durability: committed changes survive a crash.',
-      'A deadlock is two transactions each waiting for a lock the other holds. The database cancels one; applications retry. Locking things in the same order reduces deadlocks.',
+      note('Transactions', 'A transaction is a group of changes that succeeds or fails as one. BEGIN starts it, COMMIT keeps it, ROLLBACK discards it.'),
+      note('Atomicity', 'All or nothing.'),
+      note('Consistency', 'Constraints hold before and after.'),
+      note('Isolation', 'Concurrent transactions do not see each other’s unfinished work (to a chosen degree).'),
+      note('Durability', 'Committed changes survive a crash.'),
+      note('Deadlock', 'A deadlock is two transactions each waiting for a lock the other holds. The database cancels one; applications retry. Locking things in the same order reduces deadlocks.'),
     ],
     sqlite: [
       'Without BEGIN, each statement is its own transaction.',
@@ -77,20 +82,22 @@ export const THEORY_TOPICS: TheoryTopic[] = [
   {
     id: 'isolation', title: 'Isolation levels',
     notes: [
-      'Dirty read: seeing another transaction’s uncommitted change. Non-repeatable read: the same row reads differently the second time. Phantom read: the same search finds new rows the second time.',
-      'In the SQL standard: READ UNCOMMITTED allows all three; READ COMMITTED prevents dirty reads; REPEATABLE READ also prevents non-repeatable reads; SERIALIZABLE prevents all three.',
-      'Real databases differ from the table in the standard. For example, PostgreSQL never shows dirty reads, and MySQL InnoDB’s default is REPEATABLE READ.',
-      'Stronger isolation means more waiting or more retries.',
+      note('Dirty read', 'Seeing another transaction’s uncommitted change.'),
+      note('Non-repeatable read', 'The same row reads differently the second time.'),
+      note('Phantom read', 'The same search finds new rows the second time.'),
+      note('Levels in the standard', 'In the SQL standard: READ UNCOMMITTED allows all three; READ COMMITTED prevents dirty reads; REPEATABLE READ also prevents non-repeatable reads; SERIALIZABLE prevents all three.'),
+      note('Real databases differ', 'Real databases differ from the table in the standard. For example, PostgreSQL never shows dirty reads, and MySQL InnoDB’s default is REPEATABLE READ.'),
+      note('The trade-off', 'Stronger isolation means more waiting or more retries.'),
     ],
     sqlite: ['Transactions are serializable by default; the isolation levels above cannot be selected in the same way.'],
   },
   {
     id: 'indexes', title: 'Indexes',
     notes: [
-      'An index is a sorted structure that lets the database find rows without reading the whole table.',
-      'It speeds up matching, ranges, joins and some sorting. It costs space and makes writes slower, because the index must be updated too.',
-      'A composite index on (customer, day) helps searches on customer, or on customer and day. It usually does not help a search on day alone, as a phone book sorted by surname does not help you find a first name.',
-      'Wrapping an indexed column in a function usually prevents the index from being used for that condition.',
+      note('What an index is', 'An index is a sorted structure that lets the database find rows without reading the whole table.'),
+      note('What it costs and gains', 'It speeds up matching, ranges, joins and some sorting. It costs space and makes writes slower, because the index must be updated too.'),
+      note('Composite indexes', 'A composite index on (customer, day) helps searches on customer, or on customer and day. It usually does not help a search on day alone, as a phone book sorted by surname does not help you find a first name.'),
+      note('Functions on indexed columns', 'Wrapping an indexed column in a function usually prevents the index from being used for that condition.'),
     ],
     sqlite: ['EXPLAIN QUERY PLAN shows "SCAN" for reading every row and "SEARCH … USING INDEX" when an index narrows the search. The exact wording varies between versions.'],
     demos: [
@@ -102,11 +109,11 @@ export const THEORY_TOPICS: TheoryTopic[] = [
   {
     id: 'optimisation', title: 'Reading and improving queries',
     notes: [
-      'Filter early and only fetch the columns and rows you need. Remove joins whose columns and effect you do not use, but check that the join was not also filtering.',
-      'Prefer conditions that compare the bare column: a date range rather than a function applied to every date.',
-      'EXISTS can stop at the first match. Whether it beats IN or a join depends on the database and the data; many optimisers treat them alike.',
-      'Compare approaches by reading their plans and testing with realistic data. One timing on a tiny table proves nothing.',
-      'Readable queries are easier to check and change. Optimise what measurement shows to be slow. Nothing in this application grades speed.',
+      note('Fetch only what you need', 'Filter early and only fetch the columns and rows you need. Remove joins whose columns and effect you do not use, but check that the join was not also filtering.'),
+      note('Compare the bare column', 'Prefer conditions that compare the bare column: a date range rather than a function applied to every date.'),
+      note('EXISTS, IN and joins', 'EXISTS can stop at the first match. Whether it beats IN or a join depends on the database and the data; many optimisers treat them alike.'),
+      note('Measure before judging', 'Compare approaches by reading their plans and testing with realistic data. One timing on a tiny table proves nothing.'),
+      note('Readability first', 'Readable queries are easier to check and change. Optimise what measurement shows to be slow. Nothing in this application grades speed.'),
     ],
     demos: [
       { title: 'A range keeps the index usable', setup: ORDERS, sql: "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer = 1 AND day >= '2024-01-01' AND day < '2024-02-01'", note: 'Both parts of the index are used.' },
@@ -116,25 +123,25 @@ export const THEORY_TOPICS: TheoryTopic[] = [
   {
     id: 'design', title: 'Views, design and removing data',
     notes: [
-      'A view is a saved query that can be used like a table. It stores no rows of its own (unlike a materialised view, which some databases offer).',
-      'Design: one table per kind of thing; a linking table for many-to-many; foreign keys on the "many" side of one-to-many.',
-      'OLTP systems run many small reads and writes and are usually normalised. OLAP systems run large analytical queries over history and are often denormalised, for example into star schemas.',
-      'DELETE removes chosen rows (all, if there is no WHERE). TRUNCATE empties a table quickly, with fewer options. DROP removes the table itself, structure included. Whether TRUNCATE and DROP can be rolled back depends on the database.',
+      note('Views', 'A view is a saved query that can be used like a table. It stores no rows of its own (unlike a materialised view, which some databases offer).'),
+      note('Table design', 'Design: one table per kind of thing; a linking table for many-to-many; foreign keys on the "many" side of one-to-many.'),
+      note('OLTP and OLAP', 'OLTP systems run many small reads and writes and are usually normalised. OLAP systems run large analytical queries over history and are often denormalised, for example into star schemas.'),
+      note('DELETE, TRUNCATE and DROP', 'DELETE removes chosen rows (all, if there is no WHERE). TRUNCATE empties a table quickly, with fewer options. DROP removes the table itself, structure included. Whether TRUNCATE and DROP can be rolled back depends on the database.'),
     ],
     sqlite: ['SQLite has no TRUNCATE statement and no materialised views.'],
   },
   {
     id: 'dialects', title: 'Differences between databases',
     notes: [
-      'Row limits: LIMIT (SQLite, PostgreSQL, MySQL), TOP or OFFSET … FETCH (SQL Server).',
-      'Joining text: || (standard, SQLite, PostgreSQL); CONCAT() (MySQL, where || usually means OR).',
-      'Date functions differ widely: strftime (SQLite), EXTRACT and date_trunc (PostgreSQL), DATE_FORMAT (MySQL).',
-      'NULL sort position differs: first by default ascending in SQLite and MySQL, last in PostgreSQL and Oracle.',
-      'State your database in an interview, and say when you are unsure of a function name.',
+      note('Row limits', 'Row limits: LIMIT (SQLite, PostgreSQL, MySQL), TOP or OFFSET … FETCH (SQL Server).'),
+      note('Joining text', 'Joining text: || (standard, SQLite, PostgreSQL); CONCAT() (MySQL, where || usually means OR).'),
+      note('Date functions', 'Date functions differ widely: strftime (SQLite), EXTRACT and date_trunc (PostgreSQL), DATE_FORMAT (MySQL).'),
+      note('Where NULL sorts', 'NULL sort position differs: first by default ascending in SQLite and MySQL, last in PostgreSQL and Oracle.'),
+      note('In an interview', 'State your database in an interview, and say when you are unsure of a function name.'),
     ],
     sqlite: ['SQLite lets a column hold values of other types than declared (type affinity), and allows columns in SELECT that are neither grouped nor aggregated. Many databases reject both.'],
   },
-  { id: 'reasoning', title: 'Predict and debug', notes: ['Read each query carefully: decide what it returns, or which replacement does what is asked. These check understanding; they do not replace writing queries.'] },
+  { id: 'reasoning', title: 'Predict and debug', notes: [note('How to approach these', 'Read each query carefully: decide what it returns, or which replacement does what is asked. These check understanding; they do not replace writing queries.')] },
 ];
 
 const T = 'CREATE TABLE t(id INTEGER, grp TEXT, v INTEGER); INSERT INTO t VALUES (1,\'a\',5),(2,\'a\',NULL),(3,\'b\',5);';

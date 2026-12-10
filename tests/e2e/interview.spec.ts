@@ -215,7 +215,7 @@ test('two tabs: one edits at a time, a takeover keeps the newest answer, and it 
 test('a theory question that was shown is not called unseen later', async ({ page }) => {
   await clock(page);
   await page.goto('/theory/');
-  await expect(page.getByRole('heading', { name: 'Questions' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Question 1 of/ })).toBeVisible();
   await page.goto('/settings/');
   const waiting = page.waitForEvent('download');
   await button(page, 'Download backup').click();

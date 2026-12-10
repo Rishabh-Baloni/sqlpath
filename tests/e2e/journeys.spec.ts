@@ -301,7 +301,7 @@ test('navigation reaches every section and the licence texts are served', async 
   // One navigation rail holds every section.
   const sections = [
     ['Learn', 'Learning Path'], ['Overview', 'Progress'], ['Revision', 'Revision'], ['Mistakes', 'Mistake Notebook'], ['Settings', 'Settings'],
-    ['Exercises', 'Exercise Library'], ['Playground', 'SQL Playground'], ['Patterns', 'Pattern Library'], ['Theory', 'Theory and query reasoning'],
+    ['Exercises', 'Exercise Library'], ['Playground', 'SQL Playground'], ['Patterns', 'Pattern Library'], ['Theory', 'Theory'],
     ['Interview', 'Mock Interview'],
   ];
   for (const [name, title] of sections) {
