@@ -90,7 +90,7 @@ test('1-4, 6-9: configure, answer, resume, finish early and review', async ({ pa
   for (let i = 0; i < 2; i++) {
     await page.goto('/interview/');
     await expect(page.getByTestId('history-row')).toHaveCount(1);
-    await button(page, 'View report').click();
+    await button(page, 'View results').click();
     await expect(page.getByTestId('total')).toHaveText('10 of 40 points');
   }
   await page.goto('/settings/');
@@ -181,7 +181,8 @@ test('time running out is noticed on any page, and the answers are graded there'
   await page.goto('/');
   await expect(page.getByRole('status').filter({ hasText: 'A mock interview is running' })).toHaveCount(0);
   await page.goto('/interview/');
-  await expect(page.getByTestId('history-row')).toContainText('time ran out · 10 of 25 points', { timeout: 30_000 });
+  await expect(page.getByTestId('history-row')).toContainText('10 of 25 points', { timeout: 30_000 });
+  await expect(page.getByTestId('history-row')).toContainText('time ran out');
 });
 
 test('two tabs: one edits at a time, a takeover keeps the newest answer, and it ends once', async ({ page, context }) => {
