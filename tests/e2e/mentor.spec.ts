@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DIAGNOSTIC } from '../../src/content/diagnostic';
 import fixture from '../fixtures/phase2-storage.json';
-import { button, exercise, fail, noSidewaysScroll, recommendation, solve, submit, write } from './helpers';
+import { button, exercise, fail, noSidewaysScroll, recommendation, solve, submit, write, openPlan } from './helpers';
 
 const DAY = 86_400_000;
 const planItems = (page: Page) => page.getByTestId('plan-item');
@@ -59,6 +59,7 @@ async function finishDiagnostic(page: Page, correct: (area: string) => boolean) 
 test('1: onboarding shapes the starting point', async ({ page }) => {
   await onboard(page, { experience: 'basic', goal: 'analyst', deadline: '30', minutes: '60' });
   await expect(recommendation(page)).toContainText('Short diagnostic');
+  await page.goto('/progress/');
   await expect(page.getByTestId('goal')).toContainText('Data analyst · 60 minutes a day · 30 days until');
   await expect(page.getByTestId('skill-filtering')).toContainText('Not assessed');
   await page.reload();
@@ -71,7 +72,11 @@ test('2: onboarding can be skipped', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /^Welcome/ })).toHaveCount(0);
   await expect(recommendation(page)).toContainText('Lesson: Tables and SELECT');
   await page.reload();
+  await expect(recommendation(page)).toBeVisible();
+  await page.goto('/progress/');
   await expect(page.getByTestId('goal')).toContainText('No goal set · 30 minutes a day · no deadline');
+  await page.goto('/');
+  await expect(recommendation(page)).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Welcome/ })).toHaveCount(0);
 });
 
@@ -108,6 +113,7 @@ test('5: an intermediate student can pass over explanations, but gets no mastery
   await expect(page.getByTestId('diagnostic-gaps')).not.toHaveText(/none$/);
   await page.goto('/');
   await expect(recommendation(page)).toContainText(/Independent practice|Harder practice/);
+  await page.goto('/progress/');
   await expect(skill(page, 'filtering')).toContainText('Learning');
   await expect(skill(page, 'filtering')).toContainText('Solved without help: 0');
 });
@@ -133,14 +139,15 @@ test('7: different histories give different recommendations', async ({ page, bro
   await page.goto('/exercise/leftjoin-department-headcount/');
   await fail(page, 'leftjoin-department-headcount');
   await page.goto('/');
-  const struggling = await recommendation(page).innerText();
+  await expect(recommendation(page)).toBeVisible();
+  const struggling = (await recommendation(page).textContent())!;
 
   const other = await (await browser.newContext()).newPage();
   await solve(other, 'filter-eng-sales-salary');
   await solve(other, 'null-email-only');
   await other.goto('/');
   await expect(recommendation(other)).toContainText('practice');
-  expect(await recommendation(other).innerText()).not.toBe(struggling);
+  expect(await recommendation(other).textContent()).not.toBe(struggling);
   expect(struggling).toContain('Observed');
   await other.context().close();
 });
@@ -149,7 +156,7 @@ test('8: changing the deadline changes the outlook', async ({ page }) => {
   await onboard(page, { experience: 'new', minutes: '15' });
   await expect(page.getByTestId('outlook')).toHaveCount(0);
   await changePreference(page, 'Deadline', '7');
-  await page.goto('/');
+  await page.goto('/progress/');
   await expect(page.getByTestId('goal')).toContainText('7 days until');
   await expect(page.getByTestId('outlook')).toContainText('will probably not be reached');
   await expect(page.getByTestId('goal')).toContainText('cannot tell you that you are ready');
@@ -157,6 +164,7 @@ test('8: changing the deadline changes the outlook', async ({ page }) => {
 
 test('9: changing daily time resizes the plan', async ({ page }) => {
   await onboard(page, { experience: 'new', minutes: '120' });
+  await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   const long = await planItems(page).count();
   await changePreference(page, 'Time per day', '15');
@@ -178,6 +186,7 @@ test('11: after missed days there is a fresh plan and no backlog', async ({ page
   await onboard(page, { experience: 'new', minutes: '30' });
   await solve(page, 'g-select-price-list');
   await page.goto('/');
+  await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   await page.clock.setFixedTime(Date.now() + 9 * DAY);
   await page.reload();
@@ -192,9 +201,10 @@ test('12: help on every solve earns no mastery challenge', async ({ page }) => {
     await submit(page, exercise(id).reference, 'Accepted');
   }
   await page.goto('/');
+  await expect(recommendation(page)).toContainText('without');
+  await page.goto('/progress/');
   await expect(skill(page, 'filtering')).toContainText('Solved without help: 0');
   await expect(skill(page, 'filtering')).not.toContainText('Mastery challenge available');
-  await expect(recommendation(page)).toContainText('without');
 });
 
 test('13: running out of fresh challenges keeps progress and needs no reset', async ({ page }) => {
@@ -209,10 +219,10 @@ test('13: running out of fresh challenges keeps progress and needs no reset', as
     await expect(page.getByTestId('solution')).toBeVisible();
   }
   await page.goto('/');
-  await expect(skill(page, 'filtering')).toContainText('No fresh mastery challenge left');
-  await expect(skill(page, 'filtering')).toContainText('Solved without help: 3');
   await expect(recommendation(page)).not.toContainText('Mastery challenge:');
   await page.goto('/progress/');
+  await expect(skill(page, 'filtering')).toContainText('Every mastery challenge here has been used');
+  await expect(skill(page, 'filtering')).toContainText('Solved without help: 3');
   await expect(page.getByRole('region', { name: 'Fundamentals and filtering' })).toContainText('Your evidence is kept');
 });
 
@@ -241,6 +251,7 @@ test('14: progress saved by Phase 2 is carried over', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.getByText('Your saved progress is here.')).toBeVisible();
+  await page.goto('/progress/');
   await expect(skill(page, 'filtering')).toContainText('Provisionally mastered');
   await expect(skill(page, 'aggregation')).toContainText('Practising');
   await expect(skill(page, 'joins')).toContainText('Needs reinforcement');
@@ -255,11 +266,14 @@ test('14: progress saved by Phase 2 is carried over', async ({ page }) => {
 
 test('15: plan and preferences survive a refresh', async ({ page }) => {
   await onboard(page, { experience: 'new', goal: 'software', minutes: '60' });
+  await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   const before = await planItems(page).allInnerTexts();
   await page.reload();
+  await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   expect(await planItems(page).allInnerTexts()).toEqual(before);
+  await page.goto('/progress/');
   await expect(page.getByTestId('goal')).toContainText('Software engineering');
 });
 
@@ -272,9 +286,10 @@ test('16: choosing a topic keeps progress and can be undone', async ({ page }) =
   await page.goto('/');
   await expect(page.getByTestId('focus')).toContainText('You chose: Joins');
   await expect(recommendation(page)).toContainText(/Combining tables|join/i);
-  await expect(skill(page, 'filtering')).toContainText('Solved without help: 1');
   await button(page, 'Resume the recommended path').click();
-  await expect(page.getByTestId('focus')).toContainText('recommended path');
+  await expect(page.getByTestId('focus')).toHaveCount(0);
+  await page.goto('/progress/');
+  await expect(skill(page, 'filtering')).toContainText('Solved without help: 1');
 });
 
 test('17: an engine fault during the diagnostic records nothing', async ({ page, context }) => {
@@ -294,6 +309,7 @@ test('18: onboarding, diagnostic, dashboard and preferences fit a narrow screen 
   await page.goto('/');
   await noSidewaysScroll(page);
   await onboard(page, { experience: 'basic', deadline: '7', minutes: '30' });
+  await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   await noSidewaysScroll(page);
   await page.goto('/diagnostic/');
@@ -314,6 +330,7 @@ test('18: onboarding, diagnostic, dashboard and preferences fit a narrow screen 
 
 test('a finished plan can be extended', async ({ page }) => {
   await onboard(page, { experience: 'new', minutes: '15' });
+  await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   // Complete whatever a fifteen-minute first day holds.
   await page.goto('/learn/select-basics/#mistakes');
@@ -322,6 +339,7 @@ test('a finished plan can be extended', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('plan')).toContainText('Today’s plan is complete');
   const before = await planItems(page).count();
+  await openPlan(page);
   await button(page, 'Add more for today').click();
   await expect.poll(() => planItems(page).count()).toBeGreaterThan(before);
 });
@@ -331,11 +349,13 @@ test('a returning student can revise from an empty editor', async ({ page }) => 
   await solve(page, id);
   await page.clock.setFixedTime(Date.now() + 10 * DAY);
   await page.goto('/');
+  await openPlan(page);
   await planItems(page).getByRole('link', { name: `Revision: ${exercise(id).title}` }).click();
   await expect(page.getByRole('note').filter({ hasText: 'adds no new evidence' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'SQL query' })).toHaveText('');
   await submit(page, exercise(id).reference, 'Accepted');
   await page.goto('/');
   await expect(planItems(page).filter({ hasText: 'Revision:' })).toHaveAttribute('data-done', 'true');
+  await page.goto('/progress/');
   await expect(skill(page, 'filtering')).toContainText('Solved without help: 1');
 });

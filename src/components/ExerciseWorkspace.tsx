@@ -208,7 +208,12 @@ export default function ExerciseWorkspace({ exercise }: { exercise: Exercise }) 
               </>
             )}
           </div>
+        </div>
+        {/* On a narrow screen, help is available while reading the problem as well as beside the results. */}
+        <div className={pane === 'editor' ? 'hidden lg:block' : ''}>
           <Help key={draftKey} exercise={exercise} record={record} again={again} />
+        </div>
+        <div className={shownIn('results')}>
           {!isReserved(exercise) && exercise.area && <OtherLevel exercise={exercise} />}
         </div>
       </section>

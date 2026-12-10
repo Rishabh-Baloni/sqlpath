@@ -35,7 +35,9 @@ test('A: a beginner learns, practises, proves mastery and is sent onwards', asyn
   test.slow();
   await dashboard(page);
   await expect(recommendation(page)).toContainText('Lesson: Tables and SELECT');
+  await page.goto('/progress/');
   await expect(state(page)).toHaveText('Not assessed');
+  await dashboard(page);
   await recommendation(page).getByRole('link', { name: /^(Start|Continue)$/ }).click();
 
   await expect(page.getByRole('heading', { name: 'The problem' })).toBeVisible();
@@ -59,8 +61,9 @@ test('A: a beginner learns, practises, proves mastery and is sent onwards', asyn
 
   await reachProvisional(page);
   await dashboard(page);
-  await expect(state(page)).toHaveText('Provisionally mastered');
   await expect(recommendation(page)).toContainText(/Counting and totals/);
+  await page.goto('/progress/');
+  await expect(state(page)).toHaveText('Provisionally mastered');
 });
 
 test('B: repeated NULL mistakes lead to review, different practice and back', async ({ page }) => {
@@ -74,8 +77,9 @@ test('B: repeated NULL mistakes lead to review, different practice and back', as
   await expect(next(page)).toContainText('reviewing the lesson');
   await expect(next(page).getByRole('link', { name: /Review the explanation/ })).toBeVisible();
 
-  await dashboard(page);
+  await page.goto('/progress/');
   await expect(state(page)).toHaveText('Needs reinforcement');
+  await dashboard(page);
   // Two of the three answers contain "= NULL", so that mistake is named.
   await expect(recommendation(page)).toContainText('Review one mistake: Writing = NULL instead of IS NULL');
   await recommendation(page).getByRole('link', { name: /^(Start|Continue)$/ }).click();
@@ -90,7 +94,7 @@ test('B: repeated NULL mistakes lead to review, different practice and back', as
   await recommendation(page).getByRole('link', { name: /^(Start|Continue)$/ }).click();
   await submit(page, exercise('ind-active-cities').reference, 'Accepted');
   // The struggle is settled, and the earlier evidence now adds up to three covering solves.
-  await dashboard(page);
+  await page.goto('/progress/');
   await expect(state(page)).toHaveText('Mastery challenge available');
 });
 
@@ -104,9 +108,10 @@ test('C: a hint-assisted solve is learning, not independent evidence', async ({ 
   await submit(page, exercise(id).reference, 'Accepted');
   await expect(next(page)).toContainText('solved with help');
   await dashboard(page);
+  await expect(recommendation(page)).not.toContainText(exercise(id).title);
+  await page.goto('/progress/');
   await expect(page.getByTestId('skill-filtering')).toContainText('Solved without help: 0');
   await expect(page.getByTestId('skill-filtering')).toContainText('Solved with help: 1');
-  await expect(recommendation(page)).not.toContainText(exercise(id).title);
 });
 
 test('D: viewing the solution stays recorded and cannot be undone by resubmitting', async ({ page }) => {
@@ -133,7 +138,7 @@ test('D: viewing the solution stays recorded and cannot be undone by resubmittin
   await button(page, 'Submit').click();
   await expect(next(page)).toContainText('not counted again');
   await submit(page, `${exercise(id).reference} -- again`, 'Accepted');
-  await dashboard(page);
+  await page.goto('/progress/');
   await expect(page.getByTestId('skill-filtering')).toContainText('Solved without help: 0');
 });
 
@@ -145,8 +150,9 @@ test('E: an experienced student reaches a mastery check without reading lessons'
   await solve(page, INDEPENDENT[1]);
   await solve(page, INDEPENDENT[2]);
   await dashboard(page);
-  await expect(state(page)).toHaveText('Mastery challenge available');
   await expect(recommendation(page)).toContainText('Mastery challenge');
+  await page.goto('/progress/');
+  await expect(state(page)).toHaveText('Mastery challenge available');
   // Reserved challenges are never offered in open practice.
   await page.goto('/practice/');
   await expect(page.getByLabel('Exercise')).not.toContainText(exercise('m-filter-library').title);
@@ -173,7 +179,7 @@ test('F: a returning student finds the lesson step and draft where they were', a
   const again = await context.newPage();
   await dashboard(again);
   await expect(recommendation(again)).toContainText('Continue: Tables and SELECT');
-  await again.getByTestId('focus').getByRole('link', { name: 'Tables and SELECT' }).click();
+  await recommendation(again).getByRole('link', { name: 'Continue', exact: true }).click();
   await expect(again.getByText('Step 2 of 3')).toBeVisible();
   await again.goto('/exercise/filter-eng-sales-salary/');
   await expect(again.getByRole('textbox', { name: 'SQL query' })).toHaveText('SELECT name -- unfinished');
@@ -183,28 +189,30 @@ test('G: a failed retention check brings targeted reinforcement', async ({ page 
   test.slow();
   await reachProvisional(page);
   await page.clock.setFixedTime(Date.now() + 25 * HOUR);
-  await dashboard(page);
+  await page.goto('/progress/');
   await expect(state(page)).toHaveText('Revision due');
+  await dashboard(page);
   await expect(recommendation(page)).toContainText('Retention check');
   await recommendation(page).getByRole('link', { name: /^(Start|Continue)$/ }).click();
   await button(page, 'Start challenge').click();
   await fail(page, 'r-filter-grades');
   await expect(next(page)).toContainText('can no longer count');
   await dashboard(page);
-  await expect(state(page)).toHaveText('Needs reinforcement');
   await expect(recommendation(page)).toContainText(/Review( one mistake)?:/);
+  await page.goto('/progress/');
+  await expect(state(page)).toHaveText('Needs reinforcement');
 });
 
 test('H: passing the later retention check gives mastery', async ({ page }) => {
   test.slow();
   await reachProvisional(page);
-  await dashboard(page);
+  await page.goto('/progress/');
   await expect(page.getByTestId('skill-filtering')).toContainText('Retention check opens');
   await page.clock.setFixedTime(Date.now() + 25 * HOUR);
   await takeChallenge(page, 'r-filter-grades');
   await submit(page, exercise('r-filter-grades').reference, 'Accepted');
   await expect(next(page)).toContainText('Retention check passed');
-  await dashboard(page);
+  await page.goto('/progress/');
   await expect(state(page)).toHaveText('Mastered');
 });
 
@@ -289,14 +297,18 @@ test('navigation reaches every section and the licence texts are served', async 
   page.on('console', (m) => { if (m.type() === 'error') failures.push(m.text()); });
   await dashboard(page);
   const nav = page.getByRole('navigation', { name: 'Main' });
+  // Six destinations; the related pages are tabs inside Progress and Practice.
+  const tabs = page.getByRole('navigation', { name: 'Section' });
   const sections = [
-    ['Learning Path', 'Learning Path'], ['Revision', 'Revision'], ['Mistake Notebook', 'Mistake Notebook'], ['Progress', 'Progress'],
-    ['Settings', 'Settings'], ['SQL Playground', 'Playground'],
+    ['Learn', 'Learn'], ['Progress', 'Progress'], ['Revision', 'Revision'], ['Mistakes', 'Mistakes'], ['Settings', 'Settings'],
+    ['Practice', ''], ['Playground', 'Playground'], ['Patterns', 'Pattern Library'], ['Theory', 'Theory and query reasoning'],
   ];
   for (const [name, title] of sections) {
-    await nav.getByRole('link', { name, exact: true }).click();
-    await expect(heading(page, title)).toBeVisible();
+    const inTabs = ['Revision', 'Mistakes', 'Playground', 'Patterns', 'Theory'].includes(name);
+    await (inTabs ? tabs : nav).getByRole('link', { name, exact: true }).click();
+    if (title) await expect(heading(page, title)).toBeVisible();
   }
+  await expect(nav.getByRole('link')).toHaveText(['Home', 'Learn', 'Practice', 'Interview', 'Progress', 'Settings']);
   await nav.getByRole('link', { name: 'Practice', exact: true }).click();
   await expect(page.getByLabel('Exercise')).toBeVisible();
   const licences = await request.get('/third-party-licences.txt');

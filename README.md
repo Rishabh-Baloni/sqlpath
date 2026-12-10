@@ -2,8 +2,6 @@
 
 A browser-based SQL course and interview practice tool. It teaches SQL from filtering to window functions and common interview patterns, runs and grades queries entirely in your browser, and keeps your progress there. There is no account and no server.
 
-**Status:** release candidate for local testing. Not publicly deployed.
-
 ## The problem
 Reading about SQL, or copying a solution, feels like progress but does not show that you can solve an unfamiliar question yourself. SQLMentor separates guided practice from independent work, checks later whether it stayed with you, and says when the evidence is not enough to know.
 
@@ -11,6 +9,7 @@ Reading about SQL, or copying a solution, feels like progress but does not show 
 - 32 lessons with step-by-step demonstrations, runnable examples and common mistakes
 - 174 coding exercises: 38 guided, 48 independent, 35 mastery challenges, 33 retention checks, 18 interview-only and 2 open practice
 - 44 theory and reasoning questions (36 on the Theory page, 8 kept for interviews), 20 diagnostic questions, 14 interview patterns
+- Six sections: Home, Learn, Practice, Interview, Progress and Settings
 - Optional onboarding, adaptive diagnostic, a recommended next activity and a daily plan, each saying why
 - Progressive hints and solutions on request, recorded as assisted
 - Mistake notebook, spaced practice reviews and pre-interview revision
@@ -34,12 +33,12 @@ Next.js (static export) · React · TypeScript · Tailwind CSS · CodeMirror 6 �
 More detail: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Run it
-Needs Node.js 22.12 or newer.
+Needs Node.js 22.
 
 ```bash
 npm ci
 npm run build    # static site in ./out
-npm start        # serve ./out at http://127.0.0.1:3000 with the production headers
+npm start        # serve ./out at http://127.0.0.1:3000 with the headers from vercel.json
 npm run dev      # development server, http://localhost:3000
 ```
 
@@ -68,20 +67,12 @@ Queries and progress are not sent anywhere; the production security policy allow
 - Tested in Chromium and Firefox. Safari/WebKit, physical phones and screen readers are not tested.
 
 ## Deployment
-**Do not publish until the licensing question below is settled.**
+The site is static files on [Vercel](https://vercel.com) (Hobby plan): no server code, database or environment variables. `vercel.json` sets the build, the `out/` directory, trailing slashes, security headers and caching.
 
-The site is static files; `wrangler.jsonc` deploys them as [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/) with no Worker script, database or paid service. Cloudflare documents static asset requests as free and unlimited, with limits of 20,000 files and 25 MiB per file on the free plan (check current terms). `public/_headers` sets the security and caching headers.
-
-```bash
-npm ci && npm test && npm run build
-npx wrangler login     # your Cloudflare account
-npx wrangler deploy    # publishes ./out
-```
-
-The configuration was run locally with `wrangler dev` (Wrangler 4.172, Chromium and Firefox suites passing against it): nested routes, redirects, the `.wasm` type, the headers, SQL execution, mock interviews and progress persistence all worked. It has **not been deployed to Cloudflare**. After a first deploy, check that a nested page reloads, a query runs, the `.wasm` file is served as `application/wasm`, and the browser console shows no policy errors. Any other static host works if it serves `index.html` for folders and the same headers.
+Import the repository in Vercel (or run `npx vercel`), keep the settings from `vercel.json`, and choose the project name. After a deploy, check that a nested page reloads, a query runs and the browser console shows no policy errors. Progress is stored per address, so changing the domain starts empty; move it with a backup from Settings.
 
 ## Licensing
-No licence has been chosen, so no reuse rights are granted. Before publishing, the owner of the original repository must confirm ownership and decide on a licence. Third-party licence texts are built into the site at `/third-party-licences.txt`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+No licence has been chosen, so no reuse rights are granted. Third-party licence texts are built into the site at `/third-party-licences.txt`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Documents
 [Architecture](ARCHITECTURE.md) · [Curriculum](CURRICULUM.md) · [Content guide](CONTENT_GUIDE.md)

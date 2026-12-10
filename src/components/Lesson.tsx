@@ -70,7 +70,7 @@ export default function Lesson({ unit }: { unit: Unit }) {
   return (
     <article>
       <div className="space-y-3 border-b border-gray-200 bg-white px-4 pb-4 pt-4 dark:border-gray-800 dark:bg-gray-900 md:px-6">
-        <Breadcrumb items={[{ label: 'Learning Path', href: '/learn/' }, { label: areaOf(unit.area).title, href: `/learn/#${unit.area}` }, { label: unit.title }]} />
+        <Breadcrumb items={[{ label: 'Learn', href: '/learn/' }, { label: areaOf(unit.area).title, href: `/learn/#${unit.area}` }, { label: unit.title }]} />
         <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">{unit.title}</h2>
         <p className={`max-w-3xl text-sm ${muted}`}>Objective: {unit.objective}</p>
         <nav aria-label="Lesson sections">

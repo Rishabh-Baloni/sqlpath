@@ -12,33 +12,36 @@ import { useEngine, useProgress, useNow } from './providers';
 import { useTheme } from './theme';
 import { button, link, muted } from './ui';
 
-const GROUPS: { label: string; items: [string, string, IconName][] }[] = [
+type Tab = [href: string, label: string];
+
+/** Six destinations. Related pages are tabs inside their destination, not separate entries. */
+const NAV: { href: string; label: string; icon: IconName; also?: string[]; tabs?: Tab[] }[] = [
+  { href: '/', label: 'Home', icon: 'dashboard', also: ['/diagnostic/'] },
+  { href: '/learn/', label: 'Learn', icon: 'route' },
   {
-    label: 'Study',
-    items: [
-      ['/', 'Dashboard', 'dashboard'],
-      ['/learn/', 'Learning Path', 'route'],
-      ['/practice/', 'Practice', 'code'],
-      ['/patterns/', 'Patterns', 'network'],
-      ['/theory/', 'Theory', 'book'],
+    href: '/practice/',
+    label: 'Practice',
+    icon: 'code',
+    also: ['/exercise/'],
+    tabs: [
+      ['/practice/', 'Exercises'],
+      ['/patterns/', 'Patterns'],
+      ['/theory/', 'Theory'],
+      ['/playground/', 'Playground'],
     ],
   },
+  { href: '/interview/', label: 'Interview', icon: 'timer' },
   {
-    label: 'Practice & Recall',
-    items: [
-      ['/interview/', 'Mock Interviews', 'timer'],
-      ['/revision/', 'Revision', 'replay'],
-      ['/notebook/', 'Mistake Notebook', 'alert'],
-      ['/progress/', 'Progress', 'chart'],
+    href: '/progress/',
+    label: 'Progress',
+    icon: 'chart',
+    tabs: [
+      ['/progress/', 'Overview'],
+      ['/revision/', 'Revision'],
+      ['/notebook/', 'Mistakes'],
     ],
   },
-  {
-    label: 'Sandbox',
-    items: [
-      ['/playground/', 'SQL Playground', 'terminal'],
-      ['/settings/', 'Settings', 'settings'],
-    ],
-  },
+  { href: '/settings/', label: 'Settings', icon: 'settings', also: ['/preferences/'] },
 ];
 
 const SIDEBAR_KEY = 'sqlmentor-sidebar';
@@ -66,6 +69,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const aside = useRef<HTMLElement>(null);
   const open = openAt === path;
   const current = (href: string) => (href === '/' ? path === '/' : `${path}/`.startsWith(href));
+  const section = NAV.find((item) => [item.href, ...(item.also ?? []), ...(item.tabs?.map(([href]) => href) ?? [])].some(current));
 
   // Only the number of reviews due is shown in the navigation; the pages explain the rest.
   const due = useMemo(() => (loaded ? situation(CONTENT, events, now).revisions.filter((r) => r.activity).length : 0), [loaded, events, now]);
@@ -117,37 +121,32 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
-          <nav aria-label="Main" className="flex flex-col gap-4">
-            {GROUPS.map((group) => (
-              <div key={group.label} className="flex flex-col gap-0.5">
-                <span className="sb-label sb-hide px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">{group.label}</span>
-                {group.items.map(([href, label, icon]) => {
-                  const active = current(href);
-                  return (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-current={active ? 'page' : undefined}
-                      title={label}
-                      onClick={() => setOpenAt(null)}
-                      className={`flex items-center gap-2.5 rounded-md border px-2.5 py-2 text-sm ${
-                        active
-                          ? 'border-gray-200 bg-white font-semibold text-blue-800 dark:border-gray-700 dark:bg-gray-800 dark:text-blue-300'
-                          : 'border-transparent text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800'
-                      }`}
-                    >
-                      <Icon name={icon} />
-                      <span className="sb-label flex-1">{label}</span>
-                      {href === '/revision/' && due > 0 && (
-                        <span className="sb-label rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 tabular dark:bg-amber-950 dark:text-amber-200" data-testid="due-badge">
-                          {due}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
+          <nav aria-label="Main" className="flex flex-col gap-1">
+            {NAV.map((item) => {
+              const active = item === section;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  title={item.label}
+                  onClick={() => setOpenAt(null)}
+                  className={`flex items-center gap-2.5 rounded-md border px-2.5 py-2 text-sm ${
+                    active
+                      ? 'border-gray-200 bg-white font-semibold text-blue-800 dark:border-gray-700 dark:bg-gray-800 dark:text-blue-300'
+                      : 'border-transparent text-gray-700 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800'
+                  }`}
+                >
+                  <Icon name={item.icon} />
+                  <span className="sb-label flex-1">{item.label}</span>
+                  {item.href === '/progress/' && due > 0 && (
+                    <span className="sb-label rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 tabular dark:bg-amber-950 dark:text-amber-200" data-testid="due-badge">
+                      {due}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
@@ -210,6 +209,23 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               Download a backup of what is loaded
             </Link>
           </p>
+        )}
+
+        {section?.tabs && section.tabs.some(([href]) => current(href)) && (
+          <nav aria-label="Section" className="flex gap-1 overflow-x-auto border-b border-gray-200 px-3 pt-2 dark:border-gray-800 md:px-5">
+            {section.tabs.map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current(href) ? 'page' : undefined}
+                className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${
+                  current(href) ? 'border-blue-700 text-blue-800 dark:border-blue-400 dark:text-blue-300' : `border-transparent ${muted} hover:text-gray-900 dark:hover:text-gray-100`
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
         )}
 
         <InterviewKeeper />

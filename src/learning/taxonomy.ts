@@ -7,54 +7,6 @@ import type { ConceptId } from '../content/curriculum';
 import type { Dataset, Exercise, Unit } from '../content/types';
 import type { ResultDiff } from './events';
 
-/** The idea behind each lesson mistake; the ids are the lessons' own. */
-export const MISTAKE_CONCEPT: Record<string, ConceptId> = {
-  'missing-comma': 'select',
-  precedence: 'precedence',
-  boundary: 'comparison',
-  'limit-without-order': 'sorting',
-  'equals-null': 'nulls',
-  'null-not-zero': 'nulls',
-  'not-equal-drops-null': 'nulls',
-  'count-nullable': 'counting',
-  'empty-sum': 'aggnulls',
-  'too-fine': 'grouping',
-  'where-aggregate': 'having',
-  'row-filter-missing': 'having',
-  'count-of-case': 'conditional',
-  'where-removes-groups': 'conditional',
-  'no-condition': 'inner',
-  'wrong-key': 'keys',
-  'inner-drops-unmatched': 'outer',
-  'count-star-outer': 'outer',
-  'fan-out-count': 'dupcount',
-  'join-keeps-row-count': 'cardinality',
-  'where-undoes-left': 'onwhere',
-  duplicates: 'distinct',
-  'case-order': 'casewhen',
-  'case-null-branch': 'casewhen',
-  'month-as-number': 'dates',
-  'offset-pages': 'paging',
-  'self-direction': 'selfjoin',
-  'partial-key': 'crossjoin',
-  'count-pairs': 'manymany',
-  'aggregate-in-where': 'scalar',
-  'not-in-null': 'exists',
-  'lost-correlation': 'correlated',
-  'avg-of-rows': 'cte',
-  'union-loses-rows': 'setops',
-  'wrong-direction': 'recursive',
-  'row-number-ties': 'ranking',
-  'window-in-where': 'ranking',
-  'last-value-frame': 'offsets',
-  'frame-too-wide': 'frames',
-  'nth-without-distinct': 'topn',
-  'distinct-cannot-choose': 'dedup',
-  'span-not-streak': 'streaks',
-  'integer-rate': 'growth',
-  'any-not-all': 'division',
-};
-
 /**
  * identified: visible in the query or the shape of the result.
  * likely: only data built to catch this failed.

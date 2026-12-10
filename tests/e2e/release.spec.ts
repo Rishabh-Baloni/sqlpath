@@ -1,4 +1,4 @@
-/** The exported site under its production headers (public/_headers, applied by scripts/serve.mjs). */
+/** The exported site under its production headers (vercel.json, applied by scripts/serve.mjs). */
 import { expect, test } from '@playwright/test';
 import { solve } from './helpers';
 
@@ -27,6 +27,9 @@ test('runs under the security headers without violations or outside requests', a
   await page.goto('/playground/');
   await expect(page.getByRole('textbox', { name: 'SQL query' })).toBeVisible();
   for (const path of ['/icon.svg', '/third-party-licences.txt']) expect((await page.request.get(path)).status(), path).toBe(200);
-  expect((await page.request.get('/_headers')).status()).toBe(404);
+  // Static routing as configured for hosting: missing slashes redirect, unknown addresses get the 404 page.
+  expect((await page.request.get('/learn', { maxRedirects: 0 })).headers()['location']).toBe('/learn/');
+  expect((await page.request.get('/no-such-page/')).status()).toBe(404);
+  expect((await page.request.get('/_next/static/media/')).status()).toBe(404);
   expect(problems).toEqual([]);
 });

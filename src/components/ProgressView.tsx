@@ -2,11 +2,15 @@
 
 import Link from 'next/link';
 import { CONTENT } from '../content';
-import { AREAS, areaOfConcept as CONCEPT_AREA, conceptsOf, CONCEPTS, SKILL_NAMES } from '../content/curriculum';
+import { AREAS, area, areaOfConcept as CONCEPT_AREA, conceptsOf, CONCEPTS, SKILL_NAMES } from '../content/curriculum';
 import { conceptEvidence } from '../learning/concepts';
 import { RULES } from '../learning/config';
-import { records, skills, type Skill } from '../learning/evidence';
-import { CONCEPT_LABELS, date, SKILL_LABELS } from './labels';
+import { records, skills, unitStatus, type Skill } from '../learning/evidence';
+import { GOALS } from '../learning/interview';
+import { outlook } from '../learning/plan';
+import { preferencesFrom } from '../learning/preferences';
+import { Bar, SkillChip } from './kit';
+import { CONCEPT_LABELS, date } from './labels';
 import { useNow, useProgress } from './providers';
 import { card, link, muted, rule } from './ui';
 
@@ -50,55 +54,68 @@ export default function ProgressView() {
     <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
       <div>
         <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Progress</h2>
-        <p className={muted}>
-          States follow fixed rules about what you solved without help. They are a study guide, not a scientific measure of ability.
-        </p>
+        <p className={muted}>Only problems you solve without help count. This is a study guide, not a measure of ability.</p>
       </div>
 
       {AREAS.map((a) => {
         const s = all.find((x) => x.area === a.id)!;
         const assisted = [...map.values()].filter((r) => r.exercise.area === a.id && r.solvedAt !== null && !r.solvedUnaided);
+        const units = CONTENT.units.filter((u) => u.area === a.id);
+        const done = units.filter((u) => unitStatus(CONTENT, events, u, s, map) === 'done').length;
         return (
-          <section key={a.id} aria-label={a.title} className={`${card} space-y-1 p-4`}>
-            <h3 className="font-heading font-semibold">
-              {a.title}: <span data-testid={`state-${a.id}`}>{SKILL_LABELS[s.state]}</span>
-            </h3>
-            <p>{explain(s)}</p>
-            {s.exhausted === 'mastery' && s.state !== 'eligible' && (
-              <p>Every mastery challenge here has been used, so no new one can be offered. Your evidence is kept and nothing needs resetting.</p>
-            )}
-            <p>Counted as independent: {s.counted.length ? s.counted.map(title).join(', ') : 'none yet'}.</p>
-            <p>Solved with help (not counted): {assisted.length ? assisted.map((r) => r.exercise.title).join(', ') : 'none'}.</p>
-            <p>
-              Ideas shown without help: {s.covered.length ? s.covered.map((c) => CONCEPTS[c]).join(', ') : 'none yet'}.
-              {s.missing.length > 0 && ` Still required: ${s.missing.map((c) => CONCEPTS[c]).join(', ')}.`}
+          <section key={a.id} aria-label={a.title} className={`${card} space-y-2 p-4`} data-testid={`skill-${a.id}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-heading font-semibold">{a.title}</h3>
+              <span data-testid={`state-${a.id}`}>
+                <SkillChip state={s.state} testId="skill-state" />
+              </span>
+            </div>
+            <Bar value={done} max={units.length} />
+            <p className={`text-xs ${muted}`}>
+              Lessons practised: {done} of {units.length} · Solved without help: {s.counted.length} ({RULES.independentSolvesNeeded} needed for the
+              challenge){s.assisted > 0 && ` · Solved with help: ${s.assisted}`}
+              {s.state === 'provisional' && s.reviewDueAt !== null && ` · Retention check opens ${date(s.reviewDueAt)}`}
             </p>
             <details data-testid={`concepts-${a.id}`}>
-              <summary className="cursor-pointer font-medium">Evidence for each idea</summary>
-              {(Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).map((skillId) => {
-                const own = conceptsOf(skillId).filter((c) => CONCEPT_AREA(c) === a.id);
-                return own.length ? (
-                  <div key={skillId} className="mt-2">
-                    <p className="font-medium">{SKILL_NAMES[skillId]}</p>
-                    <ul className="list-disc pl-5">
-                      {own.map((c) => (
-                        <li key={c} data-testid={`concept-${c}`}>
-                          {CONCEPTS[c]}: {CONCEPT_LABELS[concepts[c].status]}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null;
-              })}
+              <summary className="cursor-pointer font-medium">Details</summary>
+              <div className="mt-2 space-y-1">
+                <p>{explain(s)}</p>
+                {s.exhausted === 'mastery' && s.state !== 'eligible' && (
+                  <p>Every mastery challenge here has been used, so no new one can be offered. Your evidence is kept and nothing needs resetting.</p>
+                )}
+                <p>Counted as independent: {s.counted.length ? s.counted.map(title).join(', ') : 'none yet'}.</p>
+                <p>Solved with help (not counted): {assisted.length ? assisted.map((r) => r.exercise.title).join(', ') : 'none'}.</p>
+                <p>
+                  Ideas shown without help: {s.covered.length ? s.covered.map((c) => CONCEPTS[c]).join(', ') : 'none yet'}.
+                  {s.missing.length > 0 && ` Still required: ${s.missing.map((c) => CONCEPTS[c]).join(', ')}.`}
+                </p>
+                {(Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).map((skillId) => {
+                  const own = conceptsOf(skillId).filter((c) => CONCEPT_AREA(c) === a.id);
+                  return own.length ? (
+                    <div key={skillId}>
+                      <p className="font-medium">{SKILL_NAMES[skillId]}</p>
+                      <ul className="list-disc pl-5">
+                        {own.map((c) => (
+                          <li key={c} data-testid={`concept-${c}`}>
+                            {CONCEPTS[c]}: {CONCEPT_LABELS[concepts[c].status]}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null;
+                })}
+                {s.reinforcement.map((r) => (
+                  <p key={r.key}>
+                    Reinforcing {r.concepts.map((c) => CONCEPTS[c]).join(', ')} after “{title(r.exerciseId)}”.
+                  </p>
+                ))}
+              </div>
             </details>
-            {s.reinforcement.map((r) => (
-              <p key={r.key}>
-                Reinforcing {r.concepts.map((c) => CONCEPTS[c]).join(', ')} after “{title(r.exerciseId)}”.
-              </p>
-            ))}
           </section>
         );
       })}
+
+      <Goal />
 
       <section aria-labelledby="recent" className={`border-t pt-3 ${rule}`}>
         <h3 id="recent" className="font-semibold">
@@ -124,5 +141,52 @@ export default function ProgressView() {
         </Link>
       </p>
     </div>
+  );
+}
+
+/** The goal and deadline, with a rough view of what is left. Collapsed: it is reference, not a next step. */
+function Goal() {
+  const { events } = useProgress();
+  const now = useNow();
+  const view = outlook(CONTENT, events, now);
+  const { goal, deadline, minutes } = preferencesFrom(events);
+  const fits = { yes: 'fits', partly: 'only partly fits', no: 'will probably not be reached' };
+
+  return (
+    <details className={`${card} p-4`} data-testid="goal">
+      <summary className="cursor-pointer font-medium">Goal and deadline</summary>
+      <div className="mt-2 space-y-2">
+        <p>
+          {goal ? GOALS[goal] : 'No goal set'} · {minutes} minutes a day ·{' '}
+          {view.daysLeft === null ? 'no deadline' : view.daysLeft < 0 ? `the date ${deadline} has passed` : `${view.daysLeft} days until ${deadline}`}
+        </p>
+        {view.daysLeft !== null && view.daysLeft < 0 && <p className="font-medium">Set a new date, or remove it, in Settings.</p>}
+        {view.daysLeft !== null && view.daysLeft >= 0 && (
+          <div data-testid="outlook" className="space-y-1">
+            <p>
+              Rough estimate: about {view.neededMinutes} minutes of work remain, and you have about {view.availableMinutes}. Taken in order:
+            </p>
+            <ul>
+              {view.areas.map((a) => (
+                <li key={a.area}>
+                  {area(a.area).title}: {a.minutes ? `about ${a.minutes} min, ${fits[a.fits]}` : 'no required work left'}
+                </li>
+              ))}
+            </ul>
+            {view.daysLeft <= RULES.closeDeadlineDays && <p className={muted}>With little time left, optional lessons are put last.</p>}
+          </div>
+        )}
+        <p className={muted}>This application cannot tell you that you are ready for an interview.</p>
+        <p>Not covered: {view.notCovered.join(', ')}.</p>
+        <p className="flex flex-wrap gap-x-4">
+          <Link className={link} href="/settings/">
+            Change preferences
+          </Link>
+          <Link className={link} href="/diagnostic/">
+            Diagnostic
+          </Link>
+        </p>
+      </div>
+    </details>
   );
 }

@@ -37,8 +37,6 @@ const SKILL_LOOK: Record<SkillState, { tone: Tone; icon: IconName }> = {
   mastered: { tone: 'success', icon: 'award' },
 };
 
-export const skillTone = (state: SkillState) => SKILL_LOOK[state].tone;
-
 export function SkillChip({ state, testId }: { state: SkillState; testId?: string }) {
   const look = SKILL_LOOK[state];
   return (

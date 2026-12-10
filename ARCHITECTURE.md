@@ -1,7 +1,5 @@
 # Architecture
 
-Sections up to "Planned" describe what is implemented.
-
 ## Shape
 A static site (Next.js 16.5.1, `output: 'export'`) with no backend.
 
@@ -258,9 +256,6 @@ The checksum (FNV-1a) detects accidental damage, not editing. No browser or devi
 
 **Conflict policy: replace, never merge.** After a summary and confirmation, all three stores are cleared and written in one transaction, so a failure leaves the old data. Restore is refused when storage is unavailable. Only schema 1 exists.
 
-## Planned (not built)
-Nothing further is planned for the first release.
-
 ## Remaining technical risks
 | Risk | Mitigation |
 |---|---|
@@ -274,8 +269,8 @@ Nothing further is planned for the first release.
 | Mistake classification uses text patterns, not a SQL parser | Requires SQL, reference and data to agree; says uncertain otherwise; snapshot test |
 | Safari unknown | Run WebKit in CI; device check before release |
 
-## Hosting (undecided, nothing deployed)
-Any static host. Cloudflare static assets looked most suitable at the start; recheck limits before deploying. The WASM file is 879 KB uncompressed.
+## Hosting
+Static files on Vercel, configured by `vercel.json` alone. `scripts/serve.mjs` applies the same headers and redirects locally, so browser tests run under them.
 
 ## Content expansion
 - `content/expansion/`: later topics in a compact form. `npm run content:generate` freezes query results into `expected.json`; tests check it is current.

@@ -129,7 +129,7 @@ test('7: revisiting a revealed problem keeps the solution closed and gives no cr
   }
   await page.goto(`/exercise/${id}/`);
   await submit(page, exercise(id).reference, 'Accepted');
-  await page.goto('/');
+  await page.goto('/progress/');
   await expect(page.getByTestId('skill-filtering')).toContainText('Solved without help: 0');
   await page.goto('/revision/');
   await expect(page.getByTestId('upcoming')).toContainText('Nothing is scheduled yet');

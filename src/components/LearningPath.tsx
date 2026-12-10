@@ -7,7 +7,6 @@ import { shown } from '../learning/concepts';
 import { unitNeeds } from '../learning/prerequisites';
 import { unitStatus } from '../learning/evidence';
 import { recommend, situation } from '../learning/recommend';
-import { SKILL_LABELS } from './labels';
 import { chooseTopic } from './learningActions';
 import { useNow, useProgress } from './providers';
 import { Icon } from './icons';
@@ -20,12 +19,11 @@ export default function LearningPath() {
   const at = situation(CONTENT, events, now);
   const { skills: all, records: map, concepts } = at;
   const next = recommend(CONTENT, events, now);
-  const names = (list: ConceptId[]) => (list.length ? list.map((c) => CONCEPTS[c]).join(', ') : 'none');
-  const title = (id: string) => CONTENT.units.find((u) => u.id === id)!.title;
+  const names = (list: ConceptId[]) => list.map((c) => CONCEPTS[c]).join(', ');
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-5 p-4 md:p-6">
-      <PageHeader title="Learning Path" intro="This is the recommended order. Nothing is locked: open any lesson you like." />
+      <PageHeader title="Learn" intro="Work from top to bottom, or open any lesson you like." />
       <div className={`${card} flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-blue-700 p-4 dark:border-l-blue-400`}>
         <p data-testid="path-next">
           <Chip tone="accent" icon="flag">
@@ -64,9 +62,6 @@ export default function LearningPath() {
         {AREAS.map((a, index) => {
           const s = all.find((x) => x.area === a.id)!;
           const challenge = s.state === 'eligible' ? s.masteryLeft[0] : s.state === 'revision_due' ? s.reviewLeft[0] : undefined;
-          // An area-level state overrides lesson progress once the skill itself has moved on.
-          const overall = s.state === 'provisional' || s.state === 'mastered' || s.state === 'revision_due' || s.state === 'eligible';
-          const ideas = (Object.keys(concepts) as ConceptId[]).filter((c) => CONTENT.units.some((u) => u.area === a.id && u.concepts.includes(c)));
           // Only ideas from other areas that this area's lessons actually build on.
           const missing = [...new Set(CONTENT.units.filter((u) => u.area === a.id).flatMap(unitNeeds))].filter(
             (c) => areaOfConcept(c) !== a.id && !shown(concepts[c]),
@@ -82,11 +77,6 @@ export default function LearningPath() {
                 <SkillChip state={s.state} />
               </div>
               <p>{a.summary}</p>
-              <div className="space-y-1 rounded-md bg-gray-100 p-3 text-sm dark:bg-gray-800/60">
-                <p>Strengths: {names(ideas.filter((c) => shown(concepts[c])))}</p>
-                <p>Weak: {names(ideas.filter((c) => concepts[c].status === 'needs_reinforcement' || concepts[c].gap))}</p>
-                <p>Not assessed: {names(ideas.filter((c) => concepts[c].status === 'not_assessed'))}</p>
-              </div>
               {missing.length > 0 && (
                 <p role="note" className="flex gap-2 rounded-md bg-amber-100 p-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                   <Icon name="info" size={16} className="mt-0.5" />
@@ -120,11 +110,7 @@ export default function LearningPath() {
                           </Link>
                           <UnitChip status={status} />
                         </div>
-                        {status !== 'reinforce' && overall && <p className={`text-xs ${muted}`}>Area: {SKILL_LABELS[s.state].toLowerCase()}</p>}
-                        <p className={`text-sm ${muted}`}>
-                          {u.objective}
-                          {u.after.length > 0 && ` Builds on: ${u.after.map(title).join(', ')}.`}
-                        </p>
+                        <p className={`text-sm ${muted}`}>{u.objective}</p>
                       </li>
                     );
                   })}

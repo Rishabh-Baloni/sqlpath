@@ -80,7 +80,7 @@ export default function NotebookView() {
   return (
     <div className="mx-auto w-full max-w-[1100px] space-y-5 p-4 text-sm md:p-6">
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Mistake Notebook</h2>
+        <h2 className="font-heading text-xl font-bold tracking-tight md:text-2xl">Mistakes</h2>
         <p className={muted}>
           Built from submitted answers that gave wrong results. Running a query is never recorded. A pattern is named only when your SQL and the
           results both point to it, and even then it may be mistaken.
