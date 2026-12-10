@@ -60,11 +60,13 @@ test('1: onboarding shapes the starting point', async ({ page }) => {
   await onboard(page, { experience: 'basic', goal: 'analyst', deadline: '30', minutes: '60' });
   await expect(recommendation(page)).toContainText('Short diagnostic');
   await page.goto('/settings/');
-  await expect(page.getByTestId('goal')).toContainText('Data analyst · 60 minutes a day · 30 days until');
+  await expect(page.getByLabel('Preparing for')).toHaveValue('analyst');
+  await expect(page.getByLabel('Daily learning time')).toHaveValue('60');
+  await expect(page.getByTestId('outlook')).toContainText('30 days until');
   await page.goto('/progress/');
   await expect(page.getByTestId('skill-filtering')).toContainText('Not assessed');
   await page.goto('/settings/');
-  await expect(page.getByTestId('goal')).toContainText('Data analyst');
+  await expect(page.getByLabel('Preparing for')).toHaveValue('analyst');
 });
 
 test('2: onboarding can be skipped', async ({ page }) => {
@@ -75,7 +77,9 @@ test('2: onboarding can be skipped', async ({ page }) => {
   await page.reload();
   await expect(recommendation(page)).toBeVisible();
   await page.goto('/settings/');
-  await expect(page.getByTestId('goal')).toContainText('No goal set · 30 minutes a day · no deadline');
+  await expect(page.getByLabel('Preparing for')).toHaveValue('');
+  await expect(page.getByLabel('Daily learning time')).toHaveValue('30');
+  await expect(page.getByLabel('Interview deadline')).toHaveValue('none');
   await page.goto('/');
   await expect(recommendation(page)).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Welcome/ })).toHaveCount(0);
@@ -158,7 +162,7 @@ test('8: changing the deadline changes the outlook', async ({ page }) => {
   await expect(page.getByTestId('outlook')).toHaveCount(0);
   await changePreference(page, 'Deadline', '7');
   await page.goto('/settings/');
-  await expect(page.getByTestId('goal')).toContainText('7 days until');
+  await expect(page.getByTestId('outlook')).toContainText('7 days until');
   await expect(page.getByTestId('outlook')).toContainText('will probably not be reached');
   await expect(page.getByRole('region', { name: 'About' })).toContainText('cannot tell you that you are ready');
 });
@@ -168,7 +172,7 @@ test('9: changing daily time resizes the plan', async ({ page }) => {
   await openPlan(page);
   await expect(planItems(page).first()).toBeVisible();
   const long = await planItems(page).count();
-  await changePreference(page, 'Time per day', '15');
+  await changePreference(page, 'Daily learning time', '15');
   await page.goto('/');
   await expect(page.getByTestId('plan')).toContainText('your 15-minute day');
   await expect.poll(() => planItems(page).count()).toBeLessThan(long);
@@ -277,7 +281,7 @@ test('15: plan and preferences survive a refresh', async ({ page }) => {
   await expect(planItems(page).first()).toBeVisible();
   expect(await planItems(page).allInnerTexts()).toEqual(before);
   await page.goto('/settings/');
-  await expect(page.getByTestId('goal')).toContainText('Software engineering');
+  await expect(page.getByLabel('Preparing for')).toHaveValue('software');
 });
 
 test('16: choosing a topic keeps progress and can be undone', async ({ page }) => {

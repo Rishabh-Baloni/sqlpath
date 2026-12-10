@@ -23,7 +23,7 @@ const DEADLINES = [7, 15, 30, 60];
 const MINUTES = [15, 30, 60, 90, 120];
 
 /** Used both for onboarding and for later changes. Changing these never touches evidence. */
-export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: boolean; onSaved?: () => void }) {
+export default function PreferencesForm({ onboarding, onSaved, actions }: { onboarding?: boolean; onSaved?: () => void; actions?: React.ReactNode }) {
   const { repository, events } = useProgress();
   const now = useNow();
   const current = preferencesFrom(events);
@@ -55,8 +55,8 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
   };
 
   // First-time choices sit in a grid; in Settings each one is a row.
-  const label = onboarding ? 'flex flex-col gap-1 text-xs font-medium' : 'flex flex-col gap-1 py-2 font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4';
-  const control = onboarding ? field : `${field} sm:w-72`;
+  const label = onboarding ? 'flex flex-col gap-1 text-xs font-medium' : 'flex flex-col gap-1 py-2 text-sm font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4';
+  const control = onboarding ? field : `${field} sm:w-64`;
 
   return (
     <form onSubmit={submit} className="space-y-3" aria-label="Preferences" noValidate>
@@ -84,7 +84,7 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
           </select>
         </label>
         <label className={label}>
-          Deadline
+          {onboarding ? 'Deadline' : 'Interview deadline'}
           <select className={control} value={deadline} onChange={(e) => setDeadline(e.target.value)}>
             <option value="none">No deadline</option>
             {DEADLINES.map((d) => (
@@ -102,7 +102,7 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
           </label>
         )}
         <label className={label}>
-          Time per day
+          {onboarding ? 'Time per day' : 'Daily learning time'}
           <select className={control} value={minutes} onChange={(e) => setMinutes(e.target.value)}>
             {MINUTES.map((m) => (
               <option key={m} value={String(m)}>
@@ -134,6 +134,7 @@ export default function PreferencesForm({ onboarding, onSaved }: { onboarding?: 
           </button>
         )}
         {onboarding && <span className={`text-xs ${muted}`}>Optional</span>}
+        {actions}
       </div>
     </form>
   );

@@ -78,6 +78,9 @@ const PATHS = {
     </>
   ),
   archive: <path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4" />,
+  monitor: <path d="M3 4h18v13H3zM9 21h6M12 17v4" />,
+  download: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
+  upload: <path d="M12 16V5M7 9l5-5 5 5M5 20h14" />,
   table: <path d="M3 5h18v14H3zM3 10h18M10 10v9" />,
   database: (
     <>
