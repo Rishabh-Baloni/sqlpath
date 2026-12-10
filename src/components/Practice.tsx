@@ -8,20 +8,14 @@ import { CONCEPTS } from '../content/curriculum';
 import { records } from '../learning/evidence';
 import { recommend } from '../learning/recommend';
 import { OPEN } from './catalogue';
-import { Icon, type IconName } from './icons';
+import { Icon } from './icons';
 import { Bar, PageHeader } from './kit';
 import { LEVELS } from './labels';
-import { browse, DEFAULT_VIEW, hasFilters, PAGE_SIZE, statusOf, topicOf, type Sort, type Status, type View } from './library';
+import { browse, DEFAULT_VIEW, hasFilters, PAGE_SIZE, STATUS, statusOf, topicOf, type Sort, type View } from './library';
 import { useNow, useProgress } from './providers';
 import TopicPicker from './TopicPicker';
 import { card, field, link, muted, page, primary } from './ui';
 
-const STATUS: Record<Status, { label: string; icon: IconName; colour: string; help: string }> = {
-  new: { label: 'Not started', icon: 'circle', colour: 'text-outline', help: 'Not started: no submission or hint yet' },
-  started: { label: 'Attempted', icon: 'clock', colour: 'text-brand', help: 'Attempted: not solved yet' },
-  solved: { label: 'Solved', icon: 'check', colour: 'text-ok', help: 'Solved without help' },
-  assisted: { label: 'Solved with help', icon: 'bulb', colour: 'text-warn', help: 'Solved with a hint or the solution' },
-};
 const LEVEL_COLOUR = { easy: 'text-ok', medium: 'text-warn', hard: 'text-bad' };
 const SORTS: Record<Sort, string> = { number: 'Library order', title: 'Title A–Z', easiest: 'Easiest first', hardest: 'Hardest first' };
 

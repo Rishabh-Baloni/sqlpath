@@ -2,6 +2,7 @@
 import { area, CONCEPTS, type AreaId } from '../content/curriculum';
 import type { Exercise } from '../content/types';
 import type { ExerciseRecord } from '../learning/evidence';
+import type { IconName } from './icons';
 
 export type Status = 'solved' | 'assisted' | 'started' | 'new';
 export type Sort = 'number' | 'title' | 'easiest' | 'hardest';
@@ -14,6 +15,13 @@ export interface View {
   sort: Sort;
   page: number;
 }
+
+export const STATUS: Record<Status, { label: string; icon: IconName; colour: string; help: string }> = {
+  new: { label: 'Not started', icon: 'circle', colour: 'text-outline', help: 'Not started: no submission or hint yet' },
+  started: { label: 'Attempted', icon: 'clock', colour: 'text-brand', help: 'Attempted: not solved yet' },
+  solved: { label: 'Solved', icon: 'check', colour: 'text-ok', help: 'Solved without help' },
+  assisted: { label: 'Solved with help', icon: 'bulb', colour: 'text-warn', help: 'Solved with a hint or the solution' },
+};
 
 export const PAGE_SIZE = 20;
 export const DEFAULT_VIEW: View = { search: '', topic: '', level: '', status: '', sort: 'number', page: 1 };
