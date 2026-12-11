@@ -30,6 +30,16 @@ describe('progress storage', () => {
     expect(again.warning).toBeNull();
   });
 
+  it('does not let a read that began before a write replace what was written', async () => {
+    const repository = await open(new IDBFactory());
+    const reading = repository.reload();
+    const writing = Promise.all([repository.record(reveal), repository.saveDraft('x', 'SELECT 1', 10)]);
+    await reading;
+    expect(repository.getSnapshot().events).toEqual([reveal]);
+    expect(repository.getSnapshot().drafts.x?.sql).toBe('SELECT 1');
+    await writing;
+  });
+
   it('records an event once, even from two tabs, and lets lesson visits update', async () => {
     const factory = new IDBFactory();
     const a = await open(factory);

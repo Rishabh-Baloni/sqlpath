@@ -30,6 +30,8 @@ export class ProgressRepository {
   private db: IDBDatabase | null = null;
   /** Set by a failed write and kept: a later reload must not make it look saved. */
   private unsaved = false;
+  /** Counts changes made to storage here, so that a read overtaken by one is repeated. */
+  private changes = 0;
   private listeners = new Set<() => void>();
 
   constructor(
@@ -70,9 +72,14 @@ export class ProgressRepository {
   async reload(): Promise<void> {
     if (!this.db) return;
     try {
-      const [events, drafts, positions] = await Promise.all(
-        (['events', 'drafts', 'positions'] as const).map((s) => readAll(this.db!, s)),
-      );
+      let before: number;
+      let stores;
+      // What was read before a later write must not replace what is in memory.
+      do {
+        before = this.changes;
+        stores = await Promise.all((['events', 'drafts', 'positions'] as const).map((s) => readAll(this.db!, s)));
+      } while (before !== this.changes);
+      const [events, drafts, positions] = stores;
       // Unreadable records are skipped and left in place, never overwritten or deleted.
       const good = { events: events.filter(isEvent), drafts: drafts.filter(isDraft), positions: positions.filter(isPosition) };
       const bad = events.length + drafts.length + positions.length - good.events.length - good.drafts.length - good.positions.length;
@@ -143,6 +150,7 @@ export class ProgressRepository {
     if (this.db) {
       try {
         const transaction = this.db.transaction(['events', 'drafts', 'positions'], 'readwrite');
+        this.changes++;
         for (const s of ['events', 'drafts', 'positions']) transaction.objectStore(s).clear();
         await finished(transaction);
       } catch (error) {
@@ -166,6 +174,7 @@ export class ProgressRepository {
     let transaction: IDBTransaction | undefined;
     try {
       transaction = this.db.transaction(['events', 'drafts', 'positions'], 'readwrite');
+      this.changes++;
       const done = finished(transaction);
       // Observed below; this keeps a failed put from also surfacing as unhandled.
       done.catch(() => {});
@@ -210,6 +219,7 @@ export class ProgressRepository {
     if (!this.db) return false; // already warned when opening failed
     try {
       const transaction = this.db.transaction(name, 'readwrite');
+      this.changes++;
       action(transaction.objectStore(name));
       await finished(transaction);
       return true;
