@@ -179,7 +179,7 @@ function Write({ item, onAnswer }: { item: Extract<DiagnosticItem, { format: 'wr
           ['editor', 'Editor'],
         ]}
       />
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section id="pane-problem" aria-label="Question" className={`${card} min-w-0 space-y-3 p-4 text-sm ${pane === 'problem' ? '' : 'hidden lg:block'}`}>
           <h3 className="font-heading text-base font-bold">Write a query</h3>
           <p className="text-[15px] leading-7">{exercise.prompt}</p>
@@ -203,7 +203,7 @@ function Write({ item, onAnswer }: { item: Extract<DiagnosticItem, { format: 'wr
               <EngineStatus />
             </p>
           </div>
-          <div className={`${card} overflow-hidden`}>
+          <div className={`${card} grow overflow-hidden`}>
             <PanelBar title="Query results" />
             <div aria-live="polite" data-testid="output" className="text-sm">
               {output.type === 'idle' && <p className={`p-4 ${muted}`}>Run a query to see its output.</p>}
@@ -332,11 +332,11 @@ function Summary({ canContinue, onContinue, advanced, onAdvanced }: { canContinu
         </p>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className={`${card} space-y-3 border-t-4 border-t-brand p-5`}>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className={`${card} flex flex-col gap-3 border-t-4 border-t-brand p-5`}>
           <p className="font-heading text-lg font-bold">Recommended start: {next.title}</p>
           <FeedbackNotes observed={next.observed} meaning={next.meaning} why={next.reason} />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-auto flex flex-wrap items-center gap-2">
             {next.href && (
               <Link className={primary} href={next.href}>
                 Start learning

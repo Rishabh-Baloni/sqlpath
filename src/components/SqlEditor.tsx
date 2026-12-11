@@ -7,7 +7,7 @@ import { Compartment, EditorState, Prec } from '@codemirror/state';
 import { keymap, tooltips } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { basicSetup, EditorView } from 'codemirror';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useLayoutEffect } from 'react';
 
 // The colours are CSS variables, so one style serves both themes.
 const HIGHLIGHT = HighlightStyle.define([
@@ -34,7 +34,8 @@ export default function SqlEditor({ value, onChange, onRun, onSubmit, schema }: 
   const language = useRef(new Compartment());
   const initialValue = useRef(value);
 
-  useEffect(() => {
+  // Before the next keypress can arrive, not at some point after the screen has changed.
+  useLayoutEffect(() => {
     handlers.current = { onChange, onRun, onSubmit };
   });
 

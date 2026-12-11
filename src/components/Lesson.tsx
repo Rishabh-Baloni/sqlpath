@@ -214,7 +214,7 @@ function Demo({ unit, step, onStep }: { unit: Unit; step: number; onStep: (n: nu
   );
 
   return (
-    <section aria-label="Demonstration" className="grid items-start gap-4 text-sm lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section aria-label="Demonstration" className="grid gap-4 text-sm lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className={`${card} overflow-hidden`}>
         <PanelBar title={`Step ${step + 1} of ${unit.steps.length}`}>
           <button className={plain} onClick={() => onStep(step - 1)} disabled={step === 0}>
@@ -253,7 +253,7 @@ function TryIt({ unit }: { unit: Unit }) {
   const { output } = runner;
 
   return (
-    <section className="grid items-start gap-4 text-sm lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section className="grid gap-4 text-sm lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className={`${card} min-w-0 space-y-3 p-4`}>
         <h3 className="font-heading text-base font-bold">Syntax</h3>
         <SqlBlock sql={unit.syntax.sql} />
@@ -267,7 +267,7 @@ function TryIt({ unit }: { unit: Unit }) {
         </dl>
         <DataTables tables={unit.tables} data={unit.data} heading="Data" />
       </div>
-      <div className="min-w-0 space-y-4">
+      <div className="flex min-w-0 flex-col gap-4">
         <div className={`${card} overflow-hidden`}>
           <PanelBar title="Example">
             <EngineStatus />
@@ -285,7 +285,7 @@ function TryIt({ unit }: { unit: Unit }) {
           <SqlEditor value={query} schema={schema} onChange={setQuery} onRun={run} />
           <p className={`px-4 py-1.5 text-xs ${muted}`}>Run it, then change it and see what happens. This is never graded.</p>
         </div>
-        <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="grid grow gap-4 xl:grid-cols-2">
           <div className={`${card} min-w-0 overflow-hidden`} aria-live="polite" data-testid="output">
             {output.type === 'idle' && <p className={`p-4 ${muted}`}>Your output appears here.</p>}
             {output.type === 'busy' && <p className="p-4">{output.label}</p>}
@@ -345,8 +345,8 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
           {m === target && <p className="text-xs font-semibold uppercase text-brand">Look at this one first</p>}
           <h3 className="font-heading text-lg font-bold">{m.title}</h3>
           <p className="max-w-2xl">{m.explanation}</p>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="min-w-0 space-y-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-y-2">
+            <div className="flex min-w-0 flex-col gap-2 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
               <p className="flex items-center gap-1.5 font-bold text-bad">
                 <Icon name="close" size={15} />
                 Mistaken
@@ -354,7 +354,7 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
               <SqlBlock sql={m.wrongSql} className="border-bad/40" />
               {m.wrong ? <Result label="Mistaken result" result={m.wrong} /> : <p className={muted}>SQLite rejects this query with an error.</p>}
             </div>
-            <div className="min-w-0 space-y-2">
+            <div className="flex min-w-0 flex-col gap-2 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
               <p className="flex items-center gap-1.5 font-bold text-ok">
                 <Icon name="check" size={15} />
                 Correct

@@ -170,9 +170,9 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
         ]}
       />
 
-      <div className={`flex flex-col gap-3 p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:px-4 ${embedded ? 'lg:items-start' : 'lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]'}`}>
+      <div className={`flex flex-col gap-3 p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:px-4 ${embedded ? '' : 'lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]'}`}>
         {/* On a narrow screen, help is available while reading the problem as well as beside the results. */}
-        <div className={`${card} min-w-0 flex-col lg:order-none lg:flex ${embedded ? 'overflow-hidden' : 'overflow-hidden lg:min-h-0 lg:overflow-y-auto'} ${pane === 'editor' ? 'hidden' : 'flex'} ${pane === 'results' ? 'order-1' : ''}`}>
+        <div className={`${card} min-w-0 flex-col lg:order-none lg:flex overflow-hidden lg:min-h-0 lg:overflow-y-auto ${embedded ? 'lg:[contain:size]' : ''} ${pane === 'editor' ? 'hidden' : 'flex'} ${pane === 'results' ? 'order-1' : ''}`}>
           <section id="pane-problem" role="tabpanel" aria-labelledby="pane-tab-problem" aria-label="Problem" className={`space-y-4 p-4 ${shownIn('problem')}`}>
             <div className="space-y-2">
               {embedded && heading_}
@@ -220,7 +220,7 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
               </details>
             </div>
           </section>
-          <Help key={draftKey} exercise={exercise} record={record} again={again} pinned={!embedded} shown={solutionOpen} onShow={showSolution} />
+          <Help key={draftKey} exercise={exercise} record={record} again={again} shown={solutionOpen} onShow={showSolution} />
         </div>
 
         <section aria-label="Editor and results" className={`min-h-0 min-w-0 flex-col gap-3 ${pane === 'problem' ? 'hidden lg:flex' : 'flex'}`}>
@@ -404,14 +404,12 @@ function Help({
   exercise,
   record,
   again,
-  pinned,
   shown,
   onShow,
 }: {
   exercise: Exercise;
   record: ExerciseRecord;
   again: string;
-  pinned: boolean;
   /** Whether the solution is on screen. */
   shown: boolean;
   onShow: () => void;
@@ -478,25 +476,27 @@ function Help({
       )}
     </section>
     {/* The actions stay in reach while the problem, tables and hints scroll above them. */}
-    <div className={`flex shrink-0 flex-wrap gap-2 border-t bg-low px-4 py-2 ${pinned ? 'lg:sticky lg:bottom-0 lg:mt-auto' : ''} ${rule}`}>
-        {next && !revealed && (
-          <button
-            className={plain}
-            onClick={() => {
-              asked.current = true;
-              setHidden(false);
-              openHint(repository, exercise.id, next, again);
-            }}
-          >
-            Show hint {next} ({HINT_NAMES[next - 1]})
-          </button>
-        )}
-        {!shown && (
-          <button className={plain} onClick={() => setConfirming(true)}>
-            {revealed ? 'View solution again…' : 'View solution…'}
-          </button>
-        )}
-    </div>
+    {((next && !revealed) || !shown) && (
+      <div className={`flex shrink-0 flex-wrap gap-2 border-t bg-low px-4 py-2 lg:sticky lg:bottom-0 lg:mt-auto ${rule}`}>
+          {next && !revealed && (
+            <button
+              className={plain}
+              onClick={() => {
+                asked.current = true;
+                setHidden(false);
+                openHint(repository, exercise.id, next, again);
+              }}
+            >
+              Show hint {next} ({HINT_NAMES[next - 1]})
+            </button>
+          )}
+          {!shown && (
+            <button className={plain} onClick={() => setConfirming(true)}>
+              {revealed ? 'View solution again…' : 'View solution…'}
+            </button>
+          )}
+      </div>
+    )}
       {confirming && (
         <Confirm
           label="Confirm viewing the solution"

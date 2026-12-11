@@ -289,7 +289,7 @@ function Coding({ session, exerciseId }: { session: Session; exerciseId: string 
               <EngineStatus />
             </p>
           </div>
-          <div className={`${card} shrink-0 overflow-hidden`}>
+          <div className={`${card} shrink-0 grow overflow-hidden`}>
             <PanelBar title="Sample query output" />
             <div aria-live="polite" data-testid="output" className="text-sm">
               {runner.output.type === 'idle' && <p className={`p-4 ${muted}`}>Answers are graded after the interview.</p>}

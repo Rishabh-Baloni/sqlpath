@@ -284,6 +284,22 @@ test('15: plan and preferences survive a refresh', async ({ page }) => {
   await expect(page.getByLabel('Preparing for')).toHaveValue('software');
 });
 
+/** The kinds of learning event that have reached disk. */
+const savedTypes = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const open = indexedDB.open('sqlmentor');
+        open.onsuccess = () => {
+          const all = open.result.transaction('events').objectStore('events').getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result.map((e: { type: string }) => e.type));
+          };
+        };
+      }),
+  );
+
 test('16: choosing a topic keeps progress and can be undone', async ({ page }) => {
   await solve(page, 'filter-eng-sales-salary');
   await page.goto('/learn/');
@@ -291,6 +307,8 @@ test('16: choosing a topic keeps progress and can be undone', async ({ page }) =
   const joins = page.getByRole('region', { name: 'Joins', exact: true });
   await expect(joins.getByRole('note')).toContainText('You can still start here');
   await joins.getByRole('button', { name: 'Focus on this topic' }).click();
+  // Leaving in the same instant could cut off the save.
+  await expect.poll(() => savedTypes(page)).toContain('focus');
   await page.goto('/');
   await expect(page.getByTestId('focus')).toContainText('You chose: Joins');
   await expect(recommendation(page)).toContainText(/Combining tables|join/i);

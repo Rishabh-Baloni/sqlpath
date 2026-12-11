@@ -74,16 +74,17 @@ test('stays responsive during an expensive query, cancels it and recovers @mobil
   await write(page, EXPENSIVE);
   await button(page, 'Run').click();
   await expect(output(page)).toHaveText('Running…');
-  // The page keeps painting while the worker is busy.
-  const frames = await page.evaluate(
+  // The main thread stays free while the worker is busy. Timers, not frames:
+  // a slow machine paints rarely even when nothing is blocking the page.
+  const turns = await page.evaluate(
     () => new Promise<number>((resolve) => {
       let n = 0;
       const end = performance.now() + 500;
-      const tick = () => { n++; if (performance.now() < end) requestAnimationFrame(tick); else resolve(n); };
-      requestAnimationFrame(tick);
+      const tick = () => { n++; if (performance.now() < end) setTimeout(tick, 0); else resolve(n); };
+      setTimeout(tick, 0);
     }),
   );
-  expect(frames).toBeGreaterThan(10);
+  expect(turns).toBeGreaterThan(10);
   await button(page, 'Cancel').click();
   await expect(output(page)).toContainText('cancelled');
   await write(page, 'SELECT 41 + 1 AS answer');

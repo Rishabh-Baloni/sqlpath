@@ -98,7 +98,7 @@ export default function InterviewReport({ session, onBack }: { session: Session;
         )}
       </section>
 
-      <div className="grid items-start gap-4 text-sm md:grid-cols-2">
+      <div className="grid gap-4 text-sm md:grid-cols-2">
         <section aria-label="Topics" className={`${card} space-y-3 p-4`}>
           <h2 className={heading}>Topic breakdown</h2>
           <ul className="space-y-2.5">

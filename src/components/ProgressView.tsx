@@ -169,7 +169,7 @@ export default function ProgressView() {
                         </div>
                       ))}
                     </dl>
-                    <div className="grid items-start gap-2 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
                       {(Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).map((skillId) => {
                         const own = conceptsOf(skillId).filter((c) => CONCEPT_AREA(c) === id);
                         return (
@@ -202,7 +202,7 @@ export default function ProgressView() {
       </div>
       </section>
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <Panel
           id="focus"
           title="Focus areas"
