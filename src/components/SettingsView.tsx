@@ -6,6 +6,7 @@ import { AREAS, NOT_YET_COVERED } from '../content/curriculum';
 import { RULES } from '../learning/config';
 import { MAX_BYTES, summarize, TOO_LARGE, type Parsed, type Summary } from '../storage/backup';
 import { currentData, downloadBackup, readBackup, type Exported } from './backupActions';
+import { Confirm } from './blocks';
 import GoalOutlook from './GoalOutlook';
 import { Icon, type IconName } from './icons';
 import { PageHeader } from './kit';
@@ -217,16 +218,12 @@ function DataAndPrivacy() {
           </p>
         )}
         {parsed?.ok && (
-          <div role="alertdialog" aria-label="Confirm restore" className="space-y-2 rounded-md border border-warn bg-low p-3 text-[13px]">
-            <p>
-              In the file (exported {date(parsed.exportedAt)}): {describe(parsed.summary)}.
-            </p>
-            <p>Here now, to be replaced: {describe(here)}.</p>
-            {parsed.warnings.map((w) => (
-              <p key={w}>{w}</p>
-            ))}
-            {!repository.persistent && <p className="font-medium">Storage is unavailable, so nothing can be restored in this tab.</p>}
-            <div className="flex flex-wrap gap-2">
+          <Confirm
+            label="Confirm restore"
+            title="Restore this backup?"
+            onClose={clear}
+            actions={
+              <>
               <button className={plain} onClick={() => setExported(downloadBackup(repository))}>
                 Back up what is here first
               </button>
@@ -236,8 +233,18 @@ function DataAndPrivacy() {
               <button className={primary} onClick={clear}>
                 Cancel
               </button>
-            </div>
-          </div>
+              </>
+            }
+          >
+            <p>
+              In the file (exported {date(parsed.exportedAt)}): {describe(parsed.summary)}.
+            </p>
+            <p>Here now, to be replaced: {describe(here)}.</p>
+            {parsed.warnings.map((w) => (
+              <p key={w}>{w}</p>
+            ))}
+            {!repository.persistent && <p className="font-medium">Storage is unavailable, so nothing can be restored in this tab.</p>}
+          </Confirm>
         )}
         {result && (
           <p role="status" className="text-[13px] font-medium">
@@ -333,35 +340,41 @@ function ResetProgress() {
       </p>
       <p className={`text-[13px] ${muted}`}>Download a backup first if you may want any of it again.</p>
       <div className="mt-auto pt-1">
-        {erasing ? (
-          <div role="alertdialog" aria-label="Confirm reset" className="space-y-2 rounded-md border border-bad bg-low p-3">
-            <p className="text-sm">Erase all progress, preferences, drafts and history in this browser? This cannot be undone.</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                className={danger}
-                onClick={async () => {
-                  const ok = await repository.reset();
-                  setResult(ok ? 'Everything was erased.' : 'Progress could not be erased.');
-                  setErasing(false);
-                }}
-              >
-                Erase everything
-              </button>
-              <button className={plain} onClick={() => setErasing(false)}>
-                Keep my progress
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            className={danger}
-            onClick={() => {
-              setResult('');
-              setErasing(true);
-            }}
+        <button
+          className={danger}
+          onClick={() => {
+            setResult('');
+            setErasing(true);
+          }}
+        >
+          Reset progress…
+        </button>
+        {erasing && (
+          <Confirm
+            label="Confirm reset"
+            title="Erase everything?"
+            onClose={() => setErasing(false)}
+            actions={
+              <>
+                <button className={plain} onClick={() => setErasing(false)}>
+                  Keep my progress
+                </button>
+                <button
+                  className={danger}
+                  onClick={async () => {
+                    const ok = await repository.reset();
+                    setResult(ok ? 'Everything was erased.' : 'Progress could not be erased.');
+                    setErasing(false);
+                  }}
+                >
+                  Erase everything
+                </button>
+              </>
+            }
           >
-            Reset progress…
-          </button>
+            <p>Erase all progress, preferences, drafts and history in this browser? This cannot be undone.</p>
+            <p className="text-soft">Download a backup first if you may want any of it again.</p>
+          </Confirm>
         )}
         {result && (
           <p role="status" className="mt-2 text-[13px] font-medium">

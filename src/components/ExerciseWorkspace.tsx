@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CONTENT, EXERCISES } from '../content';
 import { area as areaOf, CONCEPTS } from '../content/curriculum';
 import { schemaSql, setupSql } from '../content/setupSql';
@@ -17,6 +17,7 @@ import { localDate } from '../learning/preferences';
 import { alternative, hrefFor, recommend } from '../learning/recommend';
 import { openSession } from '../learning/sessions';
 import { classify } from '../learning/taxonomy';
+import { Confirm, PaneTabs, PanelBar, Schema, SqlBlock } from './blocks';
 import DataTables from './DataTables';
 import EngineStatus from './EngineStatus';
 import EvaluationPanel from './EvaluationPanel';
@@ -27,7 +28,7 @@ import SqlEditor from './SqlEditor';
 import { Icon } from './icons';
 import { Chip, Difficulty } from './kit';
 import { OPEN } from './catalogue';
-import { card, code, heading, link, muted, plain, quiet, primary, rule, tag } from './ui';
+import { card, code, eyebrow, heading, link, muted, plain, quiet, primary, rule, tag } from './ui';
 import { useRunner } from './useRunner';
 
 // Built once, so the editor is only reconfigured when the exercise changes.
@@ -66,6 +67,8 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
   // Below the large breakpoint the workspace shows one of three panes at a time; above it all are visible.
   const [pane, setPane] = useState<'problem' | 'editor' | 'results'>('problem');
   const record = records(CONTENT, events).get(exercise.id)!;
+  /** Which draft the solution is on screen for: it starts closed for each. */
+  const [openFor, setOpenFor] = useState('');
   // Revision starts from an empty editor and adds no new evidence.
   const revising = useSyncExternalStore(onHash, () => window.location.hash === '#revise', () => false);
   const day = localDate(now);
@@ -81,6 +84,12 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
   }, [visible, exercise.id, repository]);
 
   if (isReserved(exercise) && !record.start) return <StartChallenge exercise={exercise} />;
+
+  const solutionOpen = openFor === draftKey;
+  const showSolution = () => {
+    setOpenFor(draftKey);
+    setPane('results');
+  };
 
   const run = () => {
     setPane('results');
@@ -107,10 +116,26 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
   const heading_ = <Title className="font-heading text-lg font-semibold leading-snug">{exercise.title}</Title>;
   const square = `${plain} min-w-11 px-2 md:min-w-9`;
 
+  const bar = (
+    <>
+      <button className={quiet} onClick={runner.stop} disabled={!runner.busy}>
+        Cancel
+      </button>
+      <button className={`${plain} flex-1 sm:flex-none`} onClick={run} disabled={!runner.ready}>
+        <Icon name="play" size={14} />
+        Run
+      </button>
+      <button className={`${primary} flex-1 sm:flex-none`} onClick={submit} disabled={!runner.ready}>
+        <Icon name="check" size={16} />
+        Submit
+      </button>
+    </>
+  );
+
   return (
-    <div className={embedded ? 'border-t border-line' : 'lg:flex lg:h-[calc(100dvh-2.1rem)] lg:flex-col'}>
+    <div className={embedded ? '' : 'flex flex-col lg:h-[calc(100dvh-2.1rem)] lg:min-h-[36rem]'}>
       {!embedded && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-low px-4 py-2 lg:px-6">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2">
           <Link href="/practice/" className="flex min-h-9 items-center gap-1 text-sm font-medium text-soft hover:text-ink">
             <Icon name="chevronLeft" size={16} />
             <span className="sr-only sm:not-sr-only">Exercises</span>
@@ -134,32 +159,21 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
           )}
         </div>
       )}
-      <div role="tablist" aria-label="Workspace panes" className="grid grid-cols-3 border-b border-line bg-paper lg:hidden">
-        {(
-          [
-            ['problem', 'Problem'],
-            ['editor', 'Editor'],
-            ['results', output.type === 'graded' ? `Results (${passed}/${checks.length})` : 'Results'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            role="tab"
-            id={`pane-tab-${id}`}
-            aria-selected={pane === id}
-            aria-controls={`pane-${id}`}
-            className={`min-h-11 border-b-2 px-2 text-sm font-medium ${pane === id ? 'border-brand bg-low font-bold text-brand' : 'border-transparent text-soft'}`}
-            onClick={() => setPane(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <PaneTabs
+        label="Workspace panes"
+        value={pane}
+        onChange={setPane}
+        tabs={[
+          ['problem', 'Problem'],
+          ['editor', 'Editor'],
+          ['results', output.type === 'graded' ? `Results (${passed}/${checks.length})` : 'Results'],
+        ]}
+      />
 
-      <div className={`grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_minmax(0,1fr)] ${embedded ? '' : 'lg:min-h-0 lg:flex-1'}`}>
+      <div className={`flex flex-col gap-3 p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:px-4 ${embedded ? 'lg:items-start' : 'lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]'}`}>
         {/* On a narrow screen, help is available while reading the problem as well as beside the results. */}
-        <div className={`min-w-0 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:border-r lg:border-line ${embedded ? 'lg:block' : 'lg:flex lg:min-h-0 lg:flex-col'} ${pane === 'editor' ? 'hidden' : ''} ${pane === 'results' ? 'order-1' : ''}`}>
-          <section id="pane-problem" role="tabpanel" aria-labelledby="pane-tab-problem" aria-label="Problem" className={`space-y-4 p-4 lg:px-5 lg:py-3 ${embedded ? '' : 'lg:min-h-0 lg:flex-1 lg:overflow-y-auto'} ${shownIn('problem')}`}>
+        <div className={`${card} min-w-0 flex-col lg:order-none lg:flex ${embedded ? 'overflow-hidden' : 'overflow-hidden lg:min-h-0 lg:overflow-y-auto'} ${pane === 'editor' ? 'hidden' : 'flex'} ${pane === 'results' ? 'order-1' : ''}`}>
+          <section id="pane-problem" role="tabpanel" aria-labelledby="pane-tab-problem" aria-label="Problem" className={`space-y-4 p-4 ${shownIn('problem')}`}>
             <div className="space-y-2">
               {embedded && heading_}
               <p className="flex flex-wrap items-center gap-1.5">
@@ -196,48 +210,29 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
                 ))}
               </ul>
             </div>
-            <div className="space-y-2 border-t border-line pt-4">
+            <div className="space-y-2 border-t border-line pt-3">
               <h3 className={heading}>Tables</h3>
-              {exercise.tables.map((t) => (
-                <div key={t.name} className={`${card} p-2.5 font-mono text-xs`}>
-                  <p className="font-semibold">{t.name}</p>
-                  <p className={`mt-1 ${muted}`}>{t.columns.map((c) => `${c.name} ${c.type}${c.primaryKey ? ' PK' : ''}`).join(' · ')}</p>
-                </div>
-              ))}
+              <Schema tables={exercise.tables} />
+              <DataTables tables={exercise.tables} data={exercise.datasets[0].data} heading="Sample data" />
               <details>
-                <summary className="py-1 font-medium">Schema</summary>
+                <summary className={`cursor-pointer py-1 text-sm ${muted}`}>Schema</summary>
                 <pre className={`mt-1 ${code}`}>{schemaSql(exercise.tables)}</pre>
               </details>
             </div>
-            <details open className="space-y-3 border-t border-line pt-3">
-              <summary className="py-1 font-medium">Sample data</summary>
-              <DataTables tables={exercise.tables} data={exercise.datasets[0].data} heading="Sample data" />
-            </details>
           </section>
-          <Help key={draftKey} exercise={exercise} record={record} again={again} pinned={!embedded} />
+          <Help key={draftKey} exercise={exercise} record={record} again={again} pinned={!embedded} shown={solutionOpen} onShow={showSolution} />
         </div>
 
-        <div className="sticky bottom-0 z-20 order-last flex flex-wrap items-center justify-end gap-2 border-t border-line bg-low px-3 py-2 lg:static lg:order-none lg:col-start-2 lg:row-start-1 lg:border-b lg:border-t-0 lg:px-4">
-          <span className="mr-auto hidden items-center gap-2 sm:flex">
-            <span className={`font-mono text-xs ${muted}`}>query.sql</span>
-            <EngineStatus />
-          </span>
-          <button className={quiet} onClick={runner.stop} disabled={!runner.busy}>
-            Cancel
-          </button>
-          <button className={`${plain} flex-1 sm:flex-none`} onClick={run} disabled={!runner.ready}>
-            <Icon name="play" size={14} />
-            Run
-          </button>
-          <button className={`${primary} flex-1 sm:flex-none`} onClick={submit} disabled={!runner.ready}>
-            <Icon name="check" size={16} />
-            Submit
-          </button>
-        </div>
-
-        <section aria-label="Editor and results" className="flex min-h-0 min-w-0 flex-col bg-paper lg:col-start-2 lg:row-start-2">
-          <div id="pane-editor" role="tabpanel" aria-labelledby="pane-tab-editor" className={`${shownIn('editor')} ${embedded ? '' : 'editor-fill lg:flex lg:h-1/2 lg:shrink-0 lg:flex-col'}`}>
-            <div className="lg:min-h-0 lg:flex-1">
+        <section aria-label="Editor and results" className={`min-h-0 min-w-0 flex-col gap-3 ${pane === 'problem' ? 'hidden lg:flex' : 'flex'}`}>
+          <div className={`${card} flex-col overflow-hidden ${pane === 'editor' ? 'flex' : 'hidden lg:flex'} ${embedded ? '' : `lg:shrink-0 ${solutionOpen ? 'lg:h-1/3' : 'lg:h-1/2'}`}`}>
+            <div className="hidden min-h-12 flex-wrap items-center gap-2 border-b border-line bg-low px-3 py-1.5 lg:flex">
+              <h2 className="text-sm font-bold">SQL Editor</h2>
+              <span className="mr-auto">
+                <EngineStatus />
+              </span>
+              {bar}
+            </div>
+            <div id="pane-editor" role="tabpanel" aria-labelledby="pane-tab-editor" className={`min-h-0 ${embedded ? '' : 'editor-fill lg:flex-1'} editor-tall`}>
               <SqlEditor
                 value={query}
                 schema={COMPLETIONS[exercise.id]}
@@ -246,31 +241,66 @@ export default function ExerciseWorkspace({ exercise, embedded }: { exercise: Ex
                 onSubmit={submit}
               />
             </div>
-            <p className={`border-b border-line px-4 py-1.5 text-xs ${muted}`}>Ctrl/⌘ + Enter to run · add Shift to submit</p>
+            <p className={`px-4 py-1.5 text-xs ${muted}`}>Ctrl/⌘ + Enter to run · add Shift to submit</p>
           </div>
 
-          <div id="pane-results" role="tabpanel" aria-labelledby="pane-tab-results" className={`${shownIn('results')} min-h-0 lg:flex-1 ${embedded ? '' : 'lg:overflow-y-auto'}`}>
-            <div aria-live="polite" data-testid="output">
-              {output.type === 'idle' && (
-                <div className={`flex flex-col items-center gap-2 px-4 py-10 text-center ${muted}`}>
-                  <Icon name="terminal" size={22} />
-                  <p>Run or submit to see results.</p>
-                </div>
-              )}
-              {output.type === 'busy' && <p className="p-4">{output.label}</p>}
-              {output.type === 'run' && <RunResult reply={output.reply} />}
-              {output.type === 'graded' && (
-                <>
-                  <EvaluationPanel report={output.report} exercise={exercise} />
-                  <NextSteps report={output.report} record={record} repeated={repeated} now={now} />
-                </>
-              )}
+          <div id="pane-results" role="tabpanel" aria-labelledby="pane-tab-results" className={`${card} min-h-0 flex-col ${pane === 'results' ? 'flex' : 'hidden lg:flex'} ${embedded ? '' : 'lg:flex-1'} overflow-hidden`}>
+            <PanelBar title="Results" />
+            <div className={`min-h-0 ${embedded ? '' : 'lg:flex-1 lg:overflow-y-auto'}`}>
+              <div aria-live="polite" data-testid="output">
+                {output.type === 'idle' && !solutionOpen && (
+                  <div className={`flex flex-col items-center gap-2 px-4 py-8 text-center ${muted}`}>
+                    <Icon name="terminal" size={22} />
+                    <p>Run or submit to see results.</p>
+                  </div>
+                )}
+                {output.type === 'busy' && <p className="p-4">{output.label}</p>}
+                {output.type === 'run' && <RunResult reply={output.reply} />}
+                {output.type === 'graded' && (
+                  <>
+                    <EvaluationPanel report={output.report} exercise={exercise} />
+                    <NextSteps report={output.report} record={record} repeated={repeated} now={now} />
+                  </>
+                )}
+              </div>
+              {solutionOpen && <Solution exercise={exercise} onHide={() => setOpenFor('')} />}
+              {!isReserved(exercise) && exercise.area && <OtherLevel exercise={exercise} />}
             </div>
-            {!isReserved(exercise) && exercise.area && <OtherLevel exercise={exercise} />}
           </div>
         </section>
       </div>
+
+      <div data-actionbar className="sticky bottom-0 z-20 flex items-center gap-2 border-t border-line bg-low px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">{bar}</div>
     </div>
+  );
+}
+
+/** Brings a newly opened solution to the top of whatever scrolls it, leaving the rest of the window alone. */
+function showFromTop(element: HTMLElement | null) {
+  if (!element) return;
+  const box = element.parentElement!;
+  if (getComputedStyle(box).overflowY === 'auto') box.scrollTop += element.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  else element.scrollIntoView({ block: 'start' });
+}
+
+function Solution({ exercise, onHide }: { exercise: Exercise; onHide: () => void }) {
+  return (
+    <section ref={showFromTop} aria-label="Solution" className={`space-y-3 border-t p-4 text-sm ${rule}`} data-testid="solution">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className={heading}>One correct solution</h3>
+        <button className={plain} onClick={onHide}>
+          Hide solution
+        </button>
+      </div>
+      <SqlBlock sql={exercise.reference} copy />
+      <p className="leading-6">{exercise.explanation}</p>
+      {exercise.alternatives[0] && (
+        <>
+          <p className="font-semibold">Another approach</p>
+          <SqlBlock sql={exercise.alternatives[0]} copy />
+        </>
+      )}
+    </section>
   );
 }
 
@@ -281,7 +311,11 @@ function Status({ record }: { record: ExerciseRecord }) {
   else if (record.hintLevel) text = 'Hint used: solving this one now counts as assisted';
   return text ? (
     <p className="text-xs font-medium" data-testid="exercise-status">
-      <Chip tone={record.solvedAt !== null && record.solvedUnaided ? 'success' : 'warning'} icon={record.solvedAt !== null && record.solvedUnaided ? 'check' : 'info'}>
+      <Chip
+        className="max-w-full !whitespace-normal !rounded-md"
+        tone={record.solvedAt !== null && record.solvedUnaided ? 'success' : 'warning'}
+        icon={record.solvedAt !== null && record.solvedUnaided ? 'check' : 'info'}
+      >
         {text}
       </Chip>
     </p>
@@ -295,35 +329,60 @@ function StartChallenge({ exercise }: { exercise: Exercise }) {
   const record = events.some((e) => (e.type === 'reveal' || e.type === 'hint' || e.type === 'attempt') && e.exerciseId === exercise.id);
   const counts = purpose !== 'none';
 
+  const mastery = exercise.role === 'mastery';
+
   return (
-    <section className={`${card} mx-auto my-6 max-w-2xl space-y-3 p-5 text-sm`}>
-      <h2 className={heading}>{KIND[exercise.role]}</h2>
-      <p>
-        An unfamiliar problem to solve on your own. It counts only if you open no hint or solution and make fewer than{' '}
-        {RULES.assessmentTries} incorrect submissions. Each challenge can be used once.
-      </p>
-      {record && (
-        <p role="note" className="font-medium">
-          You have already seen this problem or its solution, so it can no longer count as unfamiliar. Your progress is unaffected.
+    <section className={`${card} mx-auto my-8 w-[min(40rem,calc(100%-2rem))] overflow-hidden text-sm`}>
+      <div className="rail flex items-center gap-4 px-6 py-5">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-mid text-brand">
+          <Icon name={mastery ? 'award' : 'clock'} size={24} />
+        </span>
+        <div>
+          <p className={eyebrow}>{exercise.area ? areaOf(exercise.area).title : 'SQLPath'}</p>
+          <h1 className="font-heading text-2xl font-bold tracking-tight">{KIND[exercise.role]}</h1>
+        </div>
+      </div>
+      <div className="space-y-4 px-6 py-5 leading-6">
+        <p className="text-[15px]">
+          {mastery
+            ? 'Shows that you can apply this topic on your own, to a problem you have not met.'
+            : 'Shows that you still can, some time after the mastery challenge, on another problem you have not met.'}
         </p>
-      )}
-      {!counts && !record && (
-        <p role="note" className="font-medium text-warn">
-          {exercise.role === 'mastery'
-            ? 'You have not met the requirements for this yet, so opening it now will not count towards mastery and will use it up.'
-            : 'No retention check is due, so opening it now will not count and will use it up.'}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <button
-          className={counts ? primary : plain}
-          onClick={() => void repository.record({ id: ids.start(exercise.id), type: 'start', at: Date.now(), exerciseId: exercise.id, purpose })}
-        >
-          {counts ? 'Start challenge' : 'Open it anyway'}
-        </button>
-        <Link className={counts ? plain : primary} href="/">
-          Back to dashboard
-        </Link>
+        <ul className="space-y-2">
+          {[
+            'It counts only if you open no hint or solution.',
+            `It counts only with fewer than ${RULES.assessmentTries} incorrect submissions.`,
+            'Each challenge can be used once. The problem stays hidden until you start.',
+          ].map((text) => (
+            <li key={text} className="flex gap-2.5">
+              <Icon name="check" size={16} className="mt-1 shrink-0 text-brand" />
+              {text}
+            </li>
+          ))}
+        </ul>
+        {record && (
+          <p role="note" className="rounded-md bg-warn-bg p-3 font-medium text-warn-ink">
+            You have already seen this problem or its solution, so it can no longer count as unfamiliar. Your progress is unaffected.
+          </p>
+        )}
+        {!counts && !record && (
+          <p role="note" className="rounded-md bg-warn-bg p-3 font-medium text-warn-ink">
+            {mastery
+              ? 'You have not met the requirements for this yet, so opening it now will not count towards mastery and will use it up.'
+              : 'No retention check is due, so opening it now will not count and will use it up.'}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <button
+            className={counts ? primary : plain}
+            onClick={() => void repository.record({ id: ids.start(exercise.id), type: 'start', at: Date.now(), exerciseId: exercise.id, purpose })}
+          >
+            {counts ? 'Start challenge' : 'Open it anyway'}
+          </button>
+          <Link className={counts ? plain : primary} href="/">
+            Back to dashboard
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -341,18 +400,41 @@ function openSolution(repository: ProgressRepository, exerciseId: string, again:
  * Whether help was ever opened is permanent history. Whether it is on screen is
  * a choice made each visit: the solution always starts closed.
  */
-function Help({ exercise, record, again, pinned }: { exercise: Exercise; record: ExerciseRecord; again: string; pinned: boolean }) {
+function Help({
+  exercise,
+  record,
+  again,
+  pinned,
+  shown,
+  onShow,
+}: {
+  exercise: Exercise;
+  record: ExerciseRecord;
+  again: string;
+  pinned: boolean;
+  /** Whether the solution is on screen. */
+  shown: boolean;
+  onShow: () => void;
+}) {
   const { repository, events } = useProgress();
   const [confirming, setConfirming] = useState(false);
-  const [solution, setSolution] = useState(false);
   const [hidden, setHidden] = useState(!!again);
+  // Only a hint opened now is scrolled to, once, not those already there on arrival.
+  const asked = useRef(false);
+  const hints = useRef<HTMLOListElement>(null);
   const opened = new Set(events.flatMap((e) => (e.type === 'hint' && e.exerciseId === exercise.id ? [e.level] : [])));
   const revealed = events.some((e) => e.type === 'reveal' && e.exerciseId === exercise.id);
   const next = ([1, 2, 3] as const).find((level) => level <= exercise.hints.length && !opened.has(level));
   const unsolved = record.solvedAt === null;
+  useEffect(() => {
+    if (!asked.current) return;
+    asked.current = false;
+    hints.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
+  }, [opened.size]);
 
   return (
-    <section aria-label="Help" className={`space-y-2 border-t px-4 py-3 lg:px-5 ${pinned ? 'lg:max-h-[55%] lg:shrink-0 lg:overflow-y-auto lg:bg-low' : ''} ${rule}`}>
+    <>
+    <section aria-label="Help" className={`shrink-0 space-y-2 border-t px-4 py-3 ${rule}`}>
       <h3 className={`flex items-center gap-2 ${heading}`}>
         <Icon name="bulb" size={17} />
         Help
@@ -381,11 +463,11 @@ function Help({ exercise, record, again, pinned }: { exercise: Exercise; record:
           Show the hints you opened before
         </button>
       ) : (
-        <ol className="space-y-2">
+        <ol ref={hints} className="space-y-2">
           {exercise.hints.map((hint, i) =>
             opened.has((i + 1) as 1 | 2 | 3) ? (
-              <li key={hint} className={`border-l-2 pl-3 ${rule}`}>
-                <strong>
+              <li key={hint} className="scroll-mb-20 rounded-md border border-line bg-low px-3 py-2 leading-6">
+                <strong className="text-brand">
                   Hint {i + 1} ({HINT_NAMES[i]}):
                 </strong>{' '}
                 {hint}
@@ -394,11 +476,14 @@ function Help({ exercise, record, again, pinned }: { exercise: Exercise; record:
           )}
         </ol>
       )}
-      <div className="flex flex-wrap gap-2">
+    </section>
+    {/* The actions stay in reach while the problem, tables and hints scroll above them. */}
+    <div className={`flex shrink-0 flex-wrap gap-2 border-t bg-low px-4 py-2 ${pinned ? 'lg:sticky lg:bottom-0 lg:mt-auto' : ''} ${rule}`}>
         {next && !revealed && (
           <button
             className={plain}
             onClick={() => {
+              asked.current = true;
               setHidden(false);
               openHint(repository, exercise.id, next, again);
             }}
@@ -406,14 +491,35 @@ function Help({ exercise, record, again, pinned }: { exercise: Exercise; record:
             Show hint {next} ({HINT_NAMES[next - 1]})
           </button>
         )}
-        {!solution && !confirming && (
+        {!shown && (
           <button className={plain} onClick={() => setConfirming(true)}>
             {revealed ? 'View solution again…' : 'View solution…'}
           </button>
         )}
-      </div>
+    </div>
       {confirming && (
-        <div role="alertdialog" aria-label="Confirm viewing the solution" className="space-y-2 border-l-2 border-warn pl-3">
+        <Confirm
+          label="Confirm viewing the solution"
+          title="View the solution?"
+          onClose={() => setConfirming(false)}
+          actions={
+            <>
+              <button className={plain} onClick={() => setConfirming(false)}>
+                Keep trying
+              </button>
+              <button
+                className={primary}
+                onClick={() => {
+                  setConfirming(false);
+                  onShow();
+                  openSolution(repository, exercise.id, again || (revealed ? localDate(Date.now()) : ''));
+                }}
+              >
+                Show solution
+              </button>
+            </>
+          }
+        >
           <p>
             {revealed
               ? 'You have seen this solution before. Try from memory first: opening it makes this attempt assisted.'
@@ -421,40 +527,9 @@ function Help({ exercise, record, again, pinned }: { exercise: Exercise; record:
                 ? 'Show the full solution? This problem will no longer be able to count as solved on your own.'
                 : 'Show the reference solution?'}
           </p>
-          <div className="flex gap-2">
-            <button
-              className={primary}
-              onClick={() => {
-                setConfirming(false);
-                setSolution(true);
-                openSolution(repository, exercise.id, again || (revealed ? localDate(Date.now()) : ''));
-              }}
-            >
-              Show solution
-            </button>
-            <button className={plain} onClick={() => setConfirming(false)}>
-              Keep trying
-            </button>
-          </div>
-        </div>
+        </Confirm>
       )}
-      {solution && (
-        <div className="space-y-2" data-testid="solution">
-          <p className="font-medium">One correct solution</p>
-          <pre className={code}>{exercise.reference}</pre>
-          <p>{exercise.explanation}</p>
-          {exercise.alternatives[0] && (
-            <>
-              <p className="font-medium">Another approach</p>
-              <pre className={code}>{exercise.alternatives[0]}</pre>
-            </>
-          )}
-          <button className={plain} onClick={() => setSolution(false)}>
-            Hide solution
-          </button>
-        </div>
-      )}
-    </section>
+    </>
   );
 }
 

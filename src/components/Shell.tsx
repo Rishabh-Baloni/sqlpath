@@ -7,10 +7,11 @@ import { CONTENT } from '../content';
 import { sessions } from '../learning/interview';
 import { situation } from '../learning/recommend';
 import { Icon, type IconName } from './icons';
+import { Mark, Waiting } from './blocks';
 import InterviewKeeper from './InterviewKeeper';
 import { useEngine, useProgress, useNow } from './providers';
 import { useTheme, type ThemeChoice } from './theme';
-import { button, link, muted } from './ui';
+import { button, link } from './ui';
 
 interface Item {
   href: string;
@@ -151,14 +152,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <div className={`flex min-w-0 flex-1 flex-col ${focused ? '' : 'lg:pl-[220px]'}`}>
         {engine.status === 'failed' && (
           <div role="alert" className="flex flex-wrap items-center gap-3 bg-bad-bg px-4 py-2 text-sm text-bad-ink">
-            <span>{engine.message}</span>
+            <Icon name="alert" size={18} />
+            <span className="font-medium">{engine.message}</span>
             <button className={`${button} border-bad`} onClick={retry}>
               Try again
             </button>
           </div>
         )}
         {warning && (
-          <p role="alert" className="bg-warn-bg px-4 py-2 text-sm text-warn-ink">
+          <p role="alert" className="border-b border-warn bg-warn-bg px-4 py-2 text-sm text-warn-ink">
+            <Icon name="alert" size={16} className="mr-2 inline align-text-bottom" />
             {warning}{' '}
             <Link className="underline" href="/settings/">
               Download a backup of what is loaded
@@ -167,7 +170,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         )}
 
         <InterviewKeeper />
-        <main className="flex-1">{loaded ? children : <p className={`p-6 text-sm ${muted}`}>Loading your progress…</p>}</main>
+        <main className="flex-1">{loaded ? children : <Waiting>Loading your progress…</Waiting>}</main>
 
         {!focused && (
           <footer className={`px-4 py-2 text-center text-xs text-soft ${wide ? 'border-t border-line' : ''}`}>
@@ -213,14 +216,7 @@ function ThemeSwitcher() {
 function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-md">
-      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#b45309" />
-        <g fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="6" y="7" width="10" height="7" rx="1.5" />
-          <rect x="16" y="18" width="10" height="7" rx="1.5" />
-          <path d="M16 10.5h5V18" />
-        </g>
-      </svg>
+      <Mark />
       <span className="font-heading text-xl font-bold tracking-tight">
         SQL<span className="text-brand">Path</span>
       </span>

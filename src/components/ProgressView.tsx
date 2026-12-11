@@ -144,40 +144,46 @@ export default function ProgressView() {
                   </td>
                 </tr>
                 <tr id={`evidence-${id}`} hidden={!expanded} data-testid={`concepts-${id}`}>
-                  <td colSpan={4} className="bg-low px-4 py-3 text-[13px]">
-                    <p className="font-medium">
-                      Solved without help: {s.counted.length} of {RULES.independentSolvesNeeded}
-                      {s.assisted > 0 && ` · With help: ${s.assisted}`}
-                    </p>
-                    <p className={muted}>{explain(s)}</p>
-                    {s.exhausted === 'mastery' && s.state !== 'eligible' && (
-                      <p>Every mastery challenge here has been used, so no new one can be offered. Your evidence is kept and nothing needs resetting.</p>
-                    )}
-                    <div className="mt-2 grid gap-x-8 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
-                      <div className="space-y-1">
-                        <p>Counted as independent: {s.counted.length ? s.counted.map(title).join(', ') : 'none yet'}.</p>
-                        <p>Solved with help (not counted): {assisted.length ? assisted.map((r) => r.exercise.title).join(', ') : 'none'}.</p>
-                        <p>
-                          Ideas shown without help: {s.covered.length ? s.covered.map((c) => CONCEPTS[c]).join(', ') : 'none yet'}.
-                          {s.missing.length > 0 && ` Still required: ${s.missing.map((c) => CONCEPTS[c]).join(', ')}.`}
-                        </p>
-                        {s.reinforcement.map((r) => (
-                          <p key={r.key}>
-                            Reinforcing {r.concepts.map((c) => CONCEPTS[c]).join(', ')} after “{title(r.exerciseId)}”.
-                          </p>
-                        ))}
-                      </div>
+                  <td colSpan={4} className="space-y-3 bg-low px-4 py-4 text-sm leading-6">
+                    <div>
+                      <p className="font-semibold">
+                        Solved without help: {s.counted.length} of {RULES.independentSolvesNeeded}
+                        {s.assisted > 0 && ` · With help: ${s.assisted}`}
+                      </p>
+                      <p className={muted}>{explain(s)}</p>
+                      {s.exhausted === 'mastery' && s.state !== 'eligible' && (
+                        <p>Every mastery challenge here has been used, so no new one can be offered. Your evidence is kept and nothing needs resetting.</p>
+                      )}
+                    </div>
+                    <dl className="grid gap-2 md:grid-cols-3">
+                      {[
+                        ['Counted as independent', s.counted.length ? s.counted.map(title).join(', ') : 'none yet'],
+                        ['Solved with help (not counted)', assisted.length ? assisted.map((r) => r.exercise.title).join(', ') : 'none'],
+                        ['Ideas shown without help', s.covered.length ? s.covered.map((c) => CONCEPTS[c]).join(', ') : 'none yet'],
+                        ...(s.missing.length ? [['Still required', s.missing.map((c) => CONCEPTS[c]).join(', ')]] : []),
+                        ...s.reinforcement.map((r) => [`Reinforcing after “${title(r.exerciseId)}”`, r.concepts.map((c) => CONCEPTS[c]).join(', ')]),
+                      ].map(([label, value]) => (
+                        <div key={label} className="rounded-md border border-line bg-paper px-3 py-2">
+                          <dt className={`text-xs font-semibold ${muted}`}>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="grid items-start gap-2 md:grid-cols-2 lg:grid-cols-3">
                       {(Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).map((skillId) => {
                         const own = conceptsOf(skillId).filter((c) => CONCEPT_AREA(c) === id);
                         return (
                           <Fragment key={skillId}>
                             {own.length > 0 && (
-                              <div>
-                                <p className="font-semibold">{SKILL_NAMES[skillId]}</p>
-                                <ul>
+                              <div className="rounded-md border border-line bg-paper px-3 py-2">
+                                <p className="border-b border-line pb-1 font-semibold">{SKILL_NAMES[skillId]}</p>
+                                <ul className="divide-y divide-line">
                                   {own.map((c) => (
-                                    <li key={c} data-testid={`concept-${c}`}>
-                                      {CONCEPTS[c]}: <span className={muted}>{CONCEPT_LABELS[concepts[c].status]}</span>
+                                    <li key={c} data-testid={`concept-${c}`} className="flex flex-wrap justify-between gap-x-3 py-1">
+                                      <span>{CONCEPTS[c]}<span className="sr-only">: </span></span>
+                                      <span className={`text-xs font-semibold ${concepts[c].status === 'needs_reinforcement' ? 'text-bad' : concepts[c].status === 'demonstrated' || concepts[c].status === 'strong' ? 'text-ok' : muted}`}>
+                                        {CONCEPT_LABELS[concepts[c].status]}
+                                      </span>
                                     </li>
                                   ))}
                                 </ul>

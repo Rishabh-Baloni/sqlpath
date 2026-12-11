@@ -9,6 +9,7 @@ import { records } from '../learning/evidence';
 import { ids, STAGES, type LessonStage } from '../learning/events';
 import { hrefFor, recommend } from '../learning/recommend';
 import type { ProgressRepository } from '../storage/repository';
+import { PanelBar, SqlBlock } from './blocks';
 import DataTables, { asCells } from './DataTables';
 import EngineStatus from './EngineStatus';
 import ExerciseWorkspace from './ExerciseWorkspace';
@@ -20,7 +21,7 @@ import { skipExplanation } from './learningActions';
 import { area as areaOf } from '../content/curriculum';
 import { Icon } from './icons';
 import { Breadcrumb } from './kit';
-import { card, code, eyebrow, muted, plain, primary, quiet, rule, link, title } from './ui';
+import { card, eyebrow, muted, page, plain, primary, quiet, link, title } from './ui';
 import { useRunner } from './useRunner';
 
 const NAMES: Record<LessonStage, string> = {
@@ -37,10 +38,23 @@ const subscribe = (changed: () => void) => {
 };
 const hash = () => window.location.hash.slice(1);
 
+/**
+ * Adds a history entry for a stage, so Back and Forward move between stages.
+ * Next only restores entries made through pushState; setting location.hash is not enough.
+ */
+function showStage(from: LessonStage, to: LessonStage) {
+  const current = hash().split(':')[0];
+  // A bare address shows the saved stage, which is about to change: name the one on screen first.
+  if (!current) window.history.replaceState(null, '', `#${from}`);
+  if (current === to) return;
+  window.history.pushState(null, '', `#${to}`);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
 // Browser side effects live outside the component; they only run from event handlers.
-function savePosition(repository: ProgressRepository, unitId: string, stage: LessonStage, step: number) {
+function savePosition(repository: ProgressRepository, unitId: string, from: LessonStage, stage: LessonStage, step: number) {
   void repository.savePosition({ unitId, stage, step, updatedAt: Date.now() });
-  if (hash().split(':')[0] !== stage) window.location.hash = stage;
+  showStage(from, stage);
 }
 
 function recordStage(repository: ProgressRepository, unitId: string, stage: LessonStage) {
@@ -58,7 +72,7 @@ export default function Lesson({ unit }: { unit: Unit }) {
   const stage = valid(part) ?? valid(saved?.stage) ?? 'idea';
   const step = Math.min(saved?.step ?? 0, unit.steps.length - 1);
 
-  const go = (next: LessonStage, nextStep = step) => savePosition(repository, unit.id, next, nextStep);
+  const go = (next: LessonStage, nextStep = step) => savePosition(repository, unit.id, stage, next, nextStep);
 
   /** Records that this stage was worked through, then moves on. */
   const finish = () => {
@@ -71,92 +85,111 @@ export default function Lesson({ unit }: { unit: Unit }) {
   const previous = CONTENT.units[number - 1];
   const following = CONTENT.units[number + 1];
 
+  const next = STAGES[STAGES.indexOf(stage) + 1];
+  const pending = stage === 'demo' && step < unit.steps.length - 1;
+
   return (
-    <article>
-      <div className="mx-auto w-full max-w-[1024px] space-y-1 border-b border-line px-4 pt-3 md:px-8">
-        <Breadcrumb items={[{ label: 'Learn', href: '/learn/' }, { label: areaOf(unit.area).title, href: `/learn/#${unit.area}` }, { label: unit.title }]} />
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          <h1 className={title}>{unit.title}</h1>
-          <p className={eyebrow}>
-            Lesson {number + 1} of {CONTENT.units.length}
-          </p>
-        </div>
-        <p className={muted}>{unit.objective}</p>
-        <nav aria-label="Lesson sections">
-          <ol className="-mb-px flex gap-1 overflow-x-auto">
-            {STAGES.map((s, i) => (
-              <li key={s}>
-                <button
-                  className={`flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium md:min-h-10 ${
-                    s === stage ? 'border-brand font-bold text-brand' : 'border-transparent text-soft hover:border-line hover:text-ink'
-                  }`}
-                  aria-current={s === stage ? 'step' : undefined}
-                  onClick={() => go(s)}
-                >
-                  {s !== stage && visited.has(s) && <Icon name="check" size={14} className="text-ok" />}
-                  {i + 1}. {NAMES[s]}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+    <article className="flex min-h-[calc(100dvh-2.1rem)] flex-col">
+      <div className={`${page} flex-1`}>
+        <header className={`${card} overflow-hidden`}>
+          <div className="space-y-1 px-4 pt-3">
+            <Breadcrumb items={[{ label: 'Learn', href: '/learn/' }, { label: areaOf(unit.area).title, href: `/learn/#${unit.area}` }, { label: unit.title }]} />
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <h1 className={title}>{unit.title}</h1>
+              <p className={eyebrow}>
+                Lesson {number + 1} of {CONTENT.units.length}
+              </p>
+            </div>
+            <p className={muted}>{unit.objective}</p>
+          </div>
+          <nav aria-label="Lesson sections" className="px-4 py-3">
+            <ol className="flex gap-1.5 overflow-x-auto p-0.5">
+              {STAGES.map((s, i) => (
+                <li key={s} className="min-w-fit flex-1">
+                  <button
+                    className={`flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition duration-150 md:min-h-10 ${
+                      s === stage ? 'border-brand bg-brand text-on-brand shadow-card' : 'border-line bg-paper text-soft hover:border-brand hover:bg-low hover:text-brand'
+                    }`}
+                    aria-current={s === stage ? 'step' : undefined}
+                    onClick={() => go(s)}
+                  >
+                    {s !== stage && visited.has(s) && <Icon name="check" size={14} className="text-ok" />}
+                    {i + 1}. {NAMES[s]}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </header>
+
+        {stage === 'idea' && (
+          <section className="space-y-4">
+            <div className={`${card} space-y-1 border-l-4 !border-l-brand px-5 py-4`}>
+              <h3 className="flex items-center gap-2 font-heading text-base font-bold">
+                <Icon name="target" size={17} className="text-brand" />
+                The problem
+              </h3>
+              <p className="text-[15px] leading-7">{unit.problem}</p>
+            </div>
+            <div className={`${card} space-y-3 p-5`}>
+              <h3 className="flex items-center gap-2 font-heading text-base font-bold">
+                <Icon name="bulb" size={17} className="text-brand" />
+                The idea
+              </h3>
+              <div className="max-w-[90ch] space-y-3 text-[15px] leading-7">
+                {unit.idea.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+        {stage === 'demo' && <Demo unit={unit} step={step} onStep={(n) => go('demo', n)} />}
+        {stage === 'try' && <TryIt key={unit.id} unit={unit} />}
+        {stage === 'mistakes' && <Mistakes unit={unit} focus={focus} />}
+        {stage === 'practice' && <UnitPractice unit={unit} />}
       </div>
 
-      {stage === 'idea' && (
-        <section className="mx-auto max-w-2xl space-y-4 px-4 py-5 text-[15px] leading-7">
-          <div className="space-y-1 rounded-lg border border-line bg-low p-5">
-            <h3 className="text-sm font-semibold">The problem</h3>
-            <p>{unit.problem}</p>
-          </div>
-          <h3 className="font-heading text-[22px] font-semibold">The idea</h3>
-          {unit.idea.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </section>
-      )}
-      {stage === 'demo' && <Demo unit={unit} step={step} onStep={(n) => go('demo', n)} />}
-      {stage === 'try' && <TryIt key={unit.id} unit={unit} />}
-      {stage === 'mistakes' && <Mistakes unit={unit} focus={focus} />}
-      {stage === 'practice' && <UnitPractice unit={unit} />}
-
-      {stage !== 'practice' && (
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-low p-3">
-          <button className={primary} onClick={finish} disabled={stage === 'demo' && step < unit.steps.length - 1}>
-            Continue: {NAMES[STAGES[STAGES.indexOf(stage) + 1]]}
-            <Icon name="arrow" size={16} />
-          </button>
-          {(stage === 'idea' || stage === 'demo') && (
-            <button
-              className={quiet}
-              onClick={() => {
-                void skipExplanation(repository, unit.id);
-                go('practice');
-              }}
-            >
-              I know this: skip to practice
-            </button>
+      <div className="sticky bottom-0 z-10 border-t border-line bg-low">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-center gap-2 px-4 py-2 lg:px-6">
+          <nav aria-label="Other lessons" className="contents">
+            {previous && (
+              <Link className={`order-2 mr-auto lg:order-1 ${quiet}`} href={`/learn/${previous.id}/`}>
+                <Icon name="chevronLeft" size={14} />
+                <span className="sr-only">Previous lesson: </span>
+                <span className="max-w-[12rem] truncate">{previous.title}</span>
+              </Link>
+            )}
+            {following && (
+              <Link className={`order-3 ml-auto ${plain}`} href={`/learn/${following.id}/`}>
+                <span className="sr-only">Next lesson: </span>
+                <span className="max-w-[12rem] truncate">{following.title}</span>
+                <Icon name="arrow" size={14} />
+              </Link>
+            )}
+          </nav>
+          {stage !== 'practice' && (
+            <div className="order-1 flex w-full flex-wrap items-center justify-center gap-2 lg:order-2 lg:w-auto">
+              {(stage === 'idea' || stage === 'demo') && (
+                <button
+                  className={quiet}
+                  onClick={() => {
+                    void skipExplanation(repository, unit.id);
+                    go('practice');
+                  }}
+                >
+                  I know this: skip to practice
+                </button>
+              )}
+              {pending && <span className={`text-xs ${muted}`}>Go through the steps first.</span>}
+              <button className={primary} onClick={finish} disabled={pending}>
+                Continue: {NAMES[next]}
+                <Icon name="arrow" size={16} />
+              </button>
+            </div>
           )}
-          {stage === 'demo' && step < unit.steps.length - 1 && <span className={`text-xs ${muted}`}>Go through the steps first.</span>}
         </div>
-      )}
-      <nav aria-label="Other lessons" className="mx-auto flex w-full max-w-[1024px] flex-wrap justify-between gap-2 border-t border-line px-4 py-4 md:px-8">
-        {previous ? (
-          <Link className={quiet} href={`/learn/${previous.id}/`}>
-            <Icon name="chevronLeft" size={14} />
-            <span className="sr-only">Previous lesson: </span>
-            {previous.title}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {following && (
-          <Link className={plain} href={`/learn/${following.id}/`}>
-            <span className="sr-only">Next lesson: </span>
-            {following.title}
-            <Icon name="arrow" size={14} />
-          </Link>
-        )}
-      </nav>
+      </div>
     </article>
   );
 }
@@ -181,32 +214,32 @@ function Demo({ unit, step, onStep }: { unit: Unit; step: number; onStep: (n: nu
   );
 
   return (
-    <section aria-label="Demonstration" className="mx-auto w-full max-w-[1024px] px-4 py-5 text-sm md:px-8">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button className={plain} onClick={() => onStep(step - 1)} disabled={step === 0}>
-              <Icon name="chevronLeft" size={14} />
-              Previous step
-            </button>
-            <button className={plain} onClick={() => onStep(step + 1)} disabled={step === unit.steps.length - 1}>
-              Next step
-              <Icon name="chevronRight" size={14} />
-            </button>
-            <span className={`font-mono text-xs ${muted}`}>
-              Step {step + 1} of {unit.steps.length}
-            </span>
-          </div>
-          <div aria-live="polite" className={`${card} space-y-2 p-4`}>
-            <h3 className="font-heading text-base font-semibold">{current.title}</h3>
-            <p className="text-[15px] leading-7">{current.text}</p>
-            {current.sql && <pre className={`mt-2 ${code}`}>{current.sql}</pre>}
-          </div>
+    <section aria-label="Demonstration" className="grid items-start gap-4 text-sm lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className={`${card} overflow-hidden`}>
+        <PanelBar title={`Step ${step + 1} of ${unit.steps.length}`}>
+          <button className={plain} onClick={() => onStep(step - 1)} disabled={step === 0}>
+            <Icon name="chevronLeft" size={14} />
+            Previous step
+          </button>
+          <button className={plain} onClick={() => onStep(step + 1)} disabled={step === unit.steps.length - 1}>
+            Next step
+            <Icon name="chevronRight" size={14} />
+          </button>
+        </PanelBar>
+        <div aria-hidden="true" className="flex gap-1 px-4 pt-3">
+          {unit.steps.map((s, i) => (
+            <span key={s.title} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-brand' : 'bg-high'}`} />
+          ))}
         </div>
-        <div className="min-w-0 space-y-4">
-          <DataTables tables={shown} data={unit.data} heading="Input" highlight={current.highlight ? highlight : undefined} />
-          {current.result && <Result label="Result of this step" result={current.result} />}
+        <div aria-live="polite" className="space-y-3 p-4">
+          <h3 className="font-heading text-lg font-bold">{current.title}</h3>
+          <p className="text-[15px] leading-7">{current.text}</p>
+          {current.sql && <SqlBlock sql={current.sql} />}
         </div>
+      </div>
+      <div className={`${card} min-w-0 space-y-4 p-4`}>
+        <DataTables tables={shown} data={unit.data} heading="Input" highlight={current.highlight ? highlight : undefined} />
+        {current.result && <Result label="Result of this step" result={current.result} />}
       </div>
     </section>
   );
@@ -220,41 +253,48 @@ function TryIt({ unit }: { unit: Unit }) {
   const { output } = runner;
 
   return (
-    <section className="mx-auto grid w-full max-w-[1024px] grid-cols-1 gap-8 px-4 py-5 text-sm md:px-8 lg:grid-cols-2">
-      <div className="min-w-0 space-y-3">
-        <h3 className="font-heading font-semibold">Syntax</h3>
-        <pre className={code}>{unit.syntax.sql}</pre>
+    <section className="grid items-start gap-4 text-sm lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className={`${card} min-w-0 space-y-3 p-4`}>
+        <h3 className="font-heading text-base font-bold">Syntax</h3>
+        <SqlBlock sql={unit.syntax.sql} />
         <dl className="space-y-1">
           {unit.syntax.clauses.map((c) => (
             <div key={c.part}>
-              <dt className="inline font-mono text-xs font-semibold">{c.part}</dt>
+              <dt className="inline font-mono text-xs font-semibold text-brand">{c.part}</dt>
               <dd className="inline"> — {c.meaning}</dd>
             </div>
           ))}
         </dl>
         <DataTables tables={unit.tables} data={unit.data} heading="Data" />
       </div>
-      <div className="min-w-0 space-y-3">
-        <h3 className="font-heading font-semibold">Example</h3>
-        <p className={muted}>Run it, then change it and see what happens. This is never graded.</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <button className={plain} onClick={run} disabled={!runner.ready}>
-            Run
-          </button>
-          <button className={plain} onClick={runner.stop} disabled={!runner.busy}>
-            Cancel
-          </button>
-          <button className={plain} onClick={() => setQuery(unit.example.sql)}>
-            Restore example
-          </button>
-          <EngineStatus />
+      <div className="min-w-0 space-y-4">
+        <div className={`${card} overflow-hidden`}>
+          <PanelBar title="Example">
+            <EngineStatus />
+            <button className={quiet} onClick={() => setQuery(unit.example.sql)}>
+              Restore example
+            </button>
+            <button className={quiet} onClick={runner.stop} disabled={!runner.busy}>
+              Cancel
+            </button>
+            <button className={primary} onClick={run} disabled={!runner.ready}>
+              <Icon name="play" size={14} />
+              Run
+            </button>
+          </PanelBar>
+          <SqlEditor value={query} schema={schema} onChange={setQuery} onRun={run} />
+          <p className={`px-4 py-1.5 text-xs ${muted}`}>Run it, then change it and see what happens. This is never graded.</p>
         </div>
-        <SqlEditor value={query} schema={schema} onChange={setQuery} onRun={run} />
-        <div aria-live="polite" data-testid="output">
-          {output.type === 'busy' && <p className="p-4">{output.label}</p>}
-          {output.type === 'run' && <RunResult reply={output.reply} />}
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          <div className={`${card} min-w-0 overflow-hidden`} aria-live="polite" data-testid="output">
+            {output.type === 'idle' && <p className={`p-4 ${muted}`}>Your output appears here.</p>}
+            {output.type === 'busy' && <p className="p-4">{output.label}</p>}
+            {output.type === 'run' && <RunResult reply={output.reply} />}
+          </div>
+          <div className={`${card} min-w-0 p-4`}>
+            <Result label="Expected from the original example" result={unit.example.result} />
+          </div>
         </div>
-        <Result label="Expected from the original example" result={unit.example.result} />
       </div>
     </section>
   );
@@ -268,7 +308,7 @@ function Experiment({ unit, sql }: { unit: Unit; sql: string }) {
   const run = () => runner.run({ sql: query, setupSql: setupSql(unit.tables, unit.data), mode: 'readonly', sessionKey: null });
   const { output } = runner;
   return (
-    <div className={`${card} max-w-2xl space-y-2 p-4`} data-testid="experiment">
+    <div className="max-w-3xl space-y-2 rounded-md border border-brand bg-low p-4" data-testid="experiment">
       <p className="font-medium">Fix it yourself</p>
       <p className={muted}>Change the mistaken query until it gives the correct result. This is never graded.</p>
       <div className="flex flex-wrap items-center gap-2">
@@ -293,7 +333,7 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
   const target = unit.mistakes.find((m) => m.id === focus);
   const ordered = target ? [target, ...unit.mistakes.filter((m) => m !== target)] : unit.mistakes;
   return (
-    <section className="mx-auto w-full max-w-[1024px] space-y-6 px-4 py-5 text-sm md:px-8">
+    <section className="space-y-4 text-sm">
       <details className={`${card} p-3`}>
         <summary className="cursor-pointer font-medium">Show the data used</summary>
         <div className="mt-2 space-y-3">
@@ -301,19 +341,25 @@ function Mistakes({ unit, focus }: { unit: Unit; focus?: string }) {
         </div>
       </details>
       {ordered.map((m) => (
-        <div key={m.id} className={`${card} space-y-3 p-4`}>
+        <div key={m.id} className={`${card} space-y-3 p-5`}>
           {m === target && <p className="text-xs font-semibold uppercase text-brand">Look at this one first</p>}
-          <h3 className="font-heading font-semibold">{m.title}</h3>
+          <h3 className="font-heading text-lg font-bold">{m.title}</h3>
           <p className="max-w-2xl">{m.explanation}</p>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              <p className="font-medium text-bad">Mistaken</p>
-              <pre className={code}>{m.wrongSql}</pre>
+              <p className="flex items-center gap-1.5 font-bold text-bad">
+                <Icon name="close" size={15} />
+                Mistaken
+              </p>
+              <SqlBlock sql={m.wrongSql} className="border-bad/40" />
               {m.wrong ? <Result label="Mistaken result" result={m.wrong} /> : <p className={muted}>SQLite rejects this query with an error.</p>}
             </div>
             <div className="min-w-0 space-y-2">
-              <p className="font-medium text-ok">Correct</p>
-              <pre className={code}>{m.rightSql}</pre>
+              <p className="flex items-center gap-1.5 font-bold text-ok">
+                <Icon name="check" size={15} />
+                Correct
+              </p>
+              <SqlBlock sql={m.rightSql} className="border-ok/40" />
               <Result label="Correct result" result={m.right} />
             </div>
           </div>
@@ -338,9 +384,9 @@ function UnitPractice({ unit }: { unit: Unit }) {
   const href = hrefFor(recommendation);
 
   return (
-    <section>
-      <div className={`space-y-2 border-b p-4 text-sm ${rule}`}>
-        <p>Start with a guided problem; hints are there if you need them. Then try one on your own.</p>
+    <section className="-mx-4 lg:-mx-6">
+      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-3 text-sm lg:px-4">
+        <p className="w-full">Start with a guided problem; hints are there if you need them. Then try one on your own.</p>
         {independent.length > 0 && (
           <p>
             Independent practice:{' '}

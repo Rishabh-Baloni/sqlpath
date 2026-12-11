@@ -285,6 +285,17 @@ function Session() {
         <p className={`text-[13px] ${muted}`} data-testid="session-progress">
           {done} of {items.length} done. Started {date(session.started)}; you can leave and come back.
         </p>
+        {!next && items.length > 0 && (
+          <div className="flex items-center gap-3 rounded-md border-l-4 border-ok bg-ok-bg px-4 py-3 text-ok-ink">
+            <Icon name="check" size={22} />
+            <p>
+              <span className="block font-heading text-base font-bold">Session checklist complete</span>
+              <span className="text-[13px]">
+                {done} of {items.length} items done. Finish to close the session.
+              </span>
+            </p>
+          </div>
+        )}
         <ol className="space-y-2">
           {items.map((i) => (
             <li key={i.key} className={row} data-testid="session-item" data-done={i.done}>
@@ -306,7 +317,7 @@ function Session() {
             </Link>
           )}
           <button
-            className={`${next ? '' : 'flex-1'} ${plain}`}
+            className={next ? plain : `flex-1 ${primary}`}
             onClick={() => void repository.record(sessionEvent(session.mode, session.minutes, session.items, session.started, true))}
           >
             {next ? 'End session' : 'Finish'}

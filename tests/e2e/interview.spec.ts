@@ -180,7 +180,8 @@ test('time running out is noticed on any page, and the answers are graded there'
   await clock(page, 20);
   await page.goto('/');
   await expect(page.getByRole('status').filter({ hasText: 'A mock interview is running' })).toHaveCount(0);
-  await page.goto('/interview/');
+  // Leave by the menu: a full reload could cut off the record while it is still being saved.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Interview', exact: true }).click();
   await expect(page.getByTestId('history-row')).toContainText('10 of 25 points', { timeout: 30_000 });
   await expect(page.getByTestId('history-row')).toContainText('time ran out');
 });
@@ -239,12 +240,15 @@ for (const scheme of ['light', 'dark'] as const) {
     await button(page, 'Run on sample data').click();
     await expect(page.getByTestId('output').getByRole('table')).toBeVisible();
     await button(page, 'Finish interview').click();
+    await scan('confirmation');
+    await button(page, 'Keep working').click();
     await scan('running');
     await question(page, 3).click();
     await expect(page.getByRole('radio').first()).toBeVisible();
     await scan('reasoning');
-    await button(page, 'Finish and see results').click();
-    await expect(page.getByTestId('total')).toBeVisible({ timeout: 30_000 });
+    await finish(page);
     await scan('report');
+    for (const summary of await page.locator('[data-testid^="report-"] summary').all()) await summary.click();
+    await scan('report with every answer open');
   });
 }

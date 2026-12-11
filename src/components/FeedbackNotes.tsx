@@ -9,7 +9,7 @@ export default function FeedbackNotes({ observed, meaning, next, why }: { observ
     ['Why', why],
   ].filter((p): p is [string, string] => !!p[1]);
   return (
-    <dl className="space-y-1 rounded-md border border-line bg-low p-3 text-sm">
+    <dl className="space-y-1 rounded-lg border border-line bg-low p-3 text-sm leading-6">
       {parts.map(([label, text]) => (
         <div key={label}>
           <dt className={`inline font-medium ${muted}`}>{label}: </dt>

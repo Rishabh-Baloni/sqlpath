@@ -119,6 +119,12 @@ test('D: viewing the solution stays recorded and cannot be undone by resubmittin
   await page.goto(`/exercise/${id}/`);
   await button(page, 'View solution…').click();
   await button(page, 'Keep trying').click();
+  // Escape means no, and the keyboard returns to where it was.
+  await button(page, 'View solution…').press('Enter');
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(button(page, 'View solution…')).toBeFocused();
   await expect(page.getByTestId('solution')).toHaveCount(0);
   await button(page, 'View solution…').click();
   await button(page, 'Show solution').click();
@@ -168,6 +174,22 @@ test('a challenge opened too early warns, and does not count', async ({ page }) 
   await expect(next(page)).toContainText('does not count');
 });
 
+/** The draft texts that have reached disk. */
+const savedDrafts = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const open = indexedDB.open('sqlmentor');
+        open.onsuccess = () => {
+          const all = open.result.transaction('drafts').objectStore('drafts').getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result.map((d: { sql: string }) => d.sql));
+          };
+        };
+      }),
+  );
+
 test('F: a returning student finds the lesson step and draft where they were', async ({ page, context }) => {
   await page.goto('/learn/select-basics/');
   await cont(page).click();
@@ -175,6 +197,8 @@ test('F: a returning student finds the lesson step and draft where they were', a
   await expect(page.getByText('Step 2 of 3')).toBeVisible();
   await page.goto('/exercise/filter-eng-sales-salary/');
   await write(page, 'SELECT name -- unfinished');
+  // Closing the tab in the same instant could cut off the save.
+  await expect.poll(() => savedDrafts(page)).toContain('SELECT name -- unfinished');
   await page.close();
 
   const again = await context.newPage();
@@ -322,4 +346,20 @@ test('says so when progress cannot be saved, and still works', async ({ page }) 
   await solve(page, 'filter-eng-sales-salary');
   await expect(page.getByRole('alert').filter({ hasText: 'Saved progress cannot be opened' })).toBeVisible();
   await expect(next(page)).toContainText('solved on your own');
+});
+
+test('Back and Forward move between lesson sections', async ({ page }) => {
+  const current = page.getByRole('navigation', { name: 'Lesson sections' }).locator('[aria-current="step"]');
+  await page.goto('/learn/select-basics/');
+  await cont(page).click();
+  await expect(current).toContainText('Step by step');
+  await page.goBack();
+  await expect(current).toContainText('The idea');
+  await page.goForward();
+  await expect(current).toContainText('Step by step');
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Learn', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Learning Path' })).toBeVisible();
+  await page.goBack();
+  await expect(current).toContainText('Step by step');
 });

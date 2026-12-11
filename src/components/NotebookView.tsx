@@ -10,6 +10,7 @@ import { ids } from '../learning/events';
 import { mistakes, needsAttention, type MistakeGroup, type MistakeStatus, type Occurrence } from '../learning/mistakes';
 import { mistakeStep, relatedProblems } from '../learning/revision';
 import type { ProgressRepository } from '../storage/repository';
+import { SqlBlock } from './blocks';
 import { Icon, type IconName } from './icons';
 import { Chip, PageHeader } from './kit';
 import { CERTAINTY_LABELS, date, MISTAKE_STATUS_LABELS } from './labels';
@@ -263,7 +264,7 @@ export default function NotebookView() {
 }
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="space-y-2 border-t border-line pt-3">
+  <section className="space-y-2 rounded-lg border border-line p-3">
     <h3 className="text-sm font-bold">{title}</h3>
     {children}
   </section>
@@ -314,11 +315,24 @@ function Details({ group, map, onClose }: { group: MistakeGroup; map: Map<string
         </header>
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-          <p className={`text-[13px] ${muted}`}>
-            {group.distinct} different {group.distinct === 1 ? 'answer' : 'answers'} on {plural(group.exercises.length, 'problem')} · last {date(group.lastAt)}
-            {group.recurrences > 0 ? ' · came back after you had succeeded' : ''}
-            {group.resolvedAt !== null ? ` · resolved ${date(group.resolvedAt)}` : ''}
-          </p>
+          <dl className="grid grid-cols-3 gap-2">
+            {[
+              ['Different answers', String(group.distinct)],
+              ['Problems', String(group.exercises.length)],
+              ['Last seen', date(group.lastAt)],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-md bg-low px-3 py-2">
+                <dt className={meta}>{label}</dt>
+                <dd className="font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {(group.recurrences > 0 || group.resolvedAt !== null) && (
+            <p className={`text-[13px] ${muted}`}>
+              {group.recurrences > 0 ? 'It came back after you had succeeded. ' : ''}
+              {group.resolvedAt !== null ? `Resolved ${date(group.resolvedAt)}.` : ''}
+            </p>
+          )}
 
           {lesson && (
             <Section title="What went wrong">
@@ -374,7 +388,7 @@ function Details({ group, map, onClose }: { group: MistakeGroup; map: Map<string
           </Section>
         </div>
 
-        <footer className="flex gap-2 border-t border-line p-3">
+        <footer className="flex gap-2 border-t border-line bg-low p-3">
           <Link className={`flex-1 ${step ? plain : primary}`} href={`/exercise/${latest.id}/`}>
             Retry exercise
           </Link>
@@ -399,14 +413,14 @@ function Submission({ occurrence: { attempt, exercise } }: { occurrence: Occurre
   const wrongShape = attempt.diff?.some((d) => d.type === 'column_count' || d.type === 'column_names');
   const cause = attempt.passed > 0 && !wrongShape ? exercise.datasets.find((d) => attempt.failed?.includes(d.id) && d.hint)?.hint : undefined;
   return (
-    <li className="space-y-1.5 text-[13px]" data-testid="submission">
+    <li className="space-y-2 border-b border-line pb-3 text-sm leading-6 last:border-b-0 last:pb-0" data-testid="submission">
       <p>
         <Link className={`font-semibold ${link}`} href={`/exercise/${exercise.id}/`}>
           {exercise.title}
         </Link>{' '}
         <span className={meta}>· {date(attempt.at)} · wrong result</span>
       </p>
-      <SqlCode sql={attempt.sql} className={sqlBox} />
+      <SqlBlock sql={attempt.sql} />
       {attempt.diff?.length ? (
         <ul className="list-disc pl-5">
           {attempt.diff.map((d) => (

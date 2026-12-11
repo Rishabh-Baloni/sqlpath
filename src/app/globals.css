@@ -237,6 +237,21 @@ body {
   }
 }
 
+/* Anything scrolled to or focused stops above the bar of actions pinned to the bottom. */
+@media (max-width: 1023px) {
+  html:has([data-actionbar]) {
+    scroll-padding-bottom: 8rem;
+  }
+}
+
+/* Narrow screens show the editor alone, so it takes most of the window. */
+@media (max-width: 1023px) {
+  .editor-tall .sql-editor .cm-editor {
+    height: 50vh;
+    min-height: 17rem;
+  }
+}
+
 /* The playground editor fills its panel at every width, with more room around the text. */
 .playground .sql-editor {
   height: 100%;
